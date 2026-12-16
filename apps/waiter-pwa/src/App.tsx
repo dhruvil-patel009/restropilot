@@ -1,80 +1,211 @@
+import * as React from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { BellRing, ClipboardCheck, ConciergeBell, Table2 } from 'lucide-react';
-import { BRAND, getSupabaseEnv } from '@restropilot/config';
+import { BellRing, ClipboardList, PlusCircle, Table2 } from 'lucide-react';
+import { formatCurrencyFromPaise } from '@restropilot/utils';
 import {
-  Badge,
+  BrandLogo,
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-  EmptyState,
-  PageHeader,
+  OrderTicket,
+  StatusBadge,
+  TableFloorCard,
   ThemeToggle,
+  Toast,
 } from '@restropilot/ui';
 
-function WaiterWelcomePage() {
-  const supabaseEnv = getSupabaseEnv(import.meta.env);
+type WaiterTab = 'tables' | 'orders' | 'alerts' | 'quick-order';
+
+function WaiterWorkspace() {
+  const [tab, setTab] = React.useState<WaiterTab>('tables');
+  const [toastMsg, setToastMsg] = React.useState<string | null>(null);
+
+  const notifyUnavailable = (action: string) => {
+    setToastMsg(`${action} is disabled in Day 2 Preview. Live session APIs arrive in Day 8+.`);
+  };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6">
-        <div className="flex items-center justify-between rounded-xl bg-sidebar px-4 py-3 text-sidebar-foreground">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <ConciergeBell className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="text-sm font-bold">{BRAND.name}</p>
-              <p className="text-xs text-emerald-200/80">{BRAND.tagline}</p>
-            </div>
+    <div className="min-h-screen bg-background pb-24 text-foreground">
+      <header className="sticky top-0 z-20 bg-emeraldDeep px-4 py-3.5 text-white shadow-subtle">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
+          <BrandLogo inverted subtitle="Waiter Workspace (Port 3002)" />
+          <div className="flex items-center gap-2">
+            <StatusBadge label="Preview" tone="warning" dot={false} />
+            <ThemeToggle />
           </div>
-          <ThemeToggle />
         </div>
+      </header>
 
-        <PageHeader
-          title="Waiter Workspace"
-          description="Mobile floor operations for table sessions, manual orders, and serving."
-          badge={<Badge variant="warning">Day 1 — Project Foundation</Badge>}
-        />
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Application Status</CardTitle>
-            <CardDescription>Waiter PWA (Port 3002)</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
+      <main className="mx-auto max-w-3xl space-y-5 px-4 pt-5">
+        {tab === 'tables' ? (
+          <section className="space-y-4" aria-label="Assigned tables preview">
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Supabase Client</span>
-              <Badge variant={supabaseEnv.isConfigured ? 'success' : 'outline'}>
-                {supabaseEnv.isConfigured ? 'Configured' : 'Not configured (Day 1)'}
-              </Badge>
+              <h1 className="font-heading text-xl font-bold">Assigned Tables (Preview)</h1>
+              <StatusBadge label="4 Tables" tone="emerald" />
             </div>
-            <div className="grid gap-2 pt-2 sm:grid-cols-3">
-              <div className="rounded-md border p-3">
-                <Table2 className="mb-1.5 h-4 w-4 text-primary" aria-hidden="true" />
-                <p className="font-medium">Table Sessions</p>
-                <p className="text-xs text-muted-foreground">Planned Day 8+</p>
-              </div>
-              <div className="rounded-md border p-3">
-                <ClipboardCheck className="mb-1.5 h-4 w-4 text-primary" aria-hidden="true" />
-                <p className="font-medium">Order Approval</p>
-                <p className="text-xs text-muted-foreground">Planned Day 8+</p>
-              </div>
-              <div className="rounded-md border p-3">
-                <BellRing className="mb-1.5 h-4 w-4 text-primary" aria-hidden="true" />
-                <p className="font-medium">Ready Alerts</p>
-                <p className="text-xs text-muted-foreground">Planned Day 16+</p>
-              </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TableFloorCard
+                tableCode="T-01"
+                displayName="Table 01"
+                capacity={4}
+                status="OCCUPIED"
+                guestCount={3}
+                activeAmount={formatCurrencyFromPaise(148000)}
+                onClick={() => notifyUnavailable('Table T-01 session control')}
+              />
+              <TableFloorCard
+                tableCode="T-02"
+                displayName="Table 02"
+                capacity={2}
+                status="AVAILABLE"
+                onClick={() => notifyUnavailable('Open Table T-02 session')}
+              />
+              <TableFloorCard
+                tableCode="T-03"
+                displayName="Table 03"
+                capacity={4}
+                status="BILL_REQUESTED"
+                guestCount={4}
+                activeAmount={formatCurrencyFromPaise(264000)}
+                onClick={() => notifyUnavailable('Lock billing for T-03')}
+              />
+              <TableFloorCard
+                tableCode="T-05"
+                displayName="Table 05"
+                capacity={4}
+                status="CLEANING"
+                onClick={() => notifyUnavailable('Mark T-05 available')}
+              />
             </div>
-          </CardContent>
-        </Card>
+          </section>
+        ) : null}
 
-        <EmptyState
-          title="No assigned tables yet"
-          description="Table assignment, session management, and manual waiter order entry will be implemented in later phases."
-        />
-      </div>
+        {tab === 'orders' ? (
+          <section className="space-y-4" aria-label="Active order cards preview">
+            <h1 className="font-heading text-xl font-bold">Active Orders (Preview)</h1>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <OrderTicket
+                orderNumber="#ORD-1042"
+                tableLabel="Table 01 · QR Order"
+                status="NEW"
+                elapsedMinutes={2}
+                items={[
+                  { name: 'Paneer Tikka', quantity: 1, notes: 'Medium spice' },
+                  { name: 'Mint Masala Chaas', quantity: 2 },
+                ]}
+                actionLabel="Approve Order (Day 8+)"
+                actionDisabled
+              />
+              <OrderTicket
+                orderNumber="#ORD-1041"
+                tableLabel="Table 03 · Waiter"
+                status="READY"
+                elapsedMinutes={14}
+                priority="HIGH"
+                items={[{ name: 'Dal Makhani', quantity: 2 }]}
+                actionLabel="Mark Served (Day 8+)"
+                actionDisabled
+              />
+            </div>
+          </section>
+        ) : null}
+
+        {tab === 'alerts' ? (
+          <section className="space-y-4" aria-label="Customer requests and food-ready alerts">
+            <h1 className="font-heading text-xl font-bold">Requests & Ready Alerts (Preview)</h1>
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-heading text-base">Pending Customer Requests</CardTitle>
+                <CardDescription>Static preview items</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                  <div>
+                    <p className="font-semibold">Table 03 — Requested Bill</p>
+                    <p className="text-xs text-muted-foreground">Preview alert · 1m ago</p>
+                  </div>
+                  <Button size="sm" variant="outline" onClick={() => notifyUnavailable('Acknowledge bill request')}>
+                    Acknowledge
+                  </Button>
+                </div>
+                <div className="flex items-center justify-between rounded-lg border border-primary/30 bg-secondary/30 p-3">
+                  <div>
+                    <p className="font-semibold">Kitchen Ready — #ORD-1041 (Table 03)</p>
+                    <p className="text-xs text-muted-foreground">2x Dal Makhani ready at pass</p>
+                  </div>
+                  <StatusBadge label="Ready" tone="success" />
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+        ) : null}
+
+        {tab === 'quick-order' ? (
+          <section className="space-y-4" aria-label="Quick order entry preview">
+            <h1 className="font-heading text-xl font-bold">Quick Order Entry (Preview)</h1>
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-heading text-base">Manual Waiter Order</CardTitle>
+                <CardDescription>
+                  Touch-optimized entry shell. Actual order persistence unlocks in Day 8+.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Button size="lg" variant="outline" className="h-12 justify-start" onClick={() => notifyUnavailable('Select Table')}>
+                    1. Select Table (Preview)
+                  </Button>
+                  <Button size="lg" variant="outline" className="h-12 justify-start" onClick={() => notifyUnavailable('Add Dish')}>
+                    2. Add Menu Items (Preview)
+                  </Button>
+                </div>
+                <Button size="lg" className="h-12 w-full" disabled>
+                  Submit Manual Order (Available Day 8+)
+                </Button>
+              </CardContent>
+            </Card>
+          </section>
+        ) : null}
+      </main>
+
+      {/* Large Touch-Friendly Bottom Navigation */}
+      <nav
+        aria-label="Waiter bottom navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 px-2 py-2 backdrop-blur-sm"
+      >
+        <div className="mx-auto grid max-w-3xl grid-cols-4 gap-1">
+          {[
+            { id: 'tables' as const, label: 'Tables', icon: Table2 },
+            { id: 'orders' as const, label: 'Orders', icon: ClipboardList },
+            { id: 'alerts' as const, label: 'Alerts', icon: BellRing },
+            { id: 'quick-order' as const, label: 'Quick Order', icon: PlusCircle },
+          ].map(({ id, label, icon: Icon }) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id)}
+                className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${
+                  active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
+                }`}
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {toastMsg ? (
+        <div className="fixed bottom-20 right-4 z-50">
+          <Toast title="Preview Mode" description={toastMsg} tone="info" onClose={() => setToastMsg(null)} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -82,7 +213,7 @@ function WaiterWelcomePage() {
 export default function App() {
   return (
     <Routes>
-      <Route path="*" element={<WaiterWelcomePage />} />
+      <Route path="*" element={<WaiterWorkspace />} />
     </Routes>
   );
 }

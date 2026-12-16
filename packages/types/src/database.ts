@@ -1,0 +1,414 @@
+/**
+ * Supabase PostgreSQL Database Types (prepared for Day 2 29-table schema).
+ * Kept separate from domain models in `index.ts`.
+ * Regenerate after applying migrations with:
+ *   pnpm exec supabase gen types typescript --local > packages/types/src/database.ts
+ */
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type DbUserRole =
+  | 'SUPER_ADMIN'
+  | 'RESTAURANT_ADMIN'
+  | 'MANAGER'
+  | 'CASHIER'
+  | 'WAITER'
+  | 'KITCHEN_STAFF'
+  | 'CUSTOMER';
+
+export type DbTableStatus =
+  | 'AVAILABLE'
+  | 'OCCUPIED'
+  | 'BILL_REQUESTED'
+  | 'BILLING_LOCKED'
+  | 'PAYMENT_PENDING'
+  | 'CLOSED'
+  | 'CLEANING';
+
+export type DbSessionStatus =
+  | 'ACTIVE'
+  | 'BILL_REQUESTED'
+  | 'BILLING_LOCKED'
+  | 'PAYMENT_PENDING'
+  | 'CLOSED'
+  | 'CANCELLED';
+
+export type DbOrderStatus =
+  | 'NEW'
+  | 'CONFIRMED'
+  | 'PREPARING'
+  | 'READY'
+  | 'SERVED'
+  | 'CANCELLED';
+
+export type DbOrderSource = 'CUSTOMER_QR' | 'WAITER_MANUAL';
+
+export type DbInvoiceStatus = 'DRAFT' | 'ISSUED' | 'PAYMENT_PENDING' | 'PAID' | 'VOID';
+
+export type DbPaymentMethod = 'CASH' | 'UPI' | 'CARD';
+
+export type DbPaymentStatus = 'PENDING' | 'VERIFIED' | 'REJECTED' | 'REFUNDED';
+
+export type DbSubscriptionStatus = 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'SUSPENDED' | 'CANCELLED';
+
+export type DbStockMovementType = 'IN' | 'OUT' | 'ADJUSTMENT' | 'WASTAGE';
+
+export type DbNotificationChannel = 'IN_APP' | 'REALTIME' | 'BROWSER_PUSH';
+
+type TableDef<Row, Insert = Partial<Row>, Update = Partial<Row>> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Update;
+  Relationships: [];
+};
+
+export interface Database {
+  public: {
+    Tables: {
+      restaurants: TableDef<{
+        id: string;
+        name: string;
+        slug: string;
+        currency: string;
+        timezone: string;
+        is_active: boolean;
+        deleted_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      profiles: TableDef<{
+        id: string;
+        email: string | null;
+        full_name: string;
+        phone: string | null;
+        avatar_url: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      platform_admins: TableDef<{
+        id: string;
+        user_id: string;
+        is_active: boolean;
+        granted_at: string;
+        created_at: string;
+        updated_at: string;
+      }>;
+      restaurant_members: TableDef<{
+        id: string;
+        restaurant_id: string;
+        user_id: string;
+        role: Exclude<DbUserRole, 'SUPER_ADMIN' | 'CUSTOMER'>;
+        is_active: boolean;
+        created_at: string;
+        updated_at: string;
+      }>;
+      subscriptions: TableDef<{
+        id: string;
+        restaurant_id: string;
+        plan_code: string;
+        status: DbSubscriptionStatus;
+        trial_ends_at: string | null;
+        current_period_start: string;
+        current_period_end: string;
+        created_at: string;
+        updated_at: string;
+      }>;
+      restaurant_settings: TableDef<{
+        id: string;
+        restaurant_id: string;
+        tax_rate_bps: number;
+        service_charge_bps: number;
+        invoice_prefix: string;
+        allow_customer_self_order: boolean;
+        require_waiter_approval: boolean;
+        created_at: string;
+        updated_at: string;
+      }>;
+      restaurant_payment_settings: TableDef<{
+        id: string;
+        restaurant_id: string;
+        merchant_upi_id: string;
+        merchant_payee_name: string;
+        accept_cash: boolean;
+        accept_upi: boolean;
+        accept_card: boolean;
+        updated_by: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      menu_categories: TableDef<{
+        id: string;
+        restaurant_id: string;
+        name: string;
+        description: string | null;
+        sort_order: number;
+        is_active: boolean;
+        deleted_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      menu_items: TableDef<{
+        id: string;
+        restaurant_id: string;
+        category_id: string;
+        name: string;
+        description: string | null;
+        base_price_paise: number;
+        is_veg: boolean;
+        is_available: boolean;
+        is_popular: boolean;
+        image_path: string | null;
+        deleted_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      menu_item_variants: TableDef<{
+        id: string;
+        restaurant_id: string;
+        menu_item_id: string;
+        name: string;
+        price_paise: number;
+        is_available: boolean;
+        created_at: string;
+        updated_at: string;
+      }>;
+      restaurant_tables: TableDef<{
+        id: string;
+        restaurant_id: string;
+        table_code: string;
+        display_name: string;
+        capacity: number;
+        qr_token: string;
+        status: DbTableStatus;
+        is_active: boolean;
+        created_at: string;
+        updated_at: string;
+      }>;
+      table_sessions: TableDef<{
+        id: string;
+        restaurant_id: string;
+        table_id: string;
+        opened_by: string | null;
+        guest_count: number;
+        status: DbSessionStatus;
+        opened_at: string;
+        closed_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      orders: TableDef<{
+        id: string;
+        restaurant_id: string;
+        session_id: string;
+        table_id: string;
+        order_number: string;
+        source: DbOrderSource;
+        status: DbOrderStatus;
+        notes: string | null;
+        idempotency_key: string | null;
+        placed_by: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      order_items: TableDef<{
+        id: string;
+        restaurant_id: string;
+        order_id: string;
+        menu_item_id: string;
+        variant_id: string | null;
+        item_name_snapshot: string;
+        variant_name_snapshot: string | null;
+        unit_price_paise: number;
+        quantity: number;
+        line_total_paise: number;
+        special_instructions: string | null;
+        created_at: string;
+      }>;
+      order_status_history: TableDef<{
+        id: string;
+        restaurant_id: string;
+        order_id: string;
+        from_status: DbOrderStatus | null;
+        to_status: DbOrderStatus;
+        changed_by: string | null;
+        reason: string | null;
+        created_at: string;
+      }>;
+      customers: TableDef<{
+        id: string;
+        restaurant_id: string;
+        full_name: string;
+        phone: string | null;
+        email: string | null;
+        consent_marketing: boolean;
+        created_at: string;
+        updated_at: string;
+      }>;
+      invoices: TableDef<{
+        id: string;
+        restaurant_id: string;
+        session_id: string;
+        customer_id: string | null;
+        invoice_number: string;
+        status: DbInvoiceStatus;
+        subtotal_paise: number;
+        tax_paise: number;
+        discount_paise: number;
+        total_paise: number;
+        merchant_upi_id_snapshot: string | null;
+        merchant_payee_name_snapshot: string | null;
+        upi_uri_snapshot: string | null;
+        idempotency_key: string | null;
+        issued_at: string | null;
+        paid_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      invoice_items: TableDef<{
+        id: string;
+        restaurant_id: string;
+        invoice_id: string;
+        order_item_id: string | null;
+        item_name_snapshot: string;
+        unit_price_paise: number;
+        quantity: number;
+        line_total_paise: number;
+        created_at: string;
+      }>;
+      payments: TableDef<{
+        id: string;
+        restaurant_id: string;
+        invoice_id: string;
+        method: DbPaymentMethod;
+        status: DbPaymentStatus;
+        amount_paise: number;
+        reference_number: string | null;
+        verified_by: string | null;
+        verified_at: string | null;
+        idempotency_key: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      feedback: TableDef<{
+        id: string;
+        restaurant_id: string;
+        session_id: string | null;
+        customer_id: string | null;
+        rating: number;
+        comment: string | null;
+        created_at: string;
+      }>;
+      inventory_items: TableDef<{
+        id: string;
+        restaurant_id: string;
+        sku: string;
+        name: string;
+        unit: string;
+        current_quantity: string;
+        low_stock_threshold: string;
+        is_active: boolean;
+        created_at: string;
+        updated_at: string;
+      }>;
+      stock_movements: TableDef<{
+        id: string;
+        restaurant_id: string;
+        inventory_item_id: string;
+        movement_type: DbStockMovementType;
+        quantity_delta: string;
+        balance_after: string;
+        reason: string | null;
+        recorded_by: string | null;
+        created_at: string;
+      }>;
+      suppliers: TableDef<{
+        id: string;
+        restaurant_id: string;
+        name: string;
+        contact_name: string | null;
+        phone: string | null;
+        email: string | null;
+        is_active: boolean;
+        created_at: string;
+        updated_at: string;
+      }>;
+      purchases: TableDef<{
+        id: string;
+        restaurant_id: string;
+        supplier_id: string | null;
+        reference_number: string;
+        total_paise: number;
+        purchased_at: string;
+        recorded_by: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      purchase_items: TableDef<{
+        id: string;
+        restaurant_id: string;
+        purchase_id: string;
+        inventory_item_id: string;
+        quantity: string;
+        unit_cost_paise: number;
+        line_total_paise: number;
+        created_at: string;
+      }>;
+      expenses: TableDef<{
+        id: string;
+        restaurant_id: string;
+        category: string;
+        description: string;
+        amount_paise: number;
+        incurred_at: string;
+        recorded_by: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      notifications: TableDef<{
+        id: string;
+        restaurant_id: string;
+        recipient_user_id: string | null;
+        channel: DbNotificationChannel;
+        title: string;
+        body: string;
+        is_read: boolean;
+        created_at: string;
+      }>;
+      push_subscriptions: TableDef<{
+        id: string;
+        restaurant_id: string;
+        user_id: string;
+        endpoint: string;
+        p256dh: string;
+        auth_secret: string;
+        created_at: string;
+        updated_at: string;
+      }>;
+      audit_logs: TableDef<{
+        id: string;
+        restaurant_id: string | null;
+        actor_user_id: string | null;
+        action: string;
+        entity_type: string;
+        entity_id: string | null;
+        metadata: Json;
+        created_at: string;
+      }>;
+    };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+    Enums: {
+      user_role: DbUserRole;
+      table_status: DbTableStatus;
+      session_status: DbSessionStatus;
+      order_status: DbOrderStatus;
+      order_source: DbOrderSource;
+      invoice_status: DbInvoiceStatus;
+      payment_method: DbPaymentMethod;
+      payment_status: DbPaymentStatus;
+      subscription_status: DbSubscriptionStatus;
+      stock_movement_type: DbStockMovementType;
+      notification_channel: DbNotificationChannel;
+    };
+  };
+}

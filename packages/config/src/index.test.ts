@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { getSupabaseEnv } from './index';
+
+describe('@restropilot/config environment validation', () => {
+  it('handles missing environment variables gracefully', () => {
+    const env = getSupabaseEnv({});
+    expect(env.isConfigured).toBe(false);
+    expect(env.validationErrors).toEqual([]);
+    expect(env.appEnv).toBe('development');
+  });
+
+  it('supports VITE_SUPABASE_PUBLISHABLE_KEY', () => {
+    const env = getSupabaseEnv({
+      VITE_SUPABASE_URL: 'https://example.supabase.co',
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_demo_key',
+    });
+    expect(env.isConfigured).toBe(true);
+    expect(env.publishableKey).toBe('sb_publishable_demo_key');
+    expect(env.anonKey).toBe('sb_publishable_demo_key');
+    expect(env.validationErrors).toEqual([]);
+  });
+
+  it('supports legacy VITE_SUPABASE_ANON_KEY fallback', () => {
+    const env = getSupabaseEnv({
+      VITE_SUPABASE_URL: 'https://example.supabase.co',
+      VITE_SUPABASE_ANON_KEY: 'anon_demo_key',
+    });
+    expect(env.isConfigured).toBe(true);
+    expect(env.publishableKey).toBe('anon_demo_key');
+  });
+
+  it('reports validation errors for malformed URL without throwing', () => {
+    const env = getSupabaseEnv({
+      VITE_SUPABASE_URL: 'not-a-valid-url',
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_demo_key',
+    });
+    expect(env.isConfigured).toBe(false);
+    expect(env.validationErrors.length).toBeGreaterThan(0);
+  });
+});

@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
 export function createConfig({ react = false } = {}) {
   return tseslint.config(
     {
-      ignores: ['dist/**', 'build/**', 'node_modules/**', '.turbo/**', 'coverage/**'],
+      ignores: ['dist/**', 'build/**', 'node_modules/**', '.turbo/**', '.vite/**', 'coverage/**'],
     },
     js.configs.recommended,
     ...tseslint.configs.recommended,

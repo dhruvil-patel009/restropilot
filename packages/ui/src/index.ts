@@ -1,4 +1,7 @@
+export { AppShell, type AppShellProps } from './components/AppShell';
 export { Badge, type BadgeProps } from './components/Badge';
+export { BrandLogo, type BrandLogoProps } from './components/BrandLogo';
+export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from './components/Breadcrumb';
 export { Button, type ButtonProps } from './components/Button';
 export {
   Card,
@@ -8,10 +11,39 @@ export {
   CardHeader,
   CardTitle,
 } from './components/Card';
+export { ChartCard, type ChartCardProps } from './components/ChartCard';
+export { CommandPalette, type CommandItem, type CommandPaletteProps } from './components/CommandPalette';
+export { ConfirmDialog, type ConfirmDialogProps } from './components/ConfirmDialog';
+export { DataTable, type DataTableColumn, type DataTableProps } from './components/DataTable';
+export {
+  DateRangeFilter,
+  type DateRangeFilterProps,
+  type DateRangePreset,
+} from './components/DateRangeFilter';
 export { EmptyState, type EmptyStateProps } from './components/EmptyState';
+export { ErrorState, type ErrorStateProps } from './components/ErrorState';
+export { FoodMenuCard, type FoodMenuCardProps } from './components/FoodMenuCard';
 export { Input, type InputProps } from './components/Input';
 export { Loader, type LoaderProps } from './components/Loader';
+export { MobileNavigation, type MobileNavigationProps } from './components/MobileNavigation';
+export {
+  NotificationDrawer,
+  type NotificationDrawerProps,
+  type NotificationItem,
+} from './components/NotificationDrawer';
+export { OrderTicket, type OrderTicketItem, type OrderTicketProps } from './components/OrderTicket';
 export { PageHeader, type PageHeaderProps } from './components/PageHeader';
+export { ResponsiveModal, type ResponsiveModalProps } from './components/ResponsiveModal';
+export {
+  RestaurantSwitcher,
+  type RestaurantOption,
+  type RestaurantSwitcherProps,
+} from './components/RestaurantSwitcher';
+export { Sidebar, type NavItem, type SidebarProps } from './components/Sidebar';
+export { SkeletonLoader, type SkeletonLoaderProps } from './components/SkeletonLoader';
+export { StatCard, type StatCardProps } from './components/StatCard';
+export { StatusBadge, type StatusBadgeProps, type StatusTone } from './components/StatusBadge';
+export { TableFloorCard, type TableFloorCardProps } from './components/TableFloorCard';
 export {
   ThemeProvider,
   useTheme,
@@ -19,3 +51,5 @@ export {
   type ThemeProviderProps,
 } from './components/ThemeProvider';
 export { ThemeToggle } from './components/ThemeToggle';
+export { Toast, type ToastProps, type ToastTone } from './components/Toast';
+export { UserMenu, type UserMenuProps } from './components/UserMenu';

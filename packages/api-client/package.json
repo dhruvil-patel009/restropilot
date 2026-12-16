@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@restropilot/config": "workspace:*",
+    "@restropilot/types": "workspace:*",
     "@supabase/supabase-js": "^2.47.10"
   }
 }

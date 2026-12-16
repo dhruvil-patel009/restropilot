@@ -1,7 +1,9 @@
 /**
- * Preliminary shared domain contracts for RestroPilot.
- * Database schema and migrations will be implemented on Day 2.
+ * Domain contracts for RestroPilot.
+ * Database-generated types are kept separate in `./database.ts`.
  */
+
+export type { Database, Json } from './database';
 
 export const USER_ROLES = [
   'SUPER_ADMIN',
@@ -27,6 +29,17 @@ export const TABLE_STATUSES = [
 
 export type TableStatus = (typeof TABLE_STATUSES)[number];
 
+export const SESSION_STATUSES = [
+  'ACTIVE',
+  'BILL_REQUESTED',
+  'BILLING_LOCKED',
+  'PAYMENT_PENDING',
+  'CLOSED',
+  'CANCELLED',
+] as const;
+
+export type SessionStatus = (typeof SESSION_STATUSES)[number];
+
 export const ORDER_STATUSES = [
   'NEW',
   'CONFIRMED',
@@ -37,6 +50,10 @@ export const ORDER_STATUSES = [
 ] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const ORDER_SOURCES = ['CUSTOMER_QR', 'WAITER_MANUAL'] as const;
+
+export type OrderSource = (typeof ORDER_SOURCES)[number];
 
 export const INVOICE_STATUSES = [
   'DRAFT',
@@ -51,6 +68,24 @@ export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
 export const PAYMENT_METHODS = ['CASH', 'UPI', 'CARD'] as const;
 
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+export const PAYMENT_STATUSES = ['PENDING', 'VERIFIED', 'REJECTED', 'REFUNDED'] as const;
+
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export const SUBSCRIPTION_STATUSES = [
+  'TRIALING',
+  'ACTIVE',
+  'PAST_DUE',
+  'SUSPENDED',
+  'CANCELLED',
+] as const;
+
+export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
+
+export const STOCK_MOVEMENT_TYPES = ['IN', 'OUT', 'ADJUSTMENT', 'WASTAGE'] as const;
+
+export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
 
 export interface Restaurant {
   id: string;

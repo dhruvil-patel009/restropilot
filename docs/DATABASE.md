@@ -1,27 +1,29 @@
 # RestroPilot — Database Design
 
-**Status:** Planned for Day 2+ (No database tables created on Day 1)
+**Status:** Day 2 Schema & Migrations Created (29 Tables, RLS Enabled Deny-by-Default)
 
-## 1. Design Principles
+See [DATABASE_ERD.md](DATABASE_ERD.md) for the Mermaid ER diagram and [MIGRATION_GUIDE.md](MIGRATION_GUIDE.md) for local application and type regeneration commands.
 
-- UUID primary keys
-- Restaurant-scoped foreign keys (`restaurant_id`) with PostgreSQL Row Level Security (RLS)
-- UTC timestamps (`timestamptz`)
-- Integer paise for all monetary values (no floating-point currency)
-- Exact decimal quantities for inventory stock
-- Partial unique index enforcing **one active dining session per table**
-- Unique constraint enforcing **one final invoice per dining session**
+## 1. Engineering Standards
 
-## 2. Planned Core Tables
+- UUID primary keys with `gen_random_uuid()`
+- Explicit tenant-scoped `restaurant_id` columns and composite tenant foreign keys `(restaurant_id, id)` to prevent cross-tenant linking
+- `TIMESTAMPTZ` stored in UTC, default restaurant timezone `Asia/Kolkata`
+- `BIGINT` integer paise for all monetary amounts; `NUMERIC(12, 3)` for exact inventory quantities
+- `updated_at` triggers via `public.set_updated_at()` with `SET search_path = public, pg_temp`
 
-- **Tenant & Auth:** `restaurants`, `restaurant_settings`, `restaurant_payment_settings`, `profiles`, `restaurant_members`, `subscriptions`
-- **Menu & Tables:** `restaurant_tables`, `table_sessions`, `menu_categories`, `menu_items`, `menu_item_variants`
-- **Orders & Billing:** `orders`, `order_items`, `order_status_history`, `invoices`, `invoice_items`, `payments`
-- **Inventory & Operations:** `customers`, `feedback`, `inventory_items`, `stock_movements`, `suppliers`, `purchases`, `purchase_items`, `expenses`
-- **Events & Audit:** `notifications`, `push_subscriptions`, `audit_logs`
+## 2. Key Business Constraints Enforced
 
-## 3. Supabase Directory
+- **One active dining session per table:** `idx_one_active_session_per_table` partial unique index on `table_sessions(table_id)`
+- **Maximum one final invoice per dining session:** `idx_one_final_invoice_per_session` partial unique index on `invoices(session_id) WHERE status <> 'VOID'`
+- **Unique invoice numbers per restaurant:** `UNIQUE (restaurant_id, invoice_number)`
+- **Idempotency:** Restaurant-scoped partial unique indexes on `orders`, `invoices`, and `payments`
+- **Immutable snapshots:** `order_items` price/name snapshots; `invoices` historical `merchant_upi_id_snapshot`, `merchant_payee_name_snapshot`, and `upi_uri_snapshot`
+- **Non-negative inventory:** `CHECK (current_quantity >= 0)` and `CHECK (balance_after >= 0)`
 
-- `supabase/migrations/` — Reserved for Day 2+ SQL migrations
-- `supabase/functions/` — Reserved for Day 2+ Edge Functions
-- `supabase/seed.sql` — Placeholder only on Day 1
+## 3. Future RPC Transaction Requirements (Day 3+)
+
+- Atomic order placement & KOT dispatch RPC
+- Atomic session completion & final invoice generation RPC (with row-level locking)
+- Atomic manual payment verification & invoice settlement RPC
+- Atomic stock movement & balance update RPC

@@ -1,33 +1,24 @@
 # RestroPilot — System Architecture
 
-**Status:** Day 1 Monorepo & Design System Initialized
+**Status:** Day 2 Database Foundation & Emerald Command Center UI Complete
 
 ## 1. Monorepo Structure
 
-RestroPilot uses **pnpm workspaces** and **Turborepo**:
-
-| Workspace | Package Name | Port | Status |
+| Workspace | Package Name | Port | Day 2 Status |
 | --- | --- | --- | --- |
-| `apps/admin-web` | `@restropilot/admin-web` | `3000` | Starter screen ready |
-| `apps/customer-web` | `@restropilot/customer-web` | `3001` | Starter screen ready |
-| `apps/waiter-pwa` | `@restropilot/waiter-pwa` | `3002` | Starter screen ready |
-| `apps/kitchen-display` | `@restropilot/kitchen-display` | `3003` | Starter screen ready |
-| `apps/super-admin` | `@restropilot/super-admin` | `3004` | Starter screen ready |
-| `apps/desktop` | `@restropilot/desktop` | — | Documented placeholder |
+| `apps/admin-web` | `@restropilot/admin-web` | `3000` | Emerald Command Center (Preview Fixtures) |
+| `apps/customer-web` | `@restropilot/customer-web` | `3001` | Mobile-First Digital Menu (Preview Fixtures) |
+| `apps/waiter-pwa` | `@restropilot/waiter-pwa` | `3002` | Touch-Friendly Waiter Workspace + Manifest |
+| `apps/kitchen-display` | `@restropilot/kitchen-display` | `3003` | High-Contrast 3-Column KDS (Preview Fixtures) |
+| `apps/super-admin` | `@restropilot/super-admin` | `3004` | Enterprise Platform Console (Preview Fixtures) |
+| `apps/desktop` | `@restropilot/desktop` | — | Documented Electron Placeholder |
 
 ## 2. Shared Packages
 
-- `@restropilot/ui` — Shared shadcn/ui-inspired component library, Tailwind preset, and light/dark `ThemeProvider`
-- `@restropilot/types` — Preliminary shared TypeScript domain contracts
-- `@restropilot/validation` — Zod schemas aligned with shared types
-- `@restropilot/config` — Brand tokens, port constants, and public Supabase env reader
-- `@restropilot/utils` — Classname merging (`cn`), integer-paise currency formatting, and slug helpers
-- `@restropilot/api-client` — Browser-safe `@supabase/supabase-js` client factory
-- `@restropilot/auth` — Role labels and RBAC helper foundations *(Auth flow not yet implemented)*
-- `@restropilot/billing` — Billing domain contracts *(Invoicing not yet implemented)*
-- `@restropilot/payment-qr` — Direct merchant UPI URI builder *(QR rendering not yet implemented)*
-- `@restropilot/notifications` — Notification channel contracts *(Realtime not yet implemented)*
-
-## 3. Planned Backend Architecture (Day 2+)
-
-All client apps will connect to **Supabase** (PostgreSQL, Auth, RLS, Realtime, Storage, and Edge Functions). Critical billing and payment operations will use transactional PostgreSQL RPCs.
+- `@restropilot/ui` — Emerald Command Center design system (26+ components, SVG `BrandLogo`, light/dark `ThemeProvider`)
+- `@restropilot/types` — Domain contracts (`index.ts`) and 29-table Supabase `Database` types (`database.ts`)
+- `@restropilot/validation` — Zod schemas matching PostgreSQL enums and inputs
+- `@restropilot/config` — Brand tokens, port constants, and Zod-validated `getSupabaseEnv` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_ENV`)
+- `@restropilot/utils` — `cn`, integer-paise currency formatting, and slug helpers
+- `@restropilot/api-client` — Typed `SupabaseClient<Database>` factory returning `null` gracefully in preview mode
+- `@restropilot/auth`, `@restropilot/billing`, `@restropilot/payment-qr`, `@restropilot/notifications` — Domain contracts and pure helpers
