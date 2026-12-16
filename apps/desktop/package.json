@@ -1,0 +1,6 @@
+{
+  "name": "@restropilot/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Placeholder for the RestroPilot Windows Electron desktop application (planned for a later phase)."
+}

@@ -10,7 +10,7 @@ RestroPilot is a modern multi-tenant restaurant management system featuring QR-b
 
 Designed for restaurants, cafés, fast-food shops and dining halls, RestroPilot connects the entire dining experience through a single restaurant-scoped backend.
 
-> **Project status:** V1.0 planned scope. Screens are concept illustrations, not live software. Features and setup below describe the intended implementation; repository implementation status has not been verified.
+> **Project status:** Day 1 Foundation complete (monorepo, shared packages, UI design system, and starter screens for all 5 web apps). Operational modules (auth, database, menu, ordering, billing, inventory) are not yet implemented. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md).
 
 ## Contents
 
@@ -211,30 +211,45 @@ restropilot/
 
 ## Getting started
 
-Suggested development setup (commands depend on the actual workspace configuration):
+### Prerequisites
 
-- Install Node.js LTS, pnpm, Git, Supabase CLI and Docker for local Supabase.
-- Clone the `restropilot` repository using its actual GitHub URL.
-- Configure environment variables using `.env.example` once available.
+- Node.js >= 20 LTS
+- pnpm >= 9
+- Git
+
+### Install & verify
 
 ```bash
 cd restropilot
 pnpm install
-supabase start
-supabase db reset
-pnpm dev
+pnpm build
+pnpm lint
+pnpm typecheck
+pnpm test
 ```
 
-`supabase db reset` recreates the local database and destroys existing local data. Run only against a disposable local development environment. `pnpm dev` assumes a root development script has been configured.
+### Development servers & ports
 
-Suggested Vite client configuration (confirm actual variable names in code):
+| Application | Port | Start Command |
+| --- | --- | --- |
+| Admin Web (`apps/admin-web`) | `3000` | `pnpm dev:admin` |
+| Customer Web (`apps/customer-web`) | `3001` | `pnpm dev:customer` |
+| Waiter PWA (`apps/waiter-pwa`) | `3002` | `pnpm dev:waiter` |
+| Kitchen Display (`apps/kitchen-display`) | `3003` | `pnpm dev:kitchen` |
+| Super Admin (`apps/super-admin`) | `3004` | `pnpm dev:super-admin` |
+
+Run all apps together with `pnpm dev`.
+
+### Environment variables
+
+Day 1 starter screens run without live Supabase credentials. For Day 2+ backend connectivity, copy `.env.example` to `.env.local` in your app and set:
 
 ```dotenv
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_ANON_KEY=your_public_anon_key
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
 ```
 
-Never expose service-role credentials in browser or Electron renderer bundles. Keep separate development, test and production projects and credentials.
+Never expose `SUPABASE_SERVICE_ROLE_KEY` in browser or Electron renderer bundles. Keep separate development, test and production projects and credentials.
 
 ## API contracts
 

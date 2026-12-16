@@ -1,0 +1,3 @@
+-- RestroPilot — Seed Data Placeholder
+-- Day 1: Project Foundation only. No database tables or seed rows are created today.
+-- Database schema migrations and seed data will be implemented starting Day 2.
