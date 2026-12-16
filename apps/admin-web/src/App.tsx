@@ -1,5 +1,16 @@
 import * as React from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import {
+  AccessDeniedPage,
+  AuthCallbackPage,
+  ForgotPasswordPage,
+  LoginPage,
+  ProtectedRoute,
+  PublicOnlyRoute,
+  ResetPasswordPage,
+  useAuth,
+  type AuthPortalConfig,
+} from '@restropilot/auth';
 import {
   BarChart3,
   Boxes,
@@ -75,6 +86,9 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 function AdminDashboard() {
+  const { user, profile, signOut } = useAuth();
+  const displayName =
+    profile?.fullName || user?.email?.split('@')[0] || 'Authenticated User';
   const [activeNav, setActiveNav] = React.useState('overview');
   const [selectedRestaurant, setSelectedRestaurant] = React.useState(PREVIEW_RESTAURANTS[0]!.id);
   const [dateRange, setDateRange] = React.useState<DateRangePreset>('today');
@@ -127,7 +141,14 @@ function AdminDashboard() {
           onChange={setSelectedRestaurant}
         />
       }
-      topbarRight={<UserMenu name="Restaurant Owner" roleLabel="Preview Mode" />}
+      topbarRight={
+        <UserMenu
+          name={displayName}
+          email={user?.email}
+          roleLabel="Authenticated"
+          onSignOut={() => void signOut()}
+        />
+      }
       sidebarFooter={
         <div className="space-y-1.5 text-xs text-emerald-100/80">
           <div className="flex items-center justify-between">
@@ -431,10 +452,44 @@ function AdminDashboard() {
   );
 }
 
+const ADMIN_PORTAL: AuthPortalConfig = {
+  variant: 'admin',
+  portalLabel: 'Restaurant Management Workspace',
+  welcomeHeading: 'Sign in to Restaurant Admin',
+  welcomeDescription: 'Manage tables, menus, live orders, billing, and staff operations.',
+};
+
 export default function App() {
   return (
     <Routes>
-      <Route path="*" element={<AdminDashboard />} />
+      <Route
+        path="/login"
+        element={
+          <PublicOnlyRoute>
+            <LoginPage portal={ADMIN_PORTAL} />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          <PublicOnlyRoute>
+            <ForgotPasswordPage portal={ADMIN_PORTAL} />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route path="/reset-password" element={<ResetPasswordPage portal={ADMIN_PORTAL} />} />
+      <Route path="/auth/callback" element={<AuthCallbackPage portal={ADMIN_PORTAL} />} />
+      <Route path="/access-denied" element={<AccessDeniedPage portal={ADMIN_PORTAL} />} />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

@@ -1,5 +1,16 @@
 import * as React from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import {
+  AccessDeniedPage,
+  AuthCallbackPage,
+  ForgotPasswordPage,
+  LoginPage,
+  ProtectedRoute,
+  PublicOnlyRoute,
+  ResetPasswordPage,
+  useAuth,
+  type AuthPortalConfig,
+} from '@restropilot/auth';
 import { BellRing, ClipboardList, PlusCircle, Table2 } from 'lucide-react';
 import { formatCurrencyFromPaise } from '@restropilot/utils';
 import {
@@ -15,11 +26,15 @@ import {
   TableFloorCard,
   ThemeToggle,
   Toast,
+  UserMenu,
 } from '@restropilot/ui';
 
 type WaiterTab = 'tables' | 'orders' | 'alerts' | 'quick-order';
 
 function WaiterWorkspace() {
+  const { user, profile, signOut } = useAuth();
+  const displayName =
+    profile?.fullName || user?.email?.split('@')[0] || 'Authenticated User';
   const [tab, setTab] = React.useState<WaiterTab>('tables');
   const [toastMsg, setToastMsg] = React.useState<string | null>(null);
 
@@ -33,7 +48,12 @@ function WaiterWorkspace() {
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
           <BrandLogo inverted subtitle="Waiter Workspace (Port 3002)" />
           <div className="flex items-center gap-2">
-            <StatusBadge label="Preview" tone="warning" dot={false} />
+            <UserMenu
+              name={displayName}
+              email={user?.email}
+              roleLabel="Authenticated"
+              onSignOut={() => void signOut()}
+            />
             <ThemeToggle />
           </div>
         </div>
@@ -210,10 +230,44 @@ function WaiterWorkspace() {
   );
 }
 
+const WAITER_PORTAL: AuthPortalConfig = {
+  variant: 'waiter',
+  portalLabel: 'Waiter Workspace',
+  welcomeHeading: 'Waiter Sign In',
+  welcomeDescription: 'Sign in to view assigned tables, active orders, and service alerts.',
+};
+
 export default function App() {
   return (
     <Routes>
-      <Route path="*" element={<WaiterWorkspace />} />
+      <Route
+        path="/login"
+        element={
+          <PublicOnlyRoute>
+            <LoginPage portal={WAITER_PORTAL} />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          <PublicOnlyRoute>
+            <ForgotPasswordPage portal={WAITER_PORTAL} />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route path="/reset-password" element={<ResetPasswordPage portal={WAITER_PORTAL} />} />
+      <Route path="/auth/callback" element={<AuthCallbackPage portal={WAITER_PORTAL} />} />
+      <Route path="/access-denied" element={<AccessDeniedPage portal={WAITER_PORTAL} />} />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <WaiterWorkspace />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

@@ -1,5 +1,16 @@
 import * as React from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import {
+  AccessDeniedPage,
+  AuthCallbackPage,
+  ForgotPasswordPage,
+  LoginPage,
+  ProtectedRoute,
+  PublicOnlyRoute,
+  ResetPasswordPage,
+  useAuth,
+  type AuthPortalConfig,
+} from '@restropilot/auth';
 import {
   Activity,
   Building2,
@@ -77,6 +88,9 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 function SuperAdminConsole() {
+  const { user, profile, signOut } = useAuth();
+  const displayName =
+    profile?.fullName || user?.email?.split('@')[0] || 'Authenticated User';
   const [activeNav, setActiveNav] = React.useState('overview');
   const [query, setQuery] = React.useState('');
   const [commandOpen, setCommandOpen] = React.useState(false);
@@ -106,7 +120,14 @@ function SuperAdminConsole() {
           <StatusBadge label="Preview Fixtures" tone="warning" className="hidden sm:inline-flex" />
         </div>
       }
-      topbarRight={<UserMenu name="Platform Admin" roleLabel="Isolated Scope" />}
+      topbarRight={
+        <UserMenu
+          name={displayName}
+          email={user?.email}
+          roleLabel="Authenticated"
+          onSignOut={() => void signOut()}
+        />
+      }
       sidebarFooter={
         <p className="text-[11px] text-emerald-200/80">
           Platform admins are isolated in <code>platform_admins</code>. No privileged mutations on Day 2.
@@ -289,10 +310,47 @@ function SuperAdminConsole() {
   );
 }
 
+const SUPER_ADMIN_PORTAL: AuthPortalConfig = {
+  variant: 'super-admin',
+  portalLabel: 'Platform Administration',
+  welcomeHeading: 'Sign in to Platform Control',
+  welcomeDescription:
+    'Authorized platform personnel only. Tenant and subscription privileges are verified server-side.',
+  adminContactHint:
+    'Platform administrator access is strictly isolated and provisioned by system operators.',
+};
+
 export default function App() {
   return (
     <Routes>
-      <Route path="*" element={<SuperAdminConsole />} />
+      <Route
+        path="/login"
+        element={
+          <PublicOnlyRoute>
+            <LoginPage portal={SUPER_ADMIN_PORTAL} />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          <PublicOnlyRoute>
+            <ForgotPasswordPage portal={SUPER_ADMIN_PORTAL} />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route path="/reset-password" element={<ResetPasswordPage portal={SUPER_ADMIN_PORTAL} />} />
+      <Route path="/auth/callback" element={<AuthCallbackPage portal={SUPER_ADMIN_PORTAL} />} />
+      <Route path="/access-denied" element={<AccessDeniedPage portal={SUPER_ADMIN_PORTAL} />} />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <SuperAdminConsole />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

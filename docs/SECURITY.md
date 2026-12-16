@@ -1,20 +1,19 @@
 # RestroPilot — Security & Compliance
 
-**Status:** Day 2 RLS Foundation Enabled (Deny-by-Default on All 29 Tables)
+**Status:** Day 3 Authentication & Self-Profile Policy Added; Operational RLS Planned for Day 4
 
-## 1. Day 2 Security Controls Implemented
+## 1. Day 2 & Day 3 Security Controls
 
-- **RLS Enabled Everywhere:** `ENABLE ROW LEVEL SECURITY` is active on all 29 tables in `20261216001000_indexes_and_security_foundation.sql`.
-- **Deny-by-Default Posture:** Zero permissive `USING (true)` policies, zero anonymous policies, and zero self-service role assignment policies exist on Day 2.
-- **Platform Admin Isolation:** `platform_admins` is strictly separate from `restaurant_members`.
-- **Function Hardening:** `public.set_updated_at()` sets `search_path = public, pg_temp`.
-- **Frontend Credential Hygiene:** Vite apps only read `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (with `VITE_SUPABASE_ANON_KEY` fallback) via Zod validation in `@restropilot/config`. Never expose database passwords or `SUPABASE_SERVICE_ROLE_KEY`.
+- **RLS Enabled Everywhere:** `ENABLE ROW LEVEL SECURITY` is active on all 29 application tables.
+- **Day 3 Profile Policy:** `20261216001100_auth_profile_foundation.sql` adds only `profiles_select_own` (`TO authenticated USING (auth.uid() = id)`), plus a `SECURITY DEFINER` trigger `handle_new_user()` with `SET search_path = public, pg_temp` that never copies role metadata.
+- **Safe Redirects:** `getSafeRedirectPath` rejects external URLs, `//host`, control characters, and auth-page loops.
+- **No Token/Password Logging:** Credentials and tokens are never logged, never stored in Zustand/custom `localStorage`, and never displayed in UI.
+- **Cache Isolation:** Query caches are cleared on logout and user identity changes.
 
-## 2. Known Day 2 Security Limitations
+## 2. Important Architectural Boundary
 
-- Client queries against Supabase will return empty/denied until Day 3 Authentication and Day 4 reviewed RBAC/RLS policies are applied.
+- **Route guards (`ProtectedRoute`) are UI controls, not database security boundaries.** All tenant isolation and role permissions must be enforced by PostgreSQL RLS and Edge/RPC functions (Day 4+).
 
-## 3. Day 3 & Day 4 Roadmap
+## 3. Day 4 Roadmap
 
-- **Day 3 (Authentication):** Supabase Auth login/session flows, profile bootstrap, and protected route guards.
-- **Day 4 (RBAC & RLS):** Helper functions (`is_platform_admin()`, `has_restaurant_role()`) and reviewed per-table RLS policies protecting `audit_logs`, `restaurant_payment_settings`, invoices, and tenant rows.
+- Implement `is_platform_admin()` and `has_restaurant_role()` helpers and reviewed per-table RLS policies across operational tables.

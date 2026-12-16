@@ -1,5 +1,16 @@
 import * as React from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import {
+  AccessDeniedPage,
+  AuthCallbackPage,
+  ForgotPasswordPage,
+  LoginPage,
+  ProtectedRoute,
+  PublicOnlyRoute,
+  ResetPasswordPage,
+  useAuth,
+  type AuthPortalConfig,
+} from '@restropilot/auth';
 import { ChefHat } from 'lucide-react';
 import type { OrderStatus } from '@restropilot/types';
 import {
@@ -8,6 +19,7 @@ import {
   StatusBadge,
   ThemeToggle,
   Toast,
+  UserMenu,
   type OrderTicketItem,
 } from '@restropilot/ui';
 
@@ -67,6 +79,9 @@ const KITCHEN_FIXTURES: KitchenTicketFixture[] = [
 ];
 
 function KitchenDisplayBoard() {
+  const { user, profile, signOut } = useAuth();
+  const displayName =
+    profile?.fullName || user?.email?.split('@')[0] || 'Authenticated User';
   const [toastMsg, setToastMsg] = React.useState<string | null>(null);
 
   const newOrders = KITCHEN_FIXTURES.filter((t) => t.status === 'CONFIRMED');
@@ -94,6 +109,12 @@ function KitchenDisplayBoard() {
               <ChefHat className="h-4 w-4 text-primary-accent" aria-hidden="true" />
               4 Active Preview Tickets
             </span>
+            <UserMenu
+              name={displayName}
+              email={user?.email}
+              roleLabel="Authenticated"
+              onSignOut={() => void signOut()}
+            />
             <ThemeToggle />
           </div>
         </div>
@@ -186,10 +207,44 @@ function KitchenDisplayBoard() {
   );
 }
 
+const KITCHEN_PORTAL: AuthPortalConfig = {
+  variant: 'kitchen',
+  portalLabel: 'Kitchen Display System',
+  welcomeHeading: 'Kitchen Display Sign In',
+  welcomeDescription: 'High-contrast station login for confirmed KOT tickets and preparation timers.',
+};
+
 export default function App() {
   return (
     <Routes>
-      <Route path="*" element={<KitchenDisplayBoard />} />
+      <Route
+        path="/login"
+        element={
+          <PublicOnlyRoute>
+            <LoginPage portal={KITCHEN_PORTAL} />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          <PublicOnlyRoute>
+            <ForgotPasswordPage portal={KITCHEN_PORTAL} />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route path="/reset-password" element={<ResetPasswordPage portal={KITCHEN_PORTAL} />} />
+      <Route path="/auth/callback" element={<AuthCallbackPage portal={KITCHEN_PORTAL} />} />
+      <Route path="/access-denied" element={<AccessDeniedPage portal={KITCHEN_PORTAL} />} />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <KitchenDisplayBoard />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@restropilot/api-client": "workspace:*",
+    "@restropilot/auth": "workspace:*",
     "@restropilot/config": "workspace:*",
     "@restropilot/types": "workspace:*",
     "@restropilot/ui": "workspace:*",

@@ -21,9 +21,6 @@ See [DATABASE_ERD.md](DATABASE_ERD.md) for the Mermaid ER diagram and [MIGRATION
 - **Immutable snapshots:** `order_items` price/name snapshots; `invoices` historical `merchant_upi_id_snapshot`, `merchant_payee_name_snapshot`, and `upi_uri_snapshot`
 - **Non-negative inventory:** `CHECK (current_quantity >= 0)` and `CHECK (balance_after >= 0)`
 
-## 3. Future RPC Transaction Requirements (Day 3+)
+## 4. Day 3 Profile Foundation
 
-- Atomic order placement & KOT dispatch RPC
-- Atomic session completion & final invoice generation RPC (with row-level locking)
-- Atomic manual payment verification & invoice settlement RPC
-- Atomic stock movement & balance update RPC
+- `20261216001100_auth_profile_foundation.sql` adds `public.handle_new_user()` trigger on `auth.users`, idempotent backfill for existing users, and a narrowly scoped `profiles_select_own` RLS policy (`auth.uid() = id`). Operational tables remain deny-by-default until Day 4.

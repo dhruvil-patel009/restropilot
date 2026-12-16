@@ -248,6 +248,9 @@ importers:
       '@restropilot/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@restropilot/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@restropilot/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -322,12 +325,21 @@ importers:
         specifier: ^5.0.3
         version: 5.1.0(@types/react@18.3.33)(react@18.3.1)
     devDependencies:
+      '@testing-library/jest-dom':
+        specifier: ^6.6.3
+        version: 6.9.1
+      '@testing-library/react':
+        specifier: ^16.1.0
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@types/react':
         specifier: ^18.3.18
         version: 18.3.33
       '@types/react-dom':
         specifier: ^18.3.5
         version: 18.3.7(@types/react@18.3.33)
+      jsdom:
+        specifier: ^25.0.1
+        version: 25.0.1(supports-color@7.2.0)
 
   apps/desktop: {}
 
@@ -336,6 +348,9 @@ importers:
       '@restropilot/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@restropilot/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@restropilot/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -376,6 +391,9 @@ importers:
       '@restropilot/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@restropilot/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@restropilot/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -419,6 +437,9 @@ importers:
       '@restropilot/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@restropilot/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@restropilot/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -471,9 +492,61 @@ importers:
 
   packages/auth:
     dependencies:
+      '@hookform/resolvers':
+        specifier: ^3.10.0
+        version: 3.10.0(react-hook-form@7.93.0(@types/react@18.3.33)(react@18.3.1))
+      '@restropilot/api-client':
+        specifier: workspace:*
+        version: link:../api-client
+      '@restropilot/config':
+        specifier: workspace:*
+        version: link:../config
       '@restropilot/types':
         specifier: workspace:*
         version: link:../types
+      '@restropilot/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@restropilot/utils':
+        specifier: workspace:*
+        version: link:../utils
+      '@supabase/supabase-js':
+        specifier: ^2.47.10
+        version: 2.120.0
+      lucide-react:
+        specifier: ^0.469.0
+        version: 0.469.0(react@18.3.1)
+      react-hook-form:
+        specifier: ^7.54.2
+        version: 7.93.0(@types/react@18.3.33)(react@18.3.1)
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+    devDependencies:
+      '@testing-library/jest-dom':
+        specifier: ^6.6.3
+        version: 6.9.1
+      '@testing-library/react':
+        specifier: ^16.1.0
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.33))(@types/react@18.3.33)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@types/react':
+        specifier: ^18.3.18
+        version: 18.3.33
+      '@types/react-dom':
+        specifier: ^18.3.5
+        version: 18.3.7(@types/react@18.3.33)
+      jsdom:
+        specifier: ^25.0.1
+        version: 25.0.1(supports-color@7.2.0)
+      react:
+        specifier: ^18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.1
+        version: 18.3.1(react@18.3.1)
+      react-router-dom:
+        specifier: ^7.1.3
+        version: 7.18.7(@types/react@18.3.33)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
 
   packages/billing:
     dependencies:
@@ -1012,6 +1085,11 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@hookform/resolvers@3.10.0':
+    resolution: {integrity: sha512-79Dv+3mDF7i+2ajj7SkypSKHhl1cbln1OGavqrsF7p6mbUv11xpqpacPsGDCTRvCSjEEIez2ef1NveSVL3b0Ag==}
+    peerDependencies:
+      react-hook-form: ^7.0.0
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2340,6 +2418,16 @@ packages:
     peerDependencies:
       react: ^18.3.1
 
+  react-hook-form@7.93.0:
+    resolution: {integrity: sha512-2SOCGeOwo6l9e9ztFj43WaqfxHYmum0hPtESqbfLxMJVdcDtHk6SU0Jp5ErBDNYilCO6hRJeMu79cqZuMQAhsA==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^16.8.0 || ^17 || ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
 
@@ -3117,6 +3205,10 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@hookform/resolvers@3.10.0(react-hook-form@7.93.0(@types/react@18.3.33)(react@18.3.1))':
+    dependencies:
+      react-hook-form: 7.93.0(@types/react@18.3.33)(react@18.3.1)
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -4403,6 +4495,12 @@ snapshots:
       loose-envify: 1.4.0
       react: 18.3.1
       scheduler: 0.23.2
+
+  react-hook-form@7.93.0(@types/react@18.3.33)(react@18.3.1):
+    dependencies:
+      react: 18.3.1
+    optionalDependencies:
+      '@types/react': 18.3.33
 
   react-is@17.0.2: {}
 
