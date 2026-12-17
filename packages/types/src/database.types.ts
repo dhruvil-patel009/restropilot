@@ -1,3 +1,5 @@
+﻿Γöé
+Γû▓  Ignoring supabase/config.toml because supabase/config.jsonc takes precedence. Delete the file you don't use.
 export type Json =
   | string
   | number
@@ -1079,6 +1081,78 @@ export type Database = {
           },
         ]
       }
+      restaurant_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_user_id: string | null
+          created_at: string
+          delivery_attempt_count: number
+          delivery_error: string | null
+          delivery_status: Database["public"]["Enums"]["invitation_delivery_status"]
+          email: string
+          expires_at: string
+          id: string
+          intended_role: Database["public"]["Enums"]["user_role"]
+          invited_by: string | null
+          last_delivery_attempt_at: string | null
+          recipient_name: string
+          restaurant_id: string
+          revoked_at: string | null
+          status: Database["public"]["Enums"]["invitation_status"]
+          token_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          created_at?: string
+          delivery_attempt_count?: number
+          delivery_error?: string | null
+          delivery_status?: Database["public"]["Enums"]["invitation_delivery_status"]
+          email: string
+          expires_at: string
+          id?: string
+          intended_role: Database["public"]["Enums"]["user_role"]
+          invited_by?: string | null
+          last_delivery_attempt_at?: string | null
+          recipient_name: string
+          restaurant_id: string
+          revoked_at?: string | null
+          status?: Database["public"]["Enums"]["invitation_status"]
+          token_hash: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          created_at?: string
+          delivery_attempt_count?: number
+          delivery_error?: string | null
+          delivery_status?: Database["public"]["Enums"]["invitation_delivery_status"]
+          email?: string
+          expires_at?: string
+          id?: string
+          intended_role?: Database["public"]["Enums"]["user_role"]
+          invited_by?: string | null
+          last_delivery_attempt_at?: string | null
+          recipient_name?: string
+          restaurant_id?: string
+          revoked_at?: string | null
+          status?: Database["public"]["Enums"]["invitation_status"]
+          token_hash?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_invitations_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       restaurant_members: {
         Row: {
           created_at: string
@@ -1111,6 +1185,45 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "restaurant_members_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      restaurant_operating_hours: {
+        Row: {
+          created_at: string
+          day_of_week: number
+          id: string
+          intervals: NonNullable<Json>
+          is_open: boolean
+          restaurant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day_of_week: number
+          id?: string
+          intervals?: NonNullable<Json>
+          is_open?: boolean
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: number
+          id?: string
+          intervals?: NonNullable<Json>
+          is_open?: boolean
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_operating_hours_restaurant_id_fkey"
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
@@ -1168,44 +1281,200 @@ export type Database = {
       }
       restaurant_settings: {
         Row: {
+          a4_invoice_enabled: boolean
+          accent_color: string
+          allow_bill_request: boolean
+          allow_call_waiter: boolean
           allow_customer_self_order: boolean
+          allow_special_instructions: boolean
+          cover_path: string | null
           created_at: string
+          date_format: string
+          default_language: string
+          default_prep_minutes: number
+          dine_in_enabled: boolean
+          gst_enabled: boolean
+          gst_legal_name: string | null
+          gst_registered_address: string | null
           id: string
           invoice_prefix: string
+          logo_path: string | null
+          menu_theme: string
+          notify_bill_request: boolean
+          notify_food_ready: boolean
+          notify_low_stock: boolean
+          notify_new_order: boolean
+          notify_subscription_expiry: boolean
+          notify_waiter_request: boolean
+          onboarding_completed_at: string | null
+          onboarding_step: number
+          paper_size: string
+          primary_color: string
+          receipt_footer: string | null
+          receipt_header: string | null
+          require_cancel_approval: boolean
           require_waiter_approval: boolean
           restaurant_id: string
           service_charge_bps: number
+          show_contact_on_receipt: boolean
+          show_logo_on_receipt: boolean
+          show_tax_on_receipt: boolean
+          sound_enabled: boolean
+          takeaway_enabled: boolean
+          tax_categories: NonNullable<Json>
+          tax_inclusive: boolean
           tax_rate_bps: number
+          thank_you_message: string | null
+          time_format: string
           updated_at: string
+          version: number
         }
         ComputedFields: never
         Insert: {
+          a4_invoice_enabled?: boolean
+          accent_color?: string
+          allow_bill_request?: boolean
+          allow_call_waiter?: boolean
           allow_customer_self_order?: boolean
+          allow_special_instructions?: boolean
+          cover_path?: string | null
           created_at?: string
+          date_format?: string
+          default_language?: string
+          default_prep_minutes?: number
+          dine_in_enabled?: boolean
+          gst_enabled?: boolean
+          gst_legal_name?: string | null
+          gst_registered_address?: string | null
           id?: string
           invoice_prefix?: string
+          logo_path?: string | null
+          menu_theme?: string
+          notify_bill_request?: boolean
+          notify_food_ready?: boolean
+          notify_low_stock?: boolean
+          notify_new_order?: boolean
+          notify_subscription_expiry?: boolean
+          notify_waiter_request?: boolean
+          onboarding_completed_at?: string | null
+          onboarding_step?: number
+          paper_size?: string
+          primary_color?: string
+          receipt_footer?: string | null
+          receipt_header?: string | null
+          require_cancel_approval?: boolean
           require_waiter_approval?: boolean
           restaurant_id: string
           service_charge_bps?: number
+          show_contact_on_receipt?: boolean
+          show_logo_on_receipt?: boolean
+          show_tax_on_receipt?: boolean
+          sound_enabled?: boolean
+          takeaway_enabled?: boolean
+          tax_categories?: NonNullable<Json>
+          tax_inclusive?: boolean
           tax_rate_bps?: number
+          thank_you_message?: string | null
+          time_format?: string
           updated_at?: string
+          version?: number
         }
         Update: {
+          a4_invoice_enabled?: boolean
+          accent_color?: string
+          allow_bill_request?: boolean
+          allow_call_waiter?: boolean
           allow_customer_self_order?: boolean
+          allow_special_instructions?: boolean
+          cover_path?: string | null
           created_at?: string
+          date_format?: string
+          default_language?: string
+          default_prep_minutes?: number
+          dine_in_enabled?: boolean
+          gst_enabled?: boolean
+          gst_legal_name?: string | null
+          gst_registered_address?: string | null
           id?: string
           invoice_prefix?: string
+          logo_path?: string | null
+          menu_theme?: string
+          notify_bill_request?: boolean
+          notify_food_ready?: boolean
+          notify_low_stock?: boolean
+          notify_new_order?: boolean
+          notify_subscription_expiry?: boolean
+          notify_waiter_request?: boolean
+          onboarding_completed_at?: string | null
+          onboarding_step?: number
+          paper_size?: string
+          primary_color?: string
+          receipt_footer?: string | null
+          receipt_header?: string | null
+          require_cancel_approval?: boolean
           require_waiter_approval?: boolean
           restaurant_id?: string
           service_charge_bps?: number
+          show_contact_on_receipt?: boolean
+          show_logo_on_receipt?: boolean
+          show_tax_on_receipt?: boolean
+          sound_enabled?: boolean
+          takeaway_enabled?: boolean
+          tax_categories?: NonNullable<Json>
+          tax_inclusive?: boolean
           tax_rate_bps?: number
+          thank_you_message?: string | null
+          time_format?: string
           updated_at?: string
+          version?: number
         }
         Relationships: [
           {
             foreignKeyName: "restaurant_settings_restaurant_id_fkey"
             columns: ["restaurant_id"]
             isOneToOne: true
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      restaurant_special_hours: {
+        Row: {
+          created_at: string
+          id: string
+          intervals: NonNullable<Json>
+          is_closed: boolean
+          label: string
+          restaurant_id: string
+          special_date: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          intervals?: NonNullable<Json>
+          is_closed?: boolean
+          label: string
+          restaurant_id: string
+          special_date: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          intervals?: NonNullable<Json>
+          is_closed?: boolean
+          label?: string
+          restaurant_id?: string
+          special_date?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_special_hours_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
             referencedRelation: "restaurants"
             referencedColumns: ["id"]
           },
@@ -1261,38 +1530,98 @@ export type Database = {
       }
       restaurants: {
         Row: {
+          address_line: string | null
+          business_type: string
+          city: string | null
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          country: string
           created_at: string
           currency: string
           deleted_at: string | null
+          description: string | null
+          fssai_number: string | null
+          gstin: string | null
           id: string
+          idempotency_key: string | null
           is_active: boolean
+          legal_name: string | null
           name: string
+          postal_code: string | null
           slug: string
+          social_links: NonNullable<Json>
+          state: string | null
+          status: Database["public"]["Enums"]["restaurant_status"]
+          status_reason: string | null
+          tagline: string | null
           timezone: string
           updated_at: string
+          version: number
+          website_url: string | null
         }
         ComputedFields: never
         Insert: {
+          address_line?: string | null
+          business_type?: string
+          city?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          country?: string
           created_at?: string
           currency?: string
           deleted_at?: string | null
+          description?: string | null
+          fssai_number?: string | null
+          gstin?: string | null
           id?: string
+          idempotency_key?: string | null
           is_active?: boolean
+          legal_name?: string | null
           name: string
+          postal_code?: string | null
           slug: string
+          social_links?: NonNullable<Json>
+          state?: string | null
+          status?: Database["public"]["Enums"]["restaurant_status"]
+          status_reason?: string | null
+          tagline?: string | null
           timezone?: string
           updated_at?: string
+          version?: number
+          website_url?: string | null
         }
         Update: {
+          address_line?: string | null
+          business_type?: string
+          city?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          country?: string
           created_at?: string
           currency?: string
           deleted_at?: string | null
+          description?: string | null
+          fssai_number?: string | null
+          gstin?: string | null
           id?: string
+          idempotency_key?: string | null
           is_active?: boolean
+          legal_name?: string | null
           name?: string
+          postal_code?: string | null
           slug?: string
+          social_links?: NonNullable<Json>
+          state?: string | null
+          status?: Database["public"]["Enums"]["restaurant_status"]
+          status_reason?: string | null
+          tagline?: string | null
           timezone?: string
           updated_at?: string
+          version?: number
+          website_url?: string | null
         }
         Relationships: []
       }
@@ -1367,42 +1696,189 @@ export type Database = {
           },
         ]
       }
-      subscriptions: {
+      subscription_history: {
         Row: {
+          changed_by: string | null
           created_at: string
-          current_period_end: string
-          current_period_start: string
+          effective_at: string
           id: string
-          plan_code: string
+          new_plan_code: string
+          new_status: Database["public"]["Enums"]["subscription_status"]
+          previous_plan_code: string | null
+          previous_status:
+            | Database["public"]["Enums"]["subscription_status"]
+            | null
+          reason: string | null
           restaurant_id: string
-          status: Database["public"]["Enums"]["subscription_status"]
-          trial_ends_at: string | null
+          subscription_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_by?: string | null
+          created_at?: string
+          effective_at?: string
+          id?: string
+          new_plan_code: string
+          new_status: Database["public"]["Enums"]["subscription_status"]
+          previous_plan_code?: string | null
+          previous_status?:
+            | Database["public"]["Enums"]["subscription_status"]
+            | null
+          reason?: string | null
+          restaurant_id: string
+          subscription_id: string
+        }
+        Update: {
+          changed_by?: string | null
+          created_at?: string
+          effective_at?: string
+          id?: string
+          new_plan_code?: string
+          new_status?: Database["public"]["Enums"]["subscription_status"]
+          previous_plan_code?: string | null
+          previous_status?:
+            | Database["public"]["Enums"]["subscription_status"]
+            | null
+          reason?: string | null
+          restaurant_id?: string
+          subscription_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_history_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscription_history_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscription_plans: {
+        Row: {
+          billing_interval: Database["public"]["Enums"]["billing_interval"]
+          created_at: string
+          currency: string
+          description: string | null
+          features: NonNullable<Json>
+          id: string
+          is_active: boolean
+          max_staff: number | null
+          max_tables: number | null
+          name: string
+          plan_code: string
+          price_paise: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          billing_interval?: Database["public"]["Enums"]["billing_interval"]
+          created_at?: string
+          currency?: string
+          description?: string | null
+          features?: NonNullable<Json>
+          id?: string
+          is_active?: boolean
+          max_staff?: number | null
+          max_tables?: number | null
+          name: string
+          plan_code: string
+          price_paise?: number
+          updated_at?: string
+        }
+        Update: {
+          billing_interval?: Database["public"]["Enums"]["billing_interval"]
+          created_at?: string
+          currency?: string
+          description?: string | null
+          features?: NonNullable<Json>
+          id?: string
+          is_active?: boolean
+          max_staff?: number | null
+          max_tables?: number | null
+          name?: string
+          plan_code?: string
+          price_paise?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          created_at: string
+          current_period_end: string
+          current_period_start: string
+          id: string
+          max_staff_snapshot: number | null
+          max_tables_snapshot: number | null
+          plan_code: string
+          plan_id: string | null
+          plan_name_snapshot: string | null
+          price_paise_snapshot: number | null
+          restaurant_id: string
+          status: Database["public"]["Enums"]["subscription_status"]
+          trial_days: number
+          trial_ends_at: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
           created_at?: string
           current_period_end: string
           current_period_start?: string
           id?: string
+          max_staff_snapshot?: number | null
+          max_tables_snapshot?: number | null
           plan_code: string
+          plan_id?: string | null
+          plan_name_snapshot?: string | null
+          price_paise_snapshot?: number | null
           restaurant_id: string
           status?: Database["public"]["Enums"]["subscription_status"]
+          trial_days?: number
           trial_ends_at?: string | null
           updated_at?: string
+          updated_by?: string | null
         }
         Update: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
           created_at?: string
           current_period_end?: string
           current_period_start?: string
           id?: string
+          max_staff_snapshot?: number | null
+          max_tables_snapshot?: number | null
           plan_code?: string
+          plan_id?: string | null
+          plan_name_snapshot?: string | null
+          price_paise_snapshot?: number | null
           restaurant_id?: string
           status?: Database["public"]["Enums"]["subscription_status"]
+          trial_days?: number
           trial_ends_at?: string | null
           updated_at?: string
+          updated_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "subscriptions_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -1517,6 +1993,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_restaurant_invitation: {
+        Args: {
+          p_accepting_user_email: string
+          p_accepting_user_id: string
+          p_request_id?: string
+          p_token_hash: string
+        }
+        Returns: Json
+      }
+      delete_restaurant_special_hours: {
+        Args: { p_restaurant_id: string; p_special_hours_id: string }
+        Returns: Json
+      }
       get_my_memberships: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1537,6 +2026,10 @@ export type Database = {
           permission: string
         }[]
       }
+      get_platform_dashboard_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       has_permission: {
         Args: { p_permission: string; p_restaurant_id: string }
         Returns: boolean
@@ -1553,6 +2046,28 @@ export type Database = {
         Args: { p_restaurant_id: string }
         Returns: boolean
       }
+      manage_restaurant_status_atomic: {
+        Args: {
+          p_actor_user_id: string
+          p_next_status: Database["public"]["Enums"]["restaurant_status"]
+          p_reason?: string
+          p_request_id?: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      manage_subscription_atomic: {
+        Args: {
+          p_actor_user_id: string
+          p_extend_trial_days?: number
+          p_next_status?: Database["public"]["Enums"]["subscription_status"]
+          p_plan_code?: string
+          p_reason?: string
+          p_request_id?: string
+          p_subscription_id: string
+        }
+        Returns: Json
+      }
       record_audit_log: {
         Args: {
           p_action: string
@@ -1565,8 +2080,197 @@ export type Database = {
         }
         Returns: string
       }
+      register_restaurant_atomic: {
+        Args: {
+          p_actor_user_id: string
+          p_address_line: string
+          p_admin_email: string
+          p_admin_name: string
+          p_business_type: string
+          p_city: string
+          p_contact_email: string
+          p_contact_name: string
+          p_contact_phone: string
+          p_country: string
+          p_currency: string
+          p_gstin: string
+          p_idempotency_key: string
+          p_invitation_token_hash: string
+          p_name: string
+          p_plan_code: string
+          p_postal_code: string
+          p_request_id?: string
+          p_slug: string
+          p_state: string
+          p_timezone: string
+          p_trial_days: number
+        }
+        Returns: Json
+      }
+      update_onboarding_progress: {
+        Args: { p_completed?: boolean; p_restaurant_id: string; p_step: number }
+        Returns: Json
+      }
+      update_restaurant_branding: {
+        Args: {
+          p_accent_color: string
+          p_cover_path: string
+          p_logo_path: string
+          p_menu_theme: string
+          p_primary_color: string
+          p_restaurant_id: string
+          p_tagline: string
+        }
+        Returns: Json
+      }
+      update_restaurant_business_profile: {
+        Args: {
+          p_address_line: string
+          p_business_type: string
+          p_city: string
+          p_contact_email: string
+          p_contact_name: string
+          p_contact_phone: string
+          p_country: string
+          p_description: string
+          p_expected_version: number
+          p_fssai_number: string
+          p_gstin: string
+          p_legal_name: string
+          p_name: string
+          p_postal_code: string
+          p_restaurant_id: string
+          p_social_links: Json
+          p_state: string
+          p_tagline: string
+          p_website_url: string
+        }
+        Returns: Json
+      }
+      update_restaurant_details_atomic: {
+        Args: {
+          p_address_line: string
+          p_business_type: string
+          p_city: string
+          p_contact_email: string
+          p_contact_name: string
+          p_contact_phone: string
+          p_country: string
+          p_currency: string
+          p_gstin?: string
+          p_name: string
+          p_postal_code: string
+          p_restaurant_id: string
+          p_state: string
+          p_timezone: string
+        }
+        Returns: Json
+      }
+      update_restaurant_invoice_settings: {
+        Args: {
+          p_a4_invoice_enabled: boolean
+          p_invoice_prefix: string
+          p_paper_size: string
+          p_receipt_footer: string
+          p_receipt_header: string
+          p_restaurant_id: string
+          p_show_contact_on_receipt: boolean
+          p_show_logo_on_receipt: boolean
+          p_show_tax_on_receipt: boolean
+          p_thank_you_message: string
+        }
+        Returns: Json
+      }
+      update_restaurant_notification_settings: {
+        Args: {
+          p_notify_bill_request: boolean
+          p_notify_food_ready: boolean
+          p_notify_low_stock: boolean
+          p_notify_new_order: boolean
+          p_notify_subscription_expiry: boolean
+          p_notify_waiter_request: boolean
+          p_restaurant_id: string
+          p_sound_enabled: boolean
+        }
+        Returns: Json
+      }
+      update_restaurant_operating_hours: {
+        Args: { p_days: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      update_restaurant_order_settings: {
+        Args: {
+          p_allow_bill_request: boolean
+          p_allow_call_waiter: boolean
+          p_allow_customer_self_order: boolean
+          p_allow_special_instructions: boolean
+          p_default_prep_minutes: number
+          p_dine_in_enabled: boolean
+          p_require_cancel_approval: boolean
+          p_require_waiter_approval: boolean
+          p_restaurant_id: string
+          p_takeaway_enabled: boolean
+        }
+        Returns: Json
+      }
+      update_restaurant_regional_settings: {
+        Args: {
+          p_currency: string
+          p_date_format: string
+          p_default_language: string
+          p_restaurant_id: string
+          p_time_format: string
+          p_timezone: string
+        }
+        Returns: Json
+      }
+      update_restaurant_tax_settings: {
+        Args: {
+          p_gst_enabled: boolean
+          p_gst_legal_name: string
+          p_gst_registered_address: string
+          p_gstin: string
+          p_restaurant_id: string
+          p_service_charge_bps: number
+          p_tax_categories: Json
+          p_tax_inclusive: boolean
+          p_tax_rate_bps: number
+        }
+        Returns: Json
+      }
+      upsert_restaurant_special_hours: {
+        Args: {
+          p_intervals: Json
+          p_is_closed: boolean
+          p_label: string
+          p_restaurant_id: string
+          p_special_date: string
+        }
+        Returns: Json
+      }
+      upsert_subscription_plan_atomic: {
+        Args: {
+          p_billing_interval: Database["public"]["Enums"]["billing_interval"]
+          p_currency: string
+          p_description: string
+          p_features: Json
+          p_is_active: boolean
+          p_max_staff: number
+          p_max_tables: number
+          p_name: string
+          p_plan_code: string
+          p_price_paise: number
+        }
+        Returns: Json
+      }
     }
     Enums: {
+      billing_interval: "MONTHLY" | "ANNUAL" | "CUSTOM"
+      invitation_delivery_status:
+        | "PENDING_DELIVERY"
+        | "SENT"
+        | "DELIVERY_FAILED"
+      invitation_status: "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED"
       invoice_status: "DRAFT" | "ISSUED" | "PAYMENT_PENDING" | "PAID" | "VOID"
       notification_channel: "IN_APP" | "REALTIME" | "BROWSER_PUSH"
       order_source: "CUSTOMER_QR" | "WAITER_MANUAL"
@@ -1579,6 +2283,7 @@ export type Database = {
         | "CANCELLED"
       payment_method: "CASH" | "UPI" | "CARD"
       payment_status: "PENDING" | "VERIFIED" | "REJECTED" | "REFUNDED"
+      restaurant_status: "PENDING" | "ACTIVE" | "SUSPENDED" | "ARCHIVED"
       session_status:
         | "ACTIVE"
         | "BILL_REQUESTED"
@@ -1593,6 +2298,8 @@ export type Database = {
         | "PAST_DUE"
         | "SUSPENDED"
         | "CANCELLED"
+        | "TRIAL"
+        | "EXPIRED"
       table_status:
         | "AVAILABLE"
         | "OCCUPIED"
@@ -1739,6 +2446,13 @@ export const Constants = {
   },
   public: {
     Enums: {
+      billing_interval: ["MONTHLY", "ANNUAL", "CUSTOM"],
+      invitation_delivery_status: [
+        "PENDING_DELIVERY",
+        "SENT",
+        "DELIVERY_FAILED",
+      ],
+      invitation_status: ["PENDING", "ACCEPTED", "EXPIRED", "REVOKED"],
       invoice_status: ["DRAFT", "ISSUED", "PAYMENT_PENDING", "PAID", "VOID"],
       notification_channel: ["IN_APP", "REALTIME", "BROWSER_PUSH"],
       order_source: ["CUSTOMER_QR", "WAITER_MANUAL"],
@@ -1752,6 +2466,7 @@ export const Constants = {
       ],
       payment_method: ["CASH", "UPI", "CARD"],
       payment_status: ["PENDING", "VERIFIED", "REJECTED", "REFUNDED"],
+      restaurant_status: ["PENDING", "ACTIVE", "SUSPENDED", "ARCHIVED"],
       session_status: [
         "ACTIVE",
         "BILL_REQUESTED",
@@ -1767,6 +2482,8 @@ export const Constants = {
         "PAST_DUE",
         "SUSPENDED",
         "CANCELLED",
+        "TRIAL",
+        "EXPIRED",
       ],
       table_status: [
         "AVAILABLE",

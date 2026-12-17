@@ -25,3 +25,11 @@ See [DATABASE_ERD.md](DATABASE_ERD.md) for the Mermaid ER diagram and [MIGRATION
 
 - `20261217000100_day5_onboarding_subscriptions.sql` adds `subscription_plans`, `subscription_history`, `restaurant_invitations`, and extends `restaurants` & `subscriptions` with lifecycle statuses (`PENDING | ACTIVE | SUSPENDED | ARCHIVED`), snapshots, and idempotency keys.
 - `20261217000200_day5_transactional_rpcs_rls.sql` enforces `SUSPENDED` / `ARCHIVED` tenant blocking in DB authorization helpers and provides transactional RPCs (`register_restaurant_atomic`, `accept_restaurant_invitation`, `manage_restaurant_status_atomic`, `manage_subscription_atomic`, `get_platform_dashboard_metrics`, `update_restaurant_details_atomic`, `upsert_subscription_plan_atomic`).
+
+
+## Day 6: Settings & Schedule Extensions
+
+- `restaurants`: Added `legal_name`, `description`, `tagline`, `fssai_number`, `website_url`, `social_links`, and `version` (optimistic locking).
+- `restaurant_settings`: Added branding (`logo_path`, `cover_path`, `primary_color`, `accent_color`, `menu_theme`), regional (`default_language`, `date_format`, `time_format`), GST/tax (`gst_enabled`, `gstin`, `legal_business_name`, `registered_address`, `default_tax_rate_bps`, `tax_inclusive_pricing`, `tax_categories`), invoice (`invoice_prefix`, `receipt_header`, `receipt_footer`, `show_logo`, `show_contact_info`, `show_tax_details`, `thank_you_message`, `paper_size`), order & notification preferences, `onboarding_step`, `onboarding_completed_at`, and `version`.
+- `restaurant_operating_hours`: Weekly Mon–Sun schedule (`day_of_week` 0–6, `is_closed`, `intervals` JSONB).
+- `restaurant_special_hours`: Date-specific holiday/temporary closure overrides (`special_date`, `is_closed`, `intervals`, `reason`).

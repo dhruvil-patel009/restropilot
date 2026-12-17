@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import {
   AccessDeniedPage,
   AcceptInvitationPage,
@@ -77,6 +77,8 @@ import {
   PREVIEW_WEEKLY_REVENUE,
   type PreviewOrderRow,
 } from './previewFixtures';
+import { OnboardingWizardPage } from './pages/OnboardingWizardPage';
+import { SettingsStudioPage } from './pages/SettingsStudioPage';
 
 interface AdminNavItem extends NavItem {
   requiredPermission?: Permission;
@@ -99,6 +101,7 @@ const NAV_ITEMS: AdminNavItem[] = [
 ];
 
 function AdminDashboard() {
+  const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
   const { eligibleMemberships, activeRestaurantId, activeMembership, selectWorkspace } = useTenant();
   const permissions = usePermissions();
@@ -144,11 +147,19 @@ function AdminDashboard() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const handleSelectNav = (id: string) => {
+    if (id === 'settings') {
+      navigate('/settings');
+      return;
+    }
+    setActiveNav(id);
+  };
+
   const commandItems: CommandItem[] = visibleNavItems.map((item) => ({
     id: item.id,
     label: item.label,
     group: 'Navigation',
-    onSelect: () => setActiveNav(item.id),
+    onSelect: () => handleSelectNav(item.id),
   }));
 
   const triggerModuleNotice = (actionName: string) => {
@@ -159,7 +170,7 @@ function AdminDashboard() {
     <AppShell
       navItems={visibleNavItems}
       activeNavId={activeNav}
-      onSelectNav={setActiveNav}
+      onSelectNav={handleSelectNav}
       sidebarSubtitle="Emerald Command"
       onOpenCommandPalette={() => setCommandOpen(true)}
       onOpenNotifications={() => setNotificationsOpen(true)}
@@ -496,6 +507,75 @@ const ADMIN_PORTAL: AuthPortalConfig = {
   welcomeDescription: 'Manage tables, menus, live orders, billing, and staff operations.',
 };
 
+function AdminSubpageShell({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate();
+  const { user, profile, signOut } = useAuth();
+  const { eligibleMemberships, activeRestaurantId, activeMembership, selectWorkspace } = useTenant();
+  const permissions = usePermissions();
+  const role = useRole();
+  const displayName = profile?.fullName || user?.email?.split('@')[0] || 'Authenticated User';
+  const verifiedRoleLabel = role ? ROLE_LABELS[role] : 'Authenticated';
+  const supabaseEnv = getSupabaseEnv(import.meta.env);
+
+  const visibleNavItems = React.useMemo(
+    () =>
+      NAV_ITEMS.filter(
+        (item) => !item.requiredPermission || hasPermission(permissions, item.requiredPermission)
+      ),
+    [permissions]
+  );
+
+  return (
+    <AppShell
+      navItems={visibleNavItems}
+      activeNavId="settings"
+      onSelectNav={(id) => {
+        if (id === 'settings') {
+          navigate('/settings');
+        } else {
+          navigate('/dashboard');
+        }
+      }}
+      sidebarSubtitle="Emerald Command"
+      topbarLeft={
+        <RestaurantSwitcher
+          restaurants={eligibleMemberships.map((m) => ({
+            id: m.restaurantId,
+            name: m.restaurantName,
+          }))}
+          selectedId={activeRestaurantId ?? ''}
+          onChange={(nextId) => void selectWorkspace(nextId)}
+        />
+      }
+      topbarRight={
+        <UserMenu
+          name={displayName}
+          email={user?.email}
+          roleLabel={verifiedRoleLabel}
+          onSignOut={() => void signOut()}
+        />
+      }
+      sidebarFooter={
+        <div className="space-y-1.5 text-xs text-emerald-100/80">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold text-white">{activeMembership?.restaurantName ?? 'Workspace'}</span>
+            <StatusBadge
+              label={supabaseEnv.isConfigured ? verifiedRoleLabel : 'Preview'}
+              tone={supabaseEnv.isConfigured ? 'success' : 'warning'}
+              className="px-2 py-0 text-[10px]"
+            />
+          </div>
+          <p className="text-[11px] text-emerald-200/70">
+            Day 6 Business Studio & Onboarding active.
+          </p>
+        </div>
+      }
+    >
+      <div className="mx-auto max-w-7xl">{children}</div>
+    </AppShell>
+  );
+}
+
 export default function App() {
   return (
     <Routes>
@@ -540,6 +620,36 @@ export default function App() {
         element={
           <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
             <AdminDashboard />
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/onboarding"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <OnboardingWizardPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <SettingsStudioPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/settings/:section"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <SettingsStudioPage />
+            </AdminSubpageShell>
           </AuthorizedRoute>
         }
       />

@@ -122,3 +122,168 @@ export const subscriptionPlanFormSchema = z.object({
 });
 
 export type SubscriptionPlanFormInput = z.infer<typeof subscriptionPlanFormSchema>;
+
+export const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+export const HEX_COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
+
+export const businessProfileSchema = z.object({
+  name: z.string().trim().min(2, 'Display name is required').max(120),
+  legalName: z.string().trim().max(160).optional().default(''),
+  businessType: z.string().trim().min(2).max(60),
+  description: z.string().trim().max(500).optional().default(''),
+  tagline: z.string().trim().max(120).optional().default(''),
+  contactName: z.string().trim().max(120).optional().default(''),
+  contactEmail: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine((v) => v === '' || z.string().email().safeParse(v).success, 'Enter a valid email')
+    .optional()
+    .default(''),
+  contactPhone: z.string().trim().max(24).optional().default(''),
+  addressLine: z.string().trim().max(240).optional().default(''),
+  city: z.string().trim().max(80).optional().default(''),
+  state: z.string().trim().max(80).optional().default(''),
+  postalCode: z.string().trim().max(20).optional().default(''),
+  country: z.string().trim().min(2).max(80).default('India'),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .refine((v) => v === '' || GSTIN_REGEX.test(v), 'Invalid 15-character GSTIN format')
+    .optional()
+    .default(''),
+  fssaiNumber: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || /^[0-9]{14}$/.test(v), 'FSSAI number must be 14 digits')
+    .optional()
+    .default(''),
+  websiteUrl: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || z.string().url().safeParse(v).success, 'Enter a valid URL')
+    .optional()
+    .default(''),
+  instagramHandle: z.string().trim().max(80).optional().default(''),
+});
+
+export type BusinessProfileFormValues = z.infer<typeof businessProfileSchema>;
+
+export const brandingSettingsSchema = z.object({
+  primaryColor: z.string().regex(HEX_COLOR_REGEX, 'Use a valid hex color (#RRGGBB)'),
+  accentColor: z.string().regex(HEX_COLOR_REGEX, 'Use a valid hex color (#RRGGBB)'),
+  menuTheme: z.enum(['emerald', 'minimal', 'warm']),
+  tagline: z.string().trim().max(120).optional().default(''),
+});
+
+export const timeIntervalSchema = z.object({
+  open: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Invalid HH:mm time'),
+  close: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Invalid HH:mm time'),
+});
+
+export function validateIntervalsNoOverlap(
+  intervals: readonly { open: string; close: string }[]
+): boolean {
+  const toMin = (hhmm: string) => {
+    const [h, m] = hhmm.split(':').map(Number);
+    return (h ?? 0) * 60 + (m ?? 0);
+  };
+  const ranges = intervals.map((iv) => {
+    const start = toMin(iv.open);
+    const rawEnd = toMin(iv.close);
+    return { start, end: rawEnd <= start ? rawEnd + 1440 : rawEnd };
+  });
+  ranges.sort((a, b) => a.start - b.start);
+  for (let i = 1; i < ranges.length; i++) {
+    if (ranges[i]!.start < ranges[i - 1]!.end) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export const operatingDaySchema = z
+  .object({
+    dayOfWeek: z.number().int().min(0).max(6),
+    isOpen: z.boolean(),
+    intervals: z.array(timeIntervalSchema),
+  })
+  .refine((d) => !d.isOpen || d.intervals.length > 0, {
+    message: 'Open days must have at least one time interval',
+  })
+  .refine((d) => validateIntervalsNoOverlap(d.intervals), {
+    message: 'Time intervals cannot overlap',
+  });
+
+export const specialHoursSchema = z
+  .object({
+    specialDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD date format'),
+    label: z.string().trim().min(1, 'Label is required').max(80),
+    isClosed: z.boolean(),
+    intervals: z.array(timeIntervalSchema),
+  })
+  .refine((d) => d.isClosed || d.intervals.length > 0, {
+    message: 'Open special dates must include at least one interval',
+  })
+  .refine((d) => validateIntervalsNoOverlap(d.intervals), {
+    message: 'Time intervals cannot overlap',
+  });
+
+export const regionalSettingsSchema = z.object({
+  currency: z.string().trim().toUpperCase().length(3),
+  timezone: z.string().trim().min(2),
+  defaultLanguage: z.enum(['en', 'gu', 'hi']),
+  dateFormat: z.enum(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD']),
+  timeFormat: z.enum(['12h', '24h']),
+});
+
+export const taxSettingsSchema = z.object({
+  gstEnabled: z.boolean(),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .refine((v) => v === '' || GSTIN_REGEX.test(v), 'Invalid 15-character GSTIN format')
+    .optional()
+    .default(''),
+  gstLegalName: z.string().trim().max(160).optional().default(''),
+  gstRegisteredAddress: z.string().trim().max(240).optional().default(''),
+  taxRateBps: z.coerce.number().int().min(0).max(10000),
+  serviceChargeBps: z.coerce.number().int().min(0).max(10000),
+  taxInclusive: z.boolean(),
+});
+
+export const invoiceSettingsSchema = z.object({
+  invoicePrefix: z.string().trim().toUpperCase().min(1).max(12),
+  receiptHeader: z.string().trim().max(200).optional().default(''),
+  receiptFooter: z.string().trim().max(200).optional().default(''),
+  showLogoOnReceipt: z.boolean(),
+  showContactOnReceipt: z.boolean(),
+  showTaxOnReceipt: z.boolean(),
+  thankYouMessage: z.string().trim().max(160).optional().default(''),
+  paperSize: z.enum(['58mm', '80mm']),
+  a4InvoiceEnabled: z.boolean(),
+});
+
+export const orderSettingsSchema = z.object({
+  dineInEnabled: z.boolean(),
+  takeawayEnabled: z.boolean(),
+  allowCustomerSelfOrder: z.boolean(),
+  requireWaiterApproval: z.boolean(),
+  allowCallWaiter: z.boolean(),
+  allowBillRequest: z.boolean(),
+  allowSpecialInstructions: z.boolean(),
+  requireCancelApproval: z.boolean(),
+  defaultPrepMinutes: z.coerce.number().int().min(1).max(180),
+});
+
+export const notificationSettingsSchema = z.object({
+  notifyNewOrder: z.boolean(),
+  notifyWaiterRequest: z.boolean(),
+  notifyFoodReady: z.boolean(),
+  notifyBillRequest: z.boolean(),
+  notifyLowStock: z.boolean(),
+  notifySubscriptionExpiry: z.boolean(),
+  soundEnabled: z.boolean(),
+});

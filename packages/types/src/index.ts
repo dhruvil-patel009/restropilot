@@ -210,3 +210,28 @@ export interface RestaurantMember {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface TimeInterval {
+  open: string; // HH:mm (24h)
+  close: string; // HH:mm (24h); if close <= open, treated as overnight into next day
+}
+
+export interface OperatingDaySchedule {
+  dayOfWeek: number; // 0 = Monday .. 6 = Sunday
+  isOpen: boolean;
+  intervals: TimeInterval[];
+}
+
+export interface SpecialHoursEntry {
+  id: string;
+  restaurantId: string;
+  specialDate: string; // YYYY-MM-DD
+  label: string;
+  isClosed: boolean;
+  intervals: TimeInterval[];
+}
+
+export interface TaxCategoryConfig {
+  name: string;
+  rateBps: number;
+}

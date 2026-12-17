@@ -23,3 +23,10 @@
 - `@restropilot/api-client` — Typed `SupabaseClient<Database>` factory returning `null` gracefully in preview mode
 - `@restropilot/permissions` — Centralized typed permission identifiers (`Permission`) and `ROLE_PERMISSION_MATRIX`
 - `@restropilot/auth` — `AuthProvider`, `TenantProvider`, `AuthorizedRoute`, `PermissionGuard`, `RoleGuard`, `RequirePlatformAdmin`, workspace selector, access-denied pages, and login/recovery flows (`Service in Sync`)
+
+
+## Day 6: Business Studio & Storage Architecture
+
+- **Onboarding Wizard (`/onboarding`)**: 7-step resumable setup flow in `apps/admin-web` backed by `restaurant_settings.onboarding_step` and `onboarding_completed_at`.
+- **Business Studio (`/settings/:section`)**: 10-section configuration workspace (`profile`, `branding`, `operating-hours`, `regional`, `tax`, `invoice`, `orders`, `notifications`, `payments`, `subscription`).
+- **Private Branding Storage**: `restaurant-assets` bucket (`public = false`) with tenant-prefixed paths (`<restaurant_id>/branding/<asset>`) and signed URL previews. See `docs/BRANDING_AND_STORAGE.md`.

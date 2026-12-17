@@ -18,3 +18,20 @@
 | RPC | `complete_session_invoice` | Atomic final invoice + UPI URI snapshot | Day 16+ |
 | RPC | `verify_payment_manual` | Authorized CASH/UPI/CARD settlement | Day 16+ |
 | RPC | `record_stock_movement` | Atomic inventory balance update | Day 24+ |
+
+
+## Day 6: Settings & Onboarding RPCs
+
+All Day 6 settings mutations run through audited PostgreSQL `SECURITY DEFINER` RPCs (`SET search_path = public, auth`):
+
+- `update_restaurant_business_profile(p_restaurant_id, p_payload, p_expected_version)`
+- `update_restaurant_branding(p_restaurant_id, p_payload, p_expected_version)`
+- `update_restaurant_operating_hours(p_restaurant_id, p_schedule)`
+- `upsert_restaurant_special_hours(p_restaurant_id, p_special_date, p_is_closed, p_intervals, p_reason)`
+- `delete_restaurant_special_hours(p_restaurant_id, p_special_date)`
+- `update_restaurant_regional_settings(p_restaurant_id, p_payload, p_expected_version)`
+- `update_restaurant_tax_settings(p_restaurant_id, p_payload, p_expected_version)`
+- `update_restaurant_invoice_settings(p_restaurant_id, p_payload, p_expected_version)`
+- `update_restaurant_order_settings(p_restaurant_id, p_payload, p_expected_version)`
+- `update_restaurant_notification_settings(p_restaurant_id, p_payload, p_expected_version)`
+- `update_onboarding_progress(p_restaurant_id, p_step, p_completed)`

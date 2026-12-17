@@ -1,0 +1,870 @@
+import * as React from 'react';
+import {
+  Bell,
+  Building2,
+  Clock,
+  CreditCard,
+  Globe,
+  Palette,
+  Percent,
+  QrCode,
+  Receipt,
+  ShoppingBag,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { usePermissions } from '@restropilot/auth';
+import { hasPermission } from '@restropilot/permissions';
+import type { OperatingDaySchedule } from '@restropilot/types';
+import { formatCurrencyFromPaise, isRestaurantOpenAt } from '@restropilot/utils';
+import {
+  brandingSettingsSchema,
+  businessProfileSchema,
+  invoiceSettingsSchema,
+  operatingDaySchema,
+  regionalSettingsSchema,
+  specialHoursSchema,
+  taxSettingsSchema,
+} from '@restropilot/validation';
+import {
+  BrandingPreview,
+  Breadcrumb,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  ColorPicker,
+  ErrorState,
+  ImageUpload,
+  InvoicePreview,
+  PageHeader,
+  PreferenceToggle,
+  SaveChangesBar,
+  SettingsLayout,
+  SettingsNavigation,
+  SettingsSection,
+  SetupProgressCard,
+  SkeletonLoader,
+  StatusBadge,
+  TaxSettingsForm,
+  Toast,
+  WeeklyHoursEditor,
+  type SettingsNavItem,
+  type SetupChecklistItem,
+} from '@restropilot/ui';
+import { useSettingsBundle, useSettingsMutations } from '../hooks/useSettingsData';
+import { uploadBrandingAsset } from '../services/settingsService';
+
+const SETTINGS_NAV: SettingsNavItem[] = [
+  { id: 'overview', label: 'Business Studio', icon: <Sparkles className="h-4 w-4" /> },
+  { id: 'profile', label: 'Business Profile', icon: <Building2 className="h-4 w-4" /> },
+  { id: 'branding', label: 'Branding Studio', icon: <Palette className="h-4 w-4" /> },
+  { id: 'operating-hours', label: 'Operating Hours', icon: <Clock className="h-4 w-4" /> },
+  { id: 'regional', label: 'Regional', icon: <Globe className="h-4 w-4" /> },
+  { id: 'tax', label: 'GST & Tax', icon: <Percent className="h-4 w-4" /> },
+  { id: 'invoice', label: 'Invoice & Receipt', icon: <Receipt className="h-4 w-4" /> },
+  { id: 'orders', label: 'Order Preferences', icon: <ShoppingBag className="h-4 w-4" /> },
+  { id: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" /> },
+  { id: 'payments', label: 'Payment Settings', icon: <QrCode className="h-4 w-4" /> },
+  { id: 'subscription', label: 'Subscription', icon: <CreditCard className="h-4 w-4" /> },
+];
+
+export function SettingsStudioPage() {
+  const { section = 'overview' } = useParams();
+  const navigate = useNavigate();
+  const permissions = usePermissions();
+  const canEdit = hasPermission(permissions, 'restaurant.update');
+
+  const { data, isLoading, error, refetch } = useSettingsBundle();
+  const m = useSettingsMutations();
+  const [toast, setToast] = React.useState<{ title: string; desc: string; tone: 'success' | 'error' } | null>(null);
+
+  // Local editable states synced from bundle
+  const [profileForm, setProfileForm] = React.useState({
+    name: '',
+    legalName: '',
+    businessType: 'RESTAURANT',
+    description: '',
+    tagline: '',
+    contactName: '',
+    contactEmail: '',
+    contactPhone: '',
+    addressLine: '',
+    city: '',
+    state: '',
+    postalCode: '',
+    country: 'India',
+    gstin: '',
+    fssaiNumber: '',
+    websiteUrl: '',
+    instagramHandle: '',
+  });
+  const [brandingForm, setBrandingForm] = React.useState({
+    logoPath: null as string | null,
+    coverPath: null as string | null,
+    logoUrl: null as string | null,
+    coverUrl: null as string | null,
+    primaryColor: '#16A34A',
+    accentColor: '#4ADE80',
+    menuTheme: 'emerald' as 'emerald' | 'minimal' | 'warm',
+    tagline: '',
+  });
+  const [uploadingAsset, setUploadingAsset] = React.useState<'logo' | 'cover' | null>(null);
+  const [hoursState, setHoursState] = React.useState<OperatingDaySchedule[]>([]);
+  const [specialForm, setSpecialForm] = React.useState({
+    specialDate: '',
+    label: '',
+    isClosed: true,
+    open: '10:00',
+    close: '20:00',
+  });
+  const [regionalForm, setRegionalForm] = React.useState({
+    currency: 'INR',
+    timezone: 'Asia/Kolkata',
+    defaultLanguage: 'en' as 'en' | 'gu' | 'hi',
+    dateFormat: 'DD/MM/YYYY' as 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD',
+    timeFormat: '12h' as '12h' | '24h',
+  });
+  const [taxForm, setTaxForm] = React.useState({
+    gstEnabled: false,
+    gstin: '',
+    gstLegalName: '',
+    gstRegisteredAddress: '',
+    taxRateBps: 500,
+    serviceChargeBps: 0,
+    taxInclusive: false,
+  });
+  const [invoiceForm, setInvoiceForm] = React.useState({
+    invoicePrefix: 'INV',
+    receiptHeader: '',
+    receiptFooter: '',
+    showLogoOnReceipt: true,
+    showContactOnReceipt: true,
+    showTaxOnReceipt: true,
+    thankYouMessage: 'Thank you for dining with us!',
+    paperSize: '80mm' as '58mm' | '80mm',
+    a4InvoiceEnabled: true,
+  });
+  const [orderForm, setOrderForm] = React.useState({
+    dineInEnabled: true,
+    takeawayEnabled: false,
+    allowCustomerSelfOrder: true,
+    requireWaiterApproval: true,
+    allowCallWaiter: true,
+    allowBillRequest: true,
+    allowSpecialInstructions: true,
+    requireCancelApproval: true,
+    defaultPrepMinutes: 15,
+  });
+  const [notifForm, setNotifForm] = React.useState({
+    notifyNewOrder: true,
+    notifyWaiterRequest: true,
+    notifyFoodReady: true,
+    notifyBillRequest: true,
+    notifyLowStock: true,
+    notifySubscriptionExpiry: true,
+    soundEnabled: true,
+  });
+  const [dirty, setDirty] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!data) return;
+    const r = data.restaurant;
+    const s = data.settings;
+    const social = (r.social_links as { instagram?: string } | null) ?? {};
+
+    setProfileForm({
+      name: r.name,
+      legalName: r.legal_name ?? '',
+      businessType: r.business_type,
+      description: r.description ?? '',
+      tagline: r.tagline ?? '',
+      contactName: r.contact_name ?? '',
+      contactEmail: r.contact_email ?? '',
+      contactPhone: r.contact_phone ?? '',
+      addressLine: r.address_line ?? '',
+      city: r.city ?? '',
+      state: r.state ?? '',
+      postalCode: r.postal_code ?? '',
+      country: r.country,
+      gstin: r.gstin ?? '',
+      fssaiNumber: r.fssai_number ?? '',
+      websiteUrl: r.website_url ?? '',
+      instagramHandle: social.instagram ?? '',
+    });
+    setBrandingForm({
+      logoPath: s?.logo_path ?? null,
+      coverPath: s?.cover_path ?? null,
+      logoUrl: data.logoUrl,
+      coverUrl: data.coverUrl,
+      primaryColor: s?.primary_color ?? '#16A34A',
+      accentColor: s?.accent_color ?? '#4ADE80',
+      menuTheme: (s?.menu_theme as 'emerald' | 'minimal' | 'warm') ?? 'emerald',
+      tagline: r.tagline ?? '',
+    });
+    setHoursState(data.weeklyHours);
+    setRegionalForm({
+      currency: r.currency,
+      timezone: r.timezone,
+      defaultLanguage: (s?.default_language as 'en' | 'gu' | 'hi') ?? 'en',
+      dateFormat: (s?.date_format as 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD') ?? 'DD/MM/YYYY',
+      timeFormat: (s?.time_format as '12h' | '24h') ?? '12h',
+    });
+    setTaxForm({
+      gstEnabled: s?.gst_enabled ?? false,
+      gstin: r.gstin ?? '',
+      gstLegalName: s?.gst_legal_name ?? '',
+      gstRegisteredAddress: s?.gst_registered_address ?? '',
+      taxRateBps: s?.tax_rate_bps ?? 500,
+      serviceChargeBps: s?.service_charge_bps ?? 0,
+      taxInclusive: s?.tax_inclusive ?? false,
+    });
+    setInvoiceForm({
+      invoicePrefix: s?.invoice_prefix ?? 'INV',
+      receiptHeader: s?.receipt_header ?? '',
+      receiptFooter: s?.receipt_footer ?? '',
+      showLogoOnReceipt: s?.show_logo_on_receipt ?? true,
+      showContactOnReceipt: s?.show_contact_on_receipt ?? true,
+      showTaxOnReceipt: s?.show_tax_on_receipt ?? true,
+      thankYouMessage: s?.thank_you_message ?? 'Thank you for dining with us!',
+      paperSize: (s?.paper_size as '58mm' | '80mm') ?? '80mm',
+      a4InvoiceEnabled: s?.a4_invoice_enabled ?? true,
+    });
+    setOrderForm({
+      dineInEnabled: s?.dine_in_enabled ?? true,
+      takeawayEnabled: s?.takeaway_enabled ?? false,
+      allowCustomerSelfOrder: s?.allow_customer_self_order ?? true,
+      requireWaiterApproval: s?.require_waiter_approval ?? true,
+      allowCallWaiter: s?.allow_call_waiter ?? true,
+      allowBillRequest: s?.allow_bill_request ?? true,
+      allowSpecialInstructions: s?.allow_special_instructions ?? true,
+      requireCancelApproval: s?.require_cancel_approval ?? true,
+      defaultPrepMinutes: s?.default_prep_minutes ?? 15,
+    });
+    setNotifForm({
+      notifyNewOrder: s?.notify_new_order ?? true,
+      notifyWaiterRequest: s?.notify_waiter_request ?? true,
+      notifyFoodReady: s?.notify_food_ready ?? true,
+      notifyBillRequest: s?.notify_bill_request ?? true,
+      notifyLowStock: s?.notify_low_stock ?? true,
+      notifySubscriptionExpiry: s?.notify_subscription_expiry ?? true,
+      soundEnabled: s?.sound_enabled ?? true,
+    });
+    setDirty(false);
+  }, [data]);
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto max-w-6xl space-y-4">
+        <SkeletonLoader lines={6} />
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <ErrorState
+        title="Unable to load Business Studio"
+        description={error instanceof Error ? error.message : 'Check your workspace permissions.'}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
+
+  const checklist: SetupChecklistItem[] = [
+    { id: 'profile', label: 'Business Profile', completed: Boolean(data.restaurant.address_line && data.restaurant.contact_phone) },
+    { id: 'branding', label: 'Branding Studio', completed: Boolean(data.settings?.logo_path || data.restaurant.tagline) },
+    { id: 'hours', label: 'Operating Hours', completed: data.weeklyHours.some((d) => d.isOpen) },
+    { id: 'regional', label: 'Regional Settings', completed: Boolean(data.restaurant.timezone && data.restaurant.currency) },
+    { id: 'tax', label: 'GST & Tax Config', completed: Boolean(data.settings) },
+    { id: 'invoice', label: 'Invoice & Receipt', completed: Boolean(data.settings?.invoice_prefix) },
+  ];
+
+  const isOpenNow = isRestaurantOpenAt(
+    hoursState,
+    data.specialHours,
+    data.restaurant.timezone
+  );
+
+  const handleSaveSection = async () => {
+    try {
+      if (section === 'profile') {
+        const parsed = businessProfileSchema.parse(profileForm);
+        await m.saveBusinessProfile.mutateAsync({
+          expectedVersion: data.restaurant.version,
+          values: parsed,
+        });
+      } else if (section === 'branding') {
+        const parsed = brandingSettingsSchema.parse({
+          primaryColor: brandingForm.primaryColor,
+          accentColor: brandingForm.accentColor,
+          menuTheme: brandingForm.menuTheme,
+          tagline: brandingForm.tagline,
+        });
+        await m.saveBranding.mutateAsync({
+          logoPath: brandingForm.logoPath,
+          coverPath: brandingForm.coverPath,
+          primaryColor: parsed.primaryColor,
+          accentColor: parsed.accentColor,
+          menuTheme: parsed.menuTheme,
+          tagline: parsed.tagline,
+          previousLogoPath: data.settings?.logo_path ?? null,
+          previousCoverPath: data.settings?.cover_path ?? null,
+        });
+      } else if (section === 'operating-hours') {
+        for (const day of hoursState) {
+          operatingDaySchema.parse(day);
+        }
+        await m.saveOperatingHours.mutateAsync(hoursState);
+      } else if (section === 'regional') {
+        const parsed = regionalSettingsSchema.parse(regionalForm);
+        await m.saveRegional.mutateAsync(parsed);
+      } else if (section === 'tax') {
+        const parsed = taxSettingsSchema.parse(taxForm);
+        await m.saveTax.mutateAsync(parsed);
+      } else if (section === 'invoice') {
+        const parsed = invoiceSettingsSchema.parse(invoiceForm);
+        await m.saveInvoice.mutateAsync(parsed);
+      } else if (section === 'orders') {
+        await m.saveOrders.mutateAsync(orderForm);
+      } else if (section === 'notifications') {
+        await m.saveNotifications.mutateAsync(notifForm);
+      }
+      setDirty(false);
+      setToast({ title: 'Settings saved', desc: 'Configuration updated and audited.', tone: 'success' });
+    } catch (err) {
+      setToast({
+        title: 'Save failed',
+        desc: err instanceof Error ? err.message : 'Please check your inputs.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleUploadAsset = async (kind: 'logo' | 'cover', file: File) => {
+    setUploadingAsset(kind);
+    try {
+      const uploaded = await uploadBrandingAsset(data.restaurant.id, kind, file);
+      setBrandingForm((prev) => ({
+        ...prev,
+        ...(kind === 'logo'
+          ? { logoPath: uploaded.path, logoUrl: uploaded.signedUrl }
+          : { coverPath: uploaded.path, coverUrl: uploaded.signedUrl }),
+      }));
+      setDirty(true);
+      setToast({
+        title: 'Asset uploaded',
+        desc: 'Click Save Changes to persist and clean up the previous image.',
+        tone: 'success',
+      });
+    } catch (err) {
+      setToast({
+        title: 'Upload failed',
+        desc: err instanceof Error ? err.message : 'Unable to upload asset.',
+        tone: 'error',
+      });
+    } finally {
+      setUploadingAsset(null);
+    }
+  };
+
+  const handleAddSpecialHours = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const intervals = specialForm.isClosed
+        ? []
+        : [{ open: specialForm.open, close: specialForm.close }];
+      const parsed = specialHoursSchema.parse({
+        specialDate: specialForm.specialDate,
+        label: specialForm.label,
+        isClosed: specialForm.isClosed,
+        intervals,
+      });
+      await m.saveSpecialHours.mutateAsync(parsed);
+      setSpecialForm({ specialDate: '', label: '', isClosed: true, open: '10:00', close: '20:00' });
+      setToast({ title: 'Special hours saved', desc: 'Holiday override recorded.', tone: 'success' });
+    } catch (err) {
+      setToast({
+        title: 'Invalid special hours',
+        desc: err instanceof Error ? err.message : 'Unable to save special date.',
+        tone: 'error',
+      });
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-6">
+      <Breadcrumb items={[{ label: 'Admin', onClick: () => navigate('/dashboard') }, { label: 'Business Studio' }]} />
+
+      <PageHeader
+        title="RestroPilot — Business Studio"
+        description={`Configure ${data.restaurant.name} (${data.restaurant.slug})`}
+        badge={
+          <div className="flex items-center gap-2">
+            <StatusBadge label={isOpenNow ? 'Open Now' : 'Currently Closed'} tone={isOpenNow ? 'success' : 'neutral'} />
+            {!canEdit ? <StatusBadge label="Read-Only (Manager)" tone="warning" /> : null}
+          </div>
+        }
+        actions={
+          <Button variant="outline" size="sm" onClick={() => navigate('/onboarding')}>
+            Open Setup Wizard
+          </Button>
+        }
+      />
+
+      <SettingsLayout
+        navigation={
+          <SettingsNavigation
+            items={SETTINGS_NAV}
+            activeId={section}
+            onSelect={(id) => navigate(id === 'overview' ? '/settings' : `/settings/${id}`)}
+          />
+        }
+      >
+        {section === 'overview' ? (
+          <div className="space-y-6">
+            <SetupProgressCard items={checklist} onResume={() => navigate('/onboarding')} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Restaurant Identity</CardTitle>
+                  <CardDescription>Immutable slug: {data.restaurant.slug}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-1 text-xs">
+                  <p>Display Name: <strong>{data.restaurant.name}</strong></p>
+                  <p>Timezone: <strong>{data.restaurant.timezone}</strong></p>
+                  <p>Currency: <strong>{data.restaurant.currency}</strong></p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Subscription Snapshot</CardTitle>
+                  <CardDescription>Managed by Platform Administrators</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-1 text-xs">
+                  <p>Plan: <strong>{data.subscription?.plan_name_snapshot ?? data.subscription?.plan_code ?? '—'}</strong></p>
+                  <p>Status: <strong>{data.subscription?.status ?? '—'}</strong></p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        ) : null}
+
+        {section === 'profile' ? (
+          <SettingsSection title="Business Profile" description="Public and legal business details. Slug and lifecycle status are immutable.">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="text-xs font-semibold">Display Name</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.name} onChange={(e) => { setProfileForm({ ...profileForm, name: e.target.value }); setDirty(true); }} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Legal Business Name</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.legalName} onChange={(e) => { setProfileForm({ ...profileForm, legalName: e.target.value }); setDirty(true); }} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="text-xs font-semibold">Tagline</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.tagline} onChange={(e) => { setProfileForm({ ...profileForm, tagline: e.target.value }); setDirty(true); }} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="text-xs font-semibold">Description</label>
+                <textarea disabled={!canEdit} rows={2} className="mt-1 w-full rounded-md border bg-background p-2.5 text-sm" value={profileForm.description} onChange={(e) => { setProfileForm({ ...profileForm, description: e.target.value }); setDirty(true); }} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Contact Name</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.contactName} onChange={(e) => { setProfileForm({ ...profileForm, contactName: e.target.value }); setDirty(true); }} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Contact Email</label>
+                <input disabled={!canEdit} type="email" className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.contactEmail} onChange={(e) => { setProfileForm({ ...profileForm, contactEmail: e.target.value }); setDirty(true); }} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Contact Phone</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.contactPhone} onChange={(e) => { setProfileForm({ ...profileForm, contactPhone: e.target.value }); setDirty(true); }} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">FSSAI Number (14 digits, optional)</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.fssaiNumber} onChange={(e) => { setProfileForm({ ...profileForm, fssaiNumber: e.target.value }); setDirty(true); }} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="text-xs font-semibold">Address</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.addressLine} onChange={(e) => { setProfileForm({ ...profileForm, addressLine: e.target.value }); setDirty(true); }} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">City</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.city} onChange={(e) => { setProfileForm({ ...profileForm, city: e.target.value }); setDirty(true); }} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">State</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.state} onChange={(e) => { setProfileForm({ ...profileForm, state: e.target.value }); setDirty(true); }} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Website URL</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.websiteUrl} onChange={(e) => { setProfileForm({ ...profileForm, websiteUrl: e.target.value }); setDirty(true); }} />
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Instagram Handle</label>
+                <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={profileForm.instagramHandle} onChange={(e) => { setProfileForm({ ...profileForm, instagramHandle: e.target.value }); setDirty(true); }} />
+              </div>
+            </div>
+          </SettingsSection>
+        ) : null}
+
+        {section === 'branding' ? (
+          <div className="grid gap-6 xl:grid-cols-12">
+            <div className="space-y-6 xl:col-span-7">
+              <SettingsSection
+                title="Branding Studio"
+                description="Private assets stored in tenant-scoped restaurant-assets bucket (JPEG, PNG, WebP only)."
+                action={
+                  canEdit ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setBrandingForm((prev) => ({
+                          ...prev,
+                          primaryColor: '#16A34A',
+                          accentColor: '#4ADE80',
+                          menuTheme: 'emerald',
+                        }));
+                        setDirty(true);
+                      }}
+                    >
+                      Reset Defaults
+                    </Button>
+                  ) : null
+                }
+              >
+                <div className="space-y-5">
+                  <ImageUpload
+                    label="Restaurant Logo (Max 2 MB)"
+                    hint="Square JPEG, PNG, or WebP. Stored privately with signed URLs."
+                    previewUrl={brandingForm.logoUrl}
+                    maxSizeBytes={2 * 1024 * 1024}
+                    disabled={!canEdit}
+                    uploading={uploadingAsset === 'logo'}
+                    onSelectFile={(f) => void handleUploadAsset('logo', f)}
+                    onRemove={() => {
+                      setBrandingForm((p) => ({ ...p, logoPath: null, logoUrl: null }));
+                      setDirty(true);
+                    }}
+                  />
+                  <ImageUpload
+                    label="Cover Banner (Max 5 MB)"
+                    hint="Wide JPEG, PNG, or WebP for customer digital menu header."
+                    previewUrl={brandingForm.coverUrl}
+                    maxSizeBytes={5 * 1024 * 1024}
+                    disabled={!canEdit}
+                    uploading={uploadingAsset === 'cover'}
+                    onSelectFile={(f) => void handleUploadAsset('cover', f)}
+                    onRemove={() => {
+                      setBrandingForm((p) => ({ ...p, coverPath: null, coverUrl: null }));
+                      setDirty(true);
+                    }}
+                  />
+                  <ColorPicker
+                    label="Brand Primary Color"
+                    value={brandingForm.primaryColor}
+                    onChange={(primaryColor) => {
+                      setBrandingForm((p) => ({ ...p, primaryColor }));
+                      setDirty(true);
+                    }}
+                  />
+                  <ColorPicker
+                    label="Accent Color"
+                    value={brandingForm.accentColor}
+                    onChange={(accentColor) => {
+                      setBrandingForm((p) => ({ ...p, accentColor }));
+                      setDirty(true);
+                    }}
+                  />
+                </div>
+              </SettingsSection>
+            </div>
+            <div className="xl:col-span-5">
+              <BrandingPreview
+                restaurantName={data.restaurant.name}
+                tagline={brandingForm.tagline}
+                primaryColor={brandingForm.primaryColor}
+                accentColor={brandingForm.accentColor}
+                logoUrl={brandingForm.logoUrl}
+                coverUrl={brandingForm.coverUrl}
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {section === 'operating-hours' ? (
+          <div className="space-y-6">
+            <SettingsSection
+              title="Weekly Operating Hours"
+              description={`Evaluated in ${data.restaurant.timezone}. Supports multiple intervals and overnight hours.`}
+            >
+              <WeeklyHoursEditor
+                schedule={hoursState}
+                disabled={!canEdit}
+                onChange={(next) => {
+                  setHoursState(next);
+                  setDirty(true);
+                }}
+              />
+            </SettingsSection>
+
+            <SettingsSection title="Special Holiday Hours & Temporary Closures" description="Override regular weekly schedule for specific dates.">
+              <form onSubmit={handleAddSpecialHours} className="mb-4 grid gap-3 sm:grid-cols-4">
+                <input type="date" required disabled={!canEdit} value={specialForm.specialDate} onChange={(e) => setSpecialForm({ ...specialForm, specialDate: e.target.value })} className="h-9 rounded-md border bg-background px-2.5 text-xs" />
+                <input type="text" required disabled={!canEdit} placeholder="Holiday label (e.g. Diwali)" value={specialForm.label} onChange={(e) => setSpecialForm({ ...specialForm, label: e.target.value })} className="h-9 rounded-md border bg-background px-2.5 text-xs" />
+                <label className="flex items-center gap-2 text-xs font-semibold">
+                  <input type="checkbox" disabled={!canEdit} checked={specialForm.isClosed} onChange={(e) => setSpecialForm({ ...specialForm, isClosed: e.target.checked })} />
+                  <span>Closed all day</span>
+                </label>
+                <Button type="submit" size="sm" disabled={!canEdit || m.saveSpecialHours.isPending}>
+                  Add Override
+                </Button>
+              </form>
+              <div className="space-y-2 text-xs">
+                {data.specialHours.map((sh) => (
+                  <div key={sh.id} className="flex items-center justify-between rounded-lg border p-2.5">
+                    <div>
+                      <span className="font-semibold">{sh.specialDate}</span> — {sh.label}{' '}
+                      <StatusBadge label={sh.isClosed ? 'Closed' : 'Special Hours'} tone={sh.isClosed ? 'error' : 'info'} dot={false} />
+                    </div>
+                    {canEdit ? (
+                      <button type="button" onClick={() => void m.removeSpecialHours.mutateAsync(sh.id)} className="rounded p-1 text-destructive hover:bg-muted">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </SettingsSection>
+          </div>
+        ) : null}
+
+        {section === 'regional' ? (
+          <SettingsSection title="Regional Configuration" description="Currency, timezone, language, and date/time formatting.">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="text-xs font-semibold">Currency</label>
+                <select disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={regionalForm.currency} onChange={(e) => { setRegionalForm({ ...regionalForm, currency: e.target.value }); setDirty(true); }}>
+                  <option value="INR">INR (Indian Rupee)</option>
+                  <option value="USD">USD</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Timezone</label>
+                <select disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={regionalForm.timezone} onChange={(e) => { setRegionalForm({ ...regionalForm, timezone: e.target.value }); setDirty(true); }}>
+                  <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                  <option value="UTC">UTC</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Default Language</label>
+                <select disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={regionalForm.defaultLanguage} onChange={(e) => { setRegionalForm({ ...regionalForm, defaultLanguage: e.target.value as 'en' | 'gu' | 'hi' }); setDirty(true); }}>
+                  <option value="en">English</option>
+                  <option value="gu">ગુજરાતી (Gujarati)</option>
+                  <option value="hi">हिन्दी (Hindi)</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold">Date / Time Format</label>
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  <select disabled={!canEdit} className="h-9 rounded-md border bg-background px-2 text-xs" value={regionalForm.dateFormat} onChange={(e) => { setRegionalForm({ ...regionalForm, dateFormat: e.target.value as 'DD/MM/YYYY' }); setDirty(true); }}>
+                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                    <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                  </select>
+                  <select disabled={!canEdit} className="h-9 rounded-md border bg-background px-2 text-xs" value={regionalForm.timeFormat} onChange={(e) => { setRegionalForm({ ...regionalForm, timeFormat: e.target.value as '12h' | '24h' }); setDirty(true); }}>
+                    <option value="12h">12-hour</option>
+                    <option value="24h">24-hour</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </SettingsSection>
+        ) : null}
+
+        {section === 'tax' ? (
+          <SettingsSection title="GST & Tax Configuration" description="Stored in basis points. Actual invoice calculations arrive in Day 16+ billing module.">
+            <TaxSettingsForm
+              values={taxForm}
+              disabled={!canEdit}
+              onChange={(next) => {
+                setTaxForm(next);
+                setDirty(true);
+              }}
+            />
+          </SettingsSection>
+        ) : null}
+
+        {section === 'invoice' ? (
+          <div className="grid gap-6 xl:grid-cols-12">
+            <div className="xl:col-span-7">
+              <SettingsSection title="Invoice & Receipt Preferences" description="Formatting preferences only; does not consume invoice sequence numbers.">
+                <div className="space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="text-xs font-semibold">Invoice Prefix</label>
+                      <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={invoiceForm.invoicePrefix} onChange={(e) => { setInvoiceForm({ ...invoiceForm, invoicePrefix: e.target.value.toUpperCase() }); setDirty(true); }} />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold">Thermal Paper Size</label>
+                      <select disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={invoiceForm.paperSize} onChange={(e) => { setInvoiceForm({ ...invoiceForm, paperSize: e.target.value as '58mm' | '80mm' }); setDirty(true); }}>
+                        <option value="58mm">58 mm</option>
+                        <option value="80mm">80 mm</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold">Receipt Header</label>
+                    <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={invoiceForm.receiptHeader} onChange={(e) => { setInvoiceForm({ ...invoiceForm, receiptHeader: e.target.value }); setDirty(true); }} />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold">Thank-You Message</label>
+                    <input disabled={!canEdit} className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm" value={invoiceForm.thankYouMessage} onChange={(e) => { setInvoiceForm({ ...invoiceForm, thankYouMessage: e.target.value }); setDirty(true); }} />
+                  </div>
+                  <PreferenceToggle label="Show Logo on Receipt" checked={invoiceForm.showLogoOnReceipt} disabled={!canEdit} onChange={(v) => { setInvoiceForm({ ...invoiceForm, showLogoOnReceipt: v }); setDirty(true); }} />
+                  <PreferenceToggle label="Show Contact Details" checked={invoiceForm.showContactOnReceipt} disabled={!canEdit} onChange={(v) => { setInvoiceForm({ ...invoiceForm, showContactOnReceipt: v }); setDirty(true); }} />
+                  <PreferenceToggle label="Show Tax Breakdown" checked={invoiceForm.showTaxOnReceipt} disabled={!canEdit} onChange={(v) => { setInvoiceForm({ ...invoiceForm, showTaxOnReceipt: v }); setDirty(true); }} />
+                </div>
+              </SettingsSection>
+            </div>
+            <div className="xl:col-span-5">
+              <InvoicePreview
+                restaurantName={data.restaurant.name}
+                invoicePrefix={invoiceForm.invoicePrefix}
+                receiptHeader={invoiceForm.receiptHeader}
+                receiptFooter={invoiceForm.receiptFooter}
+                thankYouMessage={invoiceForm.thankYouMessage}
+                showLogo={invoiceForm.showLogoOnReceipt}
+                showContact={invoiceForm.showContactOnReceipt}
+                showTax={invoiceForm.showTaxOnReceipt}
+                paperSize={invoiceForm.paperSize}
+                gstin={data.restaurant.gstin ?? undefined}
+                contactPhone={data.restaurant.contact_phone ?? undefined}
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {section === 'orders' ? (
+          <SettingsSection title="Order Preferences" description="Configuration for upcoming Day 8+ ordering workflows.">
+            <div className="space-y-3">
+              <PreferenceToggle label="Dine-In Service" checked={orderForm.dineInEnabled} disabled={!canEdit} onChange={(v) => { setOrderForm({ ...orderForm, dineInEnabled: v }); setDirty(true); }} />
+              <PreferenceToggle label="Customer QR Ordering" description="Requires active dining session or waiter approval." checked={orderForm.allowCustomerSelfOrder} disabled={!canEdit} onChange={(v) => { setOrderForm({ ...orderForm, allowCustomerSelfOrder: v }); setDirty(true); }} />
+              <PreferenceToggle label="Require Waiter Approval" checked={orderForm.requireWaiterApproval} disabled={!canEdit} onChange={(v) => { setOrderForm({ ...orderForm, requireWaiterApproval: v }); setDirty(true); }} />
+              <PreferenceToggle label="Allow Call Waiter Button" checked={orderForm.allowCallWaiter} disabled={!canEdit} onChange={(v) => { setOrderForm({ ...orderForm, allowCallWaiter: v }); setDirty(true); }} />
+              <PreferenceToggle label="Allow Request Bill Button" checked={orderForm.allowBillRequest} disabled={!canEdit} onChange={(v) => { setOrderForm({ ...orderForm, allowBillRequest: v }); setDirty(true); }} />
+              <div>
+                <label className="text-xs font-semibold">Default Preparation Time (Minutes)</label>
+                <input type="number" min={1} max={180} disabled={!canEdit} className="mt-1 h-9 w-32 rounded-md border bg-background px-3 text-sm" value={orderForm.defaultPrepMinutes} onChange={(e) => { setOrderForm({ ...orderForm, defaultPrepMinutes: Number(e.target.value) }); setDirty(true); }} />
+              </div>
+            </div>
+          </SettingsSection>
+        ) : null}
+
+        {section === 'notifications' ? (
+          <SettingsSection title="Notification Preferences" description="Preferences stored for upcoming real-time and push modules.">
+            <div className="space-y-3">
+              <PreferenceToggle label="New Order Alerts" checked={notifForm.notifyNewOrder} disabled={!canEdit} onChange={(v) => { setNotifForm({ ...notifForm, notifyNewOrder: v }); setDirty(true); }} />
+              <PreferenceToggle label="Customer Waiter Requests" checked={notifForm.notifyWaiterRequest} disabled={!canEdit} onChange={(v) => { setNotifForm({ ...notifForm, notifyWaiterRequest: v }); setDirty(true); }} />
+              <PreferenceToggle label="Food Ready Alerts" checked={notifForm.notifyFoodReady} disabled={!canEdit} onChange={(v) => { setNotifForm({ ...notifForm, notifyFoodReady: v }); setDirty(true); }} />
+              <PreferenceToggle label="Bill Requests" checked={notifForm.notifyBillRequest} disabled={!canEdit} onChange={(v) => { setNotifForm({ ...notifForm, notifyBillRequest: v }); setDirty(true); }} />
+              <PreferenceToggle label="Low Stock Alerts" checked={notifForm.notifyLowStock} disabled={!canEdit} onChange={(v) => { setNotifForm({ ...notifForm, notifyLowStock: v }); setDirty(true); }} />
+              <PreferenceToggle label="Sound Chimes" checked={notifForm.soundEnabled} disabled={!canEdit} onChange={(v) => { setNotifForm({ ...notifForm, soundEnabled: v }); setDirty(true); }} />
+            </div>
+          </SettingsSection>
+        ) : null}
+
+        {section === 'payments' ? (
+          <SettingsSection title="Payment Settings Foundation" description="Direct merchant UPI QR configuration belongs to Day 21; manual verification belongs to Day 22.">
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center justify-between rounded-lg border p-3.5">
+                <span className="font-medium">Merchant UPI Configuration</span>
+                <StatusBadge
+                  label={data.paymentSettingsSummary ? 'Configured' : 'Not Configured (Day 21)'}
+                  tone={data.paymentSettingsSummary ? 'success' : 'warning'}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                RestroPilot uses direct merchant UPI QRs without third-party payment gateways and never collects UPI PINs.
+              </p>
+            </div>
+          </SettingsSection>
+        ) : null}
+
+        {section === 'subscription' ? (
+          <SettingsSection title="Subscription Overview (Read-Only)" description="Managed by RestroPilot Platform Administrators.">
+            {data.subscription ? (
+              <div className="grid gap-3 text-sm sm:grid-cols-2">
+                <div className="rounded-lg border p-3.5">
+                  <p className="text-xs text-muted-foreground">Current Plan</p>
+                  <p className="font-heading text-lg font-bold">
+                    {data.subscription.plan_name_snapshot ?? data.subscription.plan_code}
+                  </p>
+                </div>
+                <div className="rounded-lg border p-3.5">
+                  <p className="text-xs text-muted-foreground">Status</p>
+                  <StatusBadge label={data.subscription.status} tone="emerald" />
+                </div>
+                <div className="rounded-lg border p-3.5">
+                  <p className="text-xs text-muted-foreground">Limits</p>
+                  <p className="font-semibold">
+                    {data.subscription.max_tables_snapshot ?? 'Custom'} tables ·{' '}
+                    {data.subscription.max_staff_snapshot ?? 'Custom'} staff
+                  </p>
+                </div>
+                <div className="rounded-lg border p-3.5">
+                  <p className="text-xs text-muted-foreground">Period End</p>
+                  <p className="font-semibold">
+                    {new Date(data.subscription.current_period_end).toLocaleDateString()}
+                  </p>
+                </div>
+                {data.subscription.price_paise_snapshot !== null ? (
+                  <div className="rounded-lg border p-3.5 sm:col-span-2">
+                    <p className="text-xs text-muted-foreground">Agreed Plan Rate Snapshot</p>
+                    <p className="font-semibold">
+                      {formatCurrencyFromPaise(data.subscription.price_paise_snapshot, data.restaurant.currency)}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">No active subscription record found.</p>
+            )}
+          </SettingsSection>
+        ) : null}
+
+        {canEdit ? (
+          <SaveChangesBar
+            dirty={dirty}
+            saving={
+              m.saveBusinessProfile.isPending ||
+              m.saveBranding.isPending ||
+              m.saveOperatingHours.isPending ||
+              m.saveRegional.isPending ||
+              m.saveTax.isPending ||
+              m.saveInvoice.isPending ||
+              m.saveOrders.isPending ||
+              m.saveNotifications.isPending
+            }
+            onSave={() => void handleSaveSection()}
+            onReset={() => {
+              void refetch();
+              setDirty(false);
+            }}
+          />
+        ) : null}
+      </SettingsLayout>
+
+      {toast ? (
+        <div className="fixed bottom-4 right-4 z-50">
+          <Toast title={toast.title} description={toast.desc} tone={toast.tone} onClose={() => setToast(null)} />
+        </div>
+      ) : null}
+    </div>
+  );
+}

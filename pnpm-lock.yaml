@@ -266,6 +266,9 @@ importers:
       '@restropilot/utils':
         specifier: workspace:*
         version: link:../../packages/utils
+      '@restropilot/validation':
+        specifier: workspace:*
+        version: link:../../packages/validation
       '@tanstack/react-query':
         specifier: ^5.64.2
         version: 5.108.7(@types/react@18.3.33)(react@18.3.1)

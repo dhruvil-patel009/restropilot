@@ -53,3 +53,48 @@ export {
 export { ThemeToggle } from './components/ThemeToggle';
 export { Toast, type ToastProps, type ToastTone } from './components/Toast';
 export { UserMenu, type UserMenuProps } from './components/UserMenu';
+export {
+  SettingsLayout,
+  SettingsNavigation,
+  SettingsSection,
+  type SettingsLayoutProps,
+  type SettingsNavItem,
+  type SettingsNavigationProps,
+  type SettingsSectionProps,
+} from './components/settings/SettingsLayout';
+export {
+  SetupProgressCard,
+  SetupWizard,
+  type SetupChecklistItem,
+  type SetupProgressCardProps,
+  type SetupWizardProps,
+} from './components/settings/SetupProgressCard';
+export {
+  BrandingPreview,
+  ColorPicker,
+  ImageUpload,
+  type BrandingPreviewProps,
+  type ColorPickerProps,
+  type ImageUploadProps,
+} from './components/settings/BrandingStudioWidgets';
+export {
+  PreferenceToggle,
+  SaveChangesBar,
+  UnsavedChangesDialog,
+  type PreferenceToggleProps,
+  type SaveChangesBarProps,
+  type UnsavedChangesDialogProps,
+} from './components/settings/PreferenceControls';
+export {
+  TimeIntervalEditor,
+  WeeklyHoursEditor,
+  type TimeIntervalEditorProps,
+  type WeeklyHoursEditorProps,
+} from './components/settings/WeeklyHoursEditor';
+export {
+  InvoicePreview,
+  TaxSettingsForm,
+  type InvoicePreviewProps,
+  type TaxSettingsFormProps,
+  type TaxSettingsFormValues,
+} from './components/settings/TaxAndInvoiceWidgets';
