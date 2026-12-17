@@ -9,24 +9,32 @@
     "preview": "vite preview --port 3004",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@hookform/resolvers": "^3.10.0",
     "@restropilot/api-client": "workspace:*",
     "@restropilot/auth": "workspace:*",
     "@restropilot/config": "workspace:*",
     "@restropilot/types": "workspace:*",
     "@restropilot/ui": "workspace:*",
     "@restropilot/utils": "workspace:*",
+    "@restropilot/validation": "workspace:*",
     "@tanstack/react-query": "^5.64.2",
     "lucide-react": "^0.469.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-hook-form": "^7.54.2",
     "react-router-dom": "^7.1.3",
+    "zod": "^3.24.1",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
     "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5"
+    "@types/react-dom": "^18.3.5",
+    "jsdom": "^25.0.1"
   }
 }

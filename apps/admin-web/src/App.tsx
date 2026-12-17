@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import {
   AccessDeniedPage,
+  AcceptInvitationPage,
   AuthCallbackPage,
   AuthorizedRoute,
   ForgotPasswordPage,
@@ -516,6 +517,7 @@ export default function App() {
       />
       <Route path="/reset-password" element={<ResetPasswordPage portal={ADMIN_PORTAL} />} />
       <Route path="/auth/callback" element={<AuthCallbackPage portal={ADMIN_PORTAL} />} />
+      <Route path="/accept-invitation" element={<AcceptInvitationPage portal={ADMIN_PORTAL} />} />
       <Route path="/access-denied" element={<AccessDeniedPage portal={ADMIN_PORTAL} />} />
       <Route
         path="/select-workspace"

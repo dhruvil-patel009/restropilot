@@ -21,7 +21,7 @@ See [DATABASE_ERD.md](DATABASE_ERD.md) for the Mermaid ER diagram and [MIGRATION
 - **Immutable snapshots:** `order_items` price/name snapshots; `invoices` historical `merchant_upi_id_snapshot`, `merchant_payee_name_snapshot`, and `upi_uri_snapshot`
 - **Non-negative inventory:** `CHECK (current_quantity >= 0)` and `CHECK (balance_after >= 0)`
 
-## 5. Day 4 RBAC, RLS & Audit Foundation
+## 6. Day 5 Onboarding, Invitations & Subscriptions
 
-- `20261216001200_rbac_permissions_and_helpers.sql` adds `public.role_permissions`, `audit_logs.request_id`, `record_audit_log()` (`service_role` only), and `SECURITY DEFINER` helpers (`is_platform_admin`, `is_restaurant_member`, `has_restaurant_role`, `has_permission`, `get_my_memberships`, `get_my_permissions`).
-- `20261216001300_rls_policies_day4.sql` enables role-scoped `SELECT` policies while keeping operational writes denied until Day 8+ transactional RPCs.
+- `20261217000100_day5_onboarding_subscriptions.sql` adds `subscription_plans`, `subscription_history`, `restaurant_invitations`, and extends `restaurants` & `subscriptions` with lifecycle statuses (`PENDING | ACTIVE | SUSPENDED | ARCHIVED`), snapshots, and idempotency keys.
+- `20261217000200_day5_transactional_rpcs_rls.sql` enforces `SUSPENDED` / `ARCHIVED` tenant blocking in DB authorization helpers and provides transactional RPCs (`register_restaurant_atomic`, `accept_restaurant_invitation`, `manage_restaurant_status_atomic`, `manage_subscription_atomic`, `get_platform_dashboard_metrics`, `update_restaurant_details_atomic`, `upsert_subscription_plan_atomic`).

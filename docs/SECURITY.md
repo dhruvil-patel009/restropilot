@@ -1,8 +1,8 @@
 # RestroPilot — Security & Compliance
 
-**Status:** Day 4 Multi-Tenant RBAC & Role-Scoped RLS Policies Implemented
+**Status:** Day 5 Super Admin Edge Functions, Invitation Hashing & Suspension Enforcement Implemented
 
-See [RLS_POLICIES.md](RLS_POLICIES.md), [RBAC.md](RBAC.md), and [SECURITY_TESTING.md](SECURITY_TESTING.md).
+See [RLS_POLICIES.md](RLS_POLICIES.md), [RBAC.md](RBAC.md), [EDGE_FUNCTIONS.md](EDGE_FUNCTIONS.md), and [SECURITY_TESTING.md](SECURITY_TESTING.md).
 
 ## 1. Day 2 & Day 3 Security Controls
 

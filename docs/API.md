@@ -6,7 +6,12 @@
 
 | Layer | Name / Route | Purpose | Target Phase |
 | --- | --- | --- | --- |
-| Auth | Supabase Auth (`/auth/v1/*`) | Staff & admin authentication | Day 3 |
+| Edge Function | `/functions/v1/register-restaurant` | Platform admin atomic onboarding + invite | Day 5 |
+| Edge Function | `/functions/v1/resend-invitation` | Rate-limited invitation resend | Day 5 |
+| Edge Function | `/functions/v1/accept-invitation` | Invitation metadata & recipient acceptance | Day 5 |
+| Edge Function | `/functions/v1/manage-restaurant-status` | Activate / Suspend / Archive lifecycle | Day 5 |
+| Edge Function | `/functions/v1/manage-subscription` | Plan change, trial extension, cancellation | Day 5 |
+| Edge Function | `/functions/v1/platform-dashboard` | Aggregated platform metrics | Day 5 |
 | RPC | `open_table_session` | Enforce 1 active session per table | Day 8+ |
 | RPC | `submit_order` | Idempotent QR/Waiter order + price snapshot | Day 8+ |
 | RPC | `transition_order_status` | Authorized KOT state transition + history | Day 16+ |

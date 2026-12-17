@@ -17,6 +17,26 @@ export const USER_ROLES = [
 
 export type UserRole = (typeof USER_ROLES)[number];
 
+export const RESTAURANT_STATUSES = ['PENDING', 'ACTIVE', 'SUSPENDED', 'ARCHIVED'] as const;
+
+export type RestaurantStatus = (typeof RESTAURANT_STATUSES)[number];
+
+export const BILLING_INTERVALS = ['MONTHLY', 'ANNUAL', 'CUSTOM'] as const;
+
+export type BillingInterval = (typeof BILLING_INTERVALS)[number];
+
+export const INVITATION_STATUSES = ['PENDING', 'ACCEPTED', 'EXPIRED', 'REVOKED'] as const;
+
+export type InvitationStatus = (typeof INVITATION_STATUSES)[number];
+
+export const INVITATION_DELIVERY_STATUSES = [
+  'PENDING_DELIVERY',
+  'SENT',
+  'DELIVERY_FAILED',
+] as const;
+
+export type InvitationDeliveryStatus = (typeof INVITATION_DELIVERY_STATUSES)[number];
+
 export const TABLE_STATUSES = [
   'AVAILABLE',
   'OCCUPIED',
@@ -74,8 +94,10 @@ export const PAYMENT_STATUSES = ['PENDING', 'VERIFIED', 'REJECTED', 'REFUNDED'] 
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export const SUBSCRIPTION_STATUSES = [
+  'TRIAL',
   'TRIALING',
   'ACTIVE',
+  'EXPIRED',
   'PAST_DUE',
   'SUSPENDED',
   'CANCELLED',
@@ -94,8 +116,79 @@ export interface Restaurant {
   currency: string;
   timezone: string;
   isActive: boolean;
+  status: RestaurantStatus;
+  businessType: string;
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  addressLine?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  country?: string;
+  gstin?: string;
+  statusReason?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  planCode: string;
+  name: string;
+  description?: string;
+  pricePaise: number;
+  currency: string;
+  billingInterval: BillingInterval;
+  maxTables: number | null;
+  maxStaff: number | null;
+  features: string[];
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RestaurantInvitation {
+  id: string;
+  restaurantId: string;
+  restaurantName?: string;
+  email: string;
+  recipientName: string;
+  intendedRole: Exclude<UserRole, 'SUPER_ADMIN' | 'CUSTOMER'>;
+  status: InvitationStatus;
+  deliveryStatus: InvitationDeliveryStatus;
+  expiresAt: string;
+  acceptedAt?: string;
+  deliveryAttemptCount: number;
+  lastDeliveryAttemptAt?: string;
+  deliveryError?: string;
+  createdAt: string;
+}
+
+export interface SubscriptionHistoryEntry {
+  id: string;
+  subscriptionId: string;
+  restaurantId: string;
+  previousPlanCode: string | null;
+  newPlanCode: string;
+  previousStatus: SubscriptionStatus | null;
+  newStatus: SubscriptionStatus;
+  effectiveAt: string;
+  reason?: string;
+  createdAt: string;
+}
+
+export interface PlatformDashboardMetrics {
+  totalRestaurants: number;
+  activeRestaurants: number;
+  pendingRestaurants: number;
+  suspendedRestaurants: number;
+  trialSubscriptions: number;
+  activeSubscriptions: number;
+  expiringSubscriptions: number;
+  pendingInvitations: number;
+  planDistribution: { planCode: string; count: number }[];
+  onboardingTrend: { month: string; count: number }[];
 }
 
 export interface UserProfile {

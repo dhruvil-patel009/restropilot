@@ -10,7 +10,7 @@
 | `apps/customer-web` | `@restropilot/customer-web` | `3001` | Mobile-First Digital Menu (Preview Fixtures) |
 | `apps/waiter-pwa` | `@restropilot/waiter-pwa` | `3002` | Touch-Friendly Waiter Workspace + Manifest |
 | `apps/kitchen-display` | `@restropilot/kitchen-display` | `3003` | High-Contrast 3-Column KDS (Preview Fixtures) |
-| `apps/super-admin` | `@restropilot/super-admin` | `3004` | Enterprise Platform Console (Preview Fixtures) |
+| `apps/super-admin` | `@restropilot/super-admin` | `3004` | Platform Command Center (Onboarding, Plans, Subscriptions, Audit) |
 | `apps/desktop` | `@restropilot/desktop` | — | Documented Electron Placeholder |
 
 ## 2. Shared Packages

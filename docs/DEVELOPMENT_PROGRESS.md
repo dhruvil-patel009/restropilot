@@ -1,21 +1,19 @@
 # RestroPilot — Development Progress
 
-## Day 1–3 (Completed)
+## Day 1–4 (Completed)
 
-- [x] Monorepo, 5 Vite apps (`3000`–`3004`), `apps/desktop` placeholder, 10 shared packages
-- [x] 29-table PostgreSQL schema, `Emerald Command Center` UI, PKCE authentication & profile trigger
+- [x] Monorepo, 5 Vite apps (`3000`–`3004`), `apps/desktop` placeholder, 11 shared packages
+- [x] 30-table PostgreSQL schema, `Emerald Command Center` UI, PKCE auth, RBAC & RLS policies
 
-## Day 4: Multi-Tenant Architecture, RBAC, RLS & Security (Completed)
+## Day 5: Super Admin, Restaurant Onboarding & Subscription Foundation (Completed)
 
-- [x] `@restropilot/permissions` package with 25 typed permissions and `ROLE_PERMISSION_MATRIX`
-- [x] `20261216001200_rbac_permissions_and_helpers.sql` (`role_permissions`, `audit_logs.request_id`, `record_audit_log`, and 6 `SECURITY DEFINER` authorization helpers)
-- [x] `20261216001300_rls_policies_day4.sql` (role-scoped `SELECT` RLS policies; operational writes denied by default)
-- [x] `TenantProvider`, `PermissionGuard`, `RoleGuard`, `TenantGuard`, `RequirePlatformAdmin`, `AuthorizedRoute`
-- [x] `WorkspaceSelectorPage`, `NoWorkspacePage`, `AccessDeniedPage`, and real-membership `RestaurantSwitcher`
-- [x] Development RBAC fixture bootstrap (`supabase/dev_rbac_fixtures.sql`) and RLS integration test suite (`tests/security/rls.integration.test.ts`)
-- [x] Documentation: `MULTI_TENANCY.md`, `RBAC.md`, `RLS_POLICIES.md`, `SECURITY_TESTING.md`, `ROLE_PERMISSION_MATRIX.md`
+- [x] `20261217000100_day5_onboarding_subscriptions.sql` & `20261217000200_day5_transactional_rpcs_rls.sql` (`subscription_plans`, `subscription_history`, `restaurant_invitations`, atomic RPCs, suspension enforcement)
+- [x] 6 Supabase Edge Functions (`register-restaurant`, `resend-invitation`, `accept-invitation`, `manage-restaurant-status`, `manage-subscription`, `platform-dashboard`)
+- [x] Super Admin Platform Command Center (`apps/super-admin`) with real DB dashboard, 4-step registration wizard, directory, 6-tab detail view, plans, subscriptions, invitations, and audit logs
+- [x] Restaurant Admin invitation acceptance UI (`/accept-invitation`) in `apps/admin-web`
+- [x] Documentation: `SUPER_ADMIN.md`, `RESTAURANT_ONBOARDING.md`, `INVITATION_FLOW.md`, `SUBSCRIPTION_MANAGEMENT.md`, `EDGE_FUNCTIONS.md`
 
-## Scheduled Next (Day 5–8+)
+## Scheduled Next (Day 6–8+)
 
-- [ ] Menu management CRUD, table QR sessions, and customer/waiter ordering RPCs
+- [ ] Restaurant Settings, Menu CRUD, Table QR management, and customer/waiter ordering RPCs
 - [ ] KDS transitions, transactional invoicing, direct UPI QR, and manual payment verification

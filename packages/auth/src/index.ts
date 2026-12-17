@@ -52,6 +52,10 @@ export {
   type AccessDeniedPageProps,
 } from './components/AccessDeniedPage';
 export {
+  AcceptInvitationPage,
+  type AcceptInvitationPageProps,
+} from './components/AcceptInvitationPage';
+export {
   AuthCallbackPage,
   type AuthCallbackPageProps,
 } from './components/AuthCallbackPage';

@@ -28,7 +28,8 @@ export function PublicOnlyRoute({
   const isRecoveryOrCallback =
     isRecoveryMode ||
     location.pathname.startsWith('/reset-password') ||
-    location.pathname.startsWith('/auth/callback');
+    location.pathname.startsWith('/auth/callback') ||
+    location.pathname.startsWith('/accept-invitation');
 
   if (isAuthenticated && !isRecoveryOrCallback) {
     const safeTarget = getSafeRedirectPath(searchParams.get('redirect'), authenticatedRedirect);

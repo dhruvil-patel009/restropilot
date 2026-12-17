@@ -49,7 +49,19 @@ export type DbPaymentMethod = 'CASH' | 'UPI' | 'CARD';
 
 export type DbPaymentStatus = 'PENDING' | 'VERIFIED' | 'REJECTED' | 'REFUNDED';
 
-export type DbSubscriptionStatus = 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'SUSPENDED' | 'CANCELLED';
+export type DbSubscriptionStatus =
+  | 'TRIAL'
+  | 'TRIALING'
+  | 'ACTIVE'
+  | 'EXPIRED'
+  | 'PAST_DUE'
+  | 'SUSPENDED'
+  | 'CANCELLED';
+
+export type DbRestaurantStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED';
+export type DbBillingInterval = 'MONTHLY' | 'ANNUAL' | 'CUSTOM';
+export type DbInvitationStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
+export type DbInvitationDeliveryStatus = 'PENDING_DELIVERY' | 'SENT' | 'DELIVERY_FAILED';
 
 export type DbStockMovementType = 'IN' | 'OUT' | 'ADJUSTMENT' | 'WASTAGE';
 
@@ -72,6 +84,19 @@ export interface Database {
         currency: string;
         timezone: string;
         is_active: boolean;
+        status: DbRestaurantStatus;
+        business_type: string;
+        contact_name: string | null;
+        contact_email: string | null;
+        contact_phone: string | null;
+        address_line: string | null;
+        city: string | null;
+        state: string | null;
+        postal_code: string | null;
+        country: string;
+        gstin: string | null;
+        status_reason: string | null;
+        idempotency_key: string | null;
         deleted_at: string | null;
         created_at: string;
         updated_at: string;
@@ -105,11 +130,68 @@ export interface Database {
       subscriptions: TableDef<{
         id: string;
         restaurant_id: string;
+        plan_id: string | null;
         plan_code: string;
+        plan_name_snapshot: string | null;
+        price_paise_snapshot: number | null;
+        max_tables_snapshot: number | null;
+        max_staff_snapshot: number | null;
         status: DbSubscriptionStatus;
+        trial_days: number;
         trial_ends_at: string | null;
         current_period_start: string;
         current_period_end: string;
+        cancelled_at: string | null;
+        cancellation_reason: string | null;
+        updated_by: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      subscription_plans: TableDef<{
+        id: string;
+        plan_code: string;
+        name: string;
+        description: string | null;
+        price_paise: number;
+        currency: string;
+        billing_interval: DbBillingInterval;
+        max_tables: number | null;
+        max_staff: number | null;
+        features: Json;
+        is_active: boolean;
+        created_at: string;
+        updated_at: string;
+      }>;
+      subscription_history: TableDef<{
+        id: string;
+        subscription_id: string;
+        restaurant_id: string;
+        previous_plan_code: string | null;
+        new_plan_code: string;
+        previous_status: DbSubscriptionStatus | null;
+        new_status: DbSubscriptionStatus;
+        effective_at: string;
+        reason: string | null;
+        changed_by: string | null;
+        created_at: string;
+      }>;
+      restaurant_invitations: TableDef<{
+        id: string;
+        restaurant_id: string;
+        email: string;
+        recipient_name: string;
+        intended_role: Exclude<DbUserRole, 'SUPER_ADMIN' | 'CUSTOMER'>;
+        invited_by: string | null;
+        status: DbInvitationStatus;
+        delivery_status: DbInvitationDeliveryStatus;
+        token_hash: string;
+        expires_at: string;
+        accepted_user_id: string | null;
+        accepted_at: string | null;
+        revoked_at: string | null;
+        delivery_attempt_count: number;
+        last_delivery_attempt_at: string | null;
+        delivery_error: string | null;
         created_at: string;
         updated_at: string;
       }>;
@@ -436,6 +518,10 @@ export interface Database {
       get_my_permissions: {
         Args: { p_restaurant_id: string };
         Returns: { permission: string }[];
+      };
+      get_platform_dashboard_metrics: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
       };
     };
     Enums: {
