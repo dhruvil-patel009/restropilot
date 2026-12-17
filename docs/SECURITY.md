@@ -1,6 +1,8 @@
 # RestroPilot — Security & Compliance
 
-**Status:** Day 3 Authentication & Self-Profile Policy Added; Operational RLS Planned for Day 4
+**Status:** Day 4 Multi-Tenant RBAC & Role-Scoped RLS Policies Implemented
+
+See [RLS_POLICIES.md](RLS_POLICIES.md), [RBAC.md](RBAC.md), and [SECURITY_TESTING.md](SECURITY_TESTING.md).
 
 ## 1. Day 2 & Day 3 Security Controls
 

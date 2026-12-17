@@ -40,4 +40,4 @@ Create test users in **Supabase Dashboard → Authentication → Users → Add u
 
 - **UI Guards ≠ Security:** `ProtectedRoute` and `PublicOnlyRoute` are client-side UX controls only. Backend authorization is enforced exclusively by PostgreSQL RLS and server-side RPCs.
 - **Browser Storage & XSS:** Supabase browser sessions persist in `localStorage`; strict XSS hygiene, CSP headers, and avoiding `dangerouslySetInnerHTML` are mandatory.
-- **Day 4 Prerequisites:** Apply `20261216001100_auth_profile_foundation.sql` and implement Day 4 `restaurant_members` RBAC + per-table RLS policies.
+- **Day 4 Complete:** `20261216001200_rbac_permissions_and_helpers.sql` and `20261216001300_rls_policies_day4.sql` implement `TenantProvider`, `AuthorizedRoute`, `WorkspaceSelectorPage`, and role-scoped RLS policies.

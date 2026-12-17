@@ -1,24 +1,21 @@
 # RestroPilot — Development Progress
 
-## Day 1: Project Foundation (Completed)
+## Day 1–3 (Completed)
 
-- [x] Monorepo initialized with `pnpm` workspaces, `Turborepo`, 5 Vite React apps (`3000`–`3004`), `apps/desktop` placeholder, and 10 shared packages
+- [x] Monorepo, 5 Vite apps (`3000`–`3004`), `apps/desktop` placeholder, 10 shared packages
+- [x] 29-table PostgreSQL schema, `Emerald Command Center` UI, PKCE authentication & profile trigger
 
-## Day 2: Database Architecture & Premium UI Transformation (Completed)
+## Day 4: Multi-Tenant Architecture, RBAC, RLS & Security (Completed)
 
-- [x] 10 ordered PostgreSQL migrations creating all 29 tables, constraints, indexes, and deny-by-default RLS
-- [x] `Emerald Command Center` design system in `@restropilot/ui` and premium UI across all 5 apps
+- [x] `@restropilot/permissions` package with 25 typed permissions and `ROLE_PERMISSION_MATRIX`
+- [x] `20261216001200_rbac_permissions_and_helpers.sql` (`role_permissions`, `audit_logs.request_id`, `record_audit_log`, and 6 `SECURITY DEFINER` authorization helpers)
+- [x] `20261216001300_rls_policies_day4.sql` (role-scoped `SELECT` RLS policies; operational writes denied by default)
+- [x] `TenantProvider`, `PermissionGuard`, `RoleGuard`, `TenantGuard`, `RequirePlatformAdmin`, `AuthorizedRoute`
+- [x] `WorkspaceSelectorPage`, `NoWorkspacePage`, `AccessDeniedPage`, and real-membership `RestaurantSwitcher`
+- [x] Development RBAC fixture bootstrap (`supabase/dev_rbac_fixtures.sql`) and RLS integration test suite (`tests/security/rls.integration.test.ts`)
+- [x] Documentation: `MULTI_TENANCY.md`, `RBAC.md`, `RLS_POLICIES.md`, `SECURITY_TESTING.md`, `ROLE_PERMISSION_MATRIX.md`
 
-## Day 3: Authentication & Premium Login Experience (Completed)
+## Scheduled Next (Day 5–8+)
 
-- [x] PKCE singleton Supabase client in `@restropilot/api-client`
-- [x] Full `@restropilot/auth` package (`AuthProvider`, `ProtectedRoute`, `PublicOnlyRoute`, `LoginPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `AuthCallbackPage`, `AccessDeniedPage`, error mapper, safe redirects, Zod schemas)
-- [x] Profile auto-initialization migration `20261216001100_auth_profile_foundation.sql`
-- [x] Auth routes integrated across `admin-web`, `super-admin`, `waiter-pwa`, and `kitchen-display` (while keeping `customer-web` public)
-- [x] Automated unit & integration tests (mocked SDK) and [docs/AUTHENTICATION.md](AUTHENTICATION.md)
-
-## Scheduled Next (Day 4+)
-
-- [ ] Day 4: Reviewed RBAC & multi-tenant RLS policies
-- [ ] Day 8+: Menu CRUD, Table QR sessions, and ordering RPCs
-- [ ] Day 16+: KDS transitions, transactional invoicing, direct UPI QR, and manual payment verification
+- [ ] Menu management CRUD, table QR sessions, and customer/waiter ordering RPCs
+- [ ] KDS transitions, transactional invoicing, direct UPI QR, and manual payment verification

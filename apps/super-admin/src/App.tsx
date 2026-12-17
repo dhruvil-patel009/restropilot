@@ -5,8 +5,8 @@ import {
   AuthCallbackPage,
   ForgotPasswordPage,
   LoginPage,
-  ProtectedRoute,
   PublicOnlyRoute,
+  RequirePlatformAdmin,
   ResetPasswordPage,
   useAuth,
   type AuthPortalConfig,
@@ -124,7 +124,7 @@ function SuperAdminConsole() {
         <UserMenu
           name={displayName}
           email={user?.email}
-          roleLabel="Authenticated"
+          roleLabel="Platform Admin"
           onSignOut={() => void signOut()}
         />
       }
@@ -345,9 +345,9 @@ export default function App() {
       <Route
         path="/dashboard"
         element={
-          <ProtectedRoute>
+          <RequirePlatformAdmin>
             <SuperAdminConsole />
-          </ProtectedRoute>
+          </RequirePlatformAdmin>
         }
       />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

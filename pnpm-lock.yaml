@@ -254,6 +254,9 @@ importers:
       '@restropilot/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@restropilot/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@restropilot/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -501,6 +504,9 @@ importers:
       '@restropilot/config':
         specifier: workspace:*
         version: link:../config
+      '@restropilot/permissions':
+        specifier: workspace:*
+        version: link:../permissions
       '@restropilot/types':
         specifier: workspace:*
         version: link:../types
@@ -563,6 +569,12 @@ importers:
   packages/notifications: {}
 
   packages/payment-qr: {}
+
+  packages/permissions:
+    dependencies:
+      '@restropilot/types':
+        specifier: workspace:*
+        version: link:../types
 
   packages/types: {}
 

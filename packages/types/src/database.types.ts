@@ -48,6 +48,7 @@ export type Database = {
           entity_type: string
           id: string
           metadata: NonNullable<Json>
+          request_id: string | null
           restaurant_id: string | null
         }
         ComputedFields: never
@@ -59,6 +60,7 @@ export type Database = {
           entity_type: string
           id?: string
           metadata?: NonNullable<Json>
+          request_id?: string | null
           restaurant_id?: string | null
         }
         Update: {
@@ -69,6 +71,7 @@ export type Database = {
           entity_type?: string
           id?: string
           metadata?: NonNullable<Json>
+          request_id?: string | null
           restaurant_id?: string | null
         }
         Relationships: [
@@ -1293,6 +1296,25 @@ export type Database = {
         }
         Relationships: []
       }
+      role_permissions: {
+        Row: {
+          created_at: string
+          permission: string
+          role: Database["public"]["Enums"]["user_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          permission: string
+          role: Database["public"]["Enums"]["user_role"]
+        }
+        Update: {
+          created_at?: string
+          permission?: string
+          role?: Database["public"]["Enums"]["user_role"]
+        }
+        Relationships: []
+      }
       stock_movements: {
         Row: {
           balance_after: number
@@ -1495,7 +1517,54 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_my_memberships: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          currency: string
+          membership_id: string
+          membership_is_active: boolean
+          restaurant_id: string
+          restaurant_is_active: boolean
+          restaurant_name: string
+          restaurant_slug: string
+          role: Database["public"]["Enums"]["user_role"]
+          timezone: string
+        }[]
+      }
+      get_my_permissions: {
+        Args: { p_restaurant_id: string }
+        Returns: {
+          permission: string
+        }[]
+      }
+      has_permission: {
+        Args: { p_permission: string; p_restaurant_id: string }
+        Returns: boolean
+      }
+      has_restaurant_role: {
+        Args: {
+          p_allowed_roles: Database["public"]["Enums"]["user_role"][]
+          p_restaurant_id: string
+        }
+        Returns: boolean
+      }
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_restaurant_member: {
+        Args: { p_restaurant_id: string }
+        Returns: boolean
+      }
+      record_audit_log: {
+        Args: {
+          p_action: string
+          p_actor_user_id: string
+          p_entity_id?: string
+          p_entity_type: string
+          p_metadata?: Json
+          p_request_id?: string
+          p_restaurant_id: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       invoice_status: "DRAFT" | "ISSUED" | "PAYMENT_PENDING" | "PAID" | "VOID"

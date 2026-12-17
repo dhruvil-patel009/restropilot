@@ -16,6 +16,7 @@
     "@restropilot/api-client": "workspace:*",
     "@restropilot/auth": "workspace:*",
     "@restropilot/config": "workspace:*",
+    "@restropilot/permissions": "workspace:*",
     "@restropilot/types": "workspace:*",
     "@restropilot/ui": "workspace:*",
     "@restropilot/utils": "workspace:*",

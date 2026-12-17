@@ -1,6 +1,29 @@
 import type { UserRole } from '@restropilot/types';
 
 export { AuthProvider, useAuth, useSession, type AuthProviderProps } from './AuthProvider';
+export {
+  TenantProvider,
+  usePermissions,
+  useRestaurantMemberships,
+  useRole,
+  useTenant,
+  type TenantContextValue,
+  type TenantMembership,
+  type TenantProviderProps,
+  type TenantStatus,
+} from './TenantProvider';
+export {
+  AuthorizedRoute,
+  PermissionGuard,
+  RequirePlatformAdmin,
+  RoleGuard,
+  TenantGuard,
+  type AuthorizedRouteProps,
+  type PermissionGuardProps,
+  type RequirePlatformAdminProps,
+  type RoleGuardProps,
+  type TenantGuardProps,
+} from './guards';
 export { AuthLoadingScreen, type AuthLoadingScreenProps } from './AuthLoadingScreen';
 export { ProtectedRoute, type ProtectedRouteProps } from './ProtectedRoute';
 export { PublicOnlyRoute, type PublicOnlyRouteProps } from './PublicOnlyRoute';
@@ -42,9 +65,17 @@ export {
 } from './components/ForgotPasswordPage';
 export { LoginPage, type LoginPageProps } from './components/LoginPage';
 export {
+  NoWorkspacePage,
+  type NoWorkspacePageProps,
+} from './components/NoWorkspacePage';
+export {
   ResetPasswordPage,
   type ResetPasswordPageProps,
 } from './components/ResetPasswordPage';
+export {
+  WorkspaceSelectorPage,
+  type WorkspaceSelectorPageProps,
+} from './components/WorkspaceSelectorPage';
 export type {
   AuthContextValue,
   AuthErrorCode,

@@ -3,12 +3,18 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import {
   AccessDeniedPage,
   AuthCallbackPage,
+  AuthorizedRoute,
   ForgotPasswordPage,
   LoginPage,
+  NoWorkspacePage,
   ProtectedRoute,
   PublicOnlyRoute,
   ResetPasswordPage,
+  ROLE_LABELS,
+  WorkspaceSelectorPage,
   useAuth,
+  useRole,
+  useTenant,
   type AuthPortalConfig,
 } from '@restropilot/auth';
 import { BellRing, ClipboardList, PlusCircle, Table2 } from 'lucide-react';
@@ -33,6 +39,8 @@ type WaiterTab = 'tables' | 'orders' | 'alerts' | 'quick-order';
 
 function WaiterWorkspace() {
   const { user, profile, signOut } = useAuth();
+  const { activeMembership } = useTenant();
+  const role = useRole();
   const displayName =
     profile?.fullName || user?.email?.split('@')[0] || 'Authenticated User';
   const [tab, setTab] = React.useState<WaiterTab>('tables');
@@ -46,12 +54,12 @@ function WaiterWorkspace() {
     <div className="min-h-screen bg-background pb-24 text-foreground">
       <header className="sticky top-0 z-20 bg-emeraldDeep px-4 py-3.5 text-white shadow-subtle">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
-          <BrandLogo inverted subtitle="Waiter Workspace (Port 3002)" />
+          <BrandLogo inverted subtitle={activeMembership?.restaurantName ?? 'Waiter Workspace (Port 3002)'} />
           <div className="flex items-center gap-2">
             <UserMenu
               name={displayName}
               email={user?.email}
-              roleLabel="Authenticated"
+              roleLabel={role ? ROLE_LABELS[role] : 'Authenticated'}
               onSignOut={() => void signOut()}
             />
             <ThemeToggle />
@@ -260,11 +268,27 @@ export default function App() {
       <Route path="/auth/callback" element={<AuthCallbackPage portal={WAITER_PORTAL} />} />
       <Route path="/access-denied" element={<AccessDeniedPage portal={WAITER_PORTAL} />} />
       <Route
-        path="/dashboard"
+        path="/select-workspace"
         element={
           <ProtectedRoute>
-            <WaiterWorkspace />
+            <WorkspaceSelectorPage portal={WAITER_PORTAL} />
           </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/no-workspace"
+        element={
+          <ProtectedRoute>
+            <NoWorkspacePage portal={WAITER_PORTAL} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          <AuthorizedRoute allowedRoles={['WAITER']}>
+            <WaiterWorkspace />
+          </AuthorizedRoute>
         }
       />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

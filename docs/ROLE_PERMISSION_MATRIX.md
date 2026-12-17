@@ -1,0 +1,29 @@
+# RestroPilot — Role-Permission Matrix
+
+| Permission | SUPER_ADMIN | RESTAURANT_ADMIN | MANAGER | CASHIER | WAITER | KITCHEN_STAFF | CUSTOMER |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `restaurant.create` | ✓ | — | — | — | — | — | — |
+| `restaurant.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `restaurant.update` | — | ✓ | — | — | — | — | — |
+| `staff.read` | — | ✓ | ✓ | — | — | — | — |
+| `staff.manage` | — | ✓ | — | — | — | — | — |
+| `menu.read` | — | ✓ | ✓ | — | ✓ | ✓ | ✓ |
+| `menu.manage` | — | ✓ | ✓ | — | — | — | — |
+| `table.read` | — | ✓ | ✓ | ✓ | ✓ | — | — |
+| `table.manage` | — | ✓ | ✓ | — | ✓ | — | — |
+| `order.read` | — | ✓ | ✓ | ✓ | ✓ | — | — |
+| `order.create` | — | ✓ | ✓ | — | ✓ | — | — |
+| `order.approve` | — | ✓ | ✓ | — | ✓ | — | — |
+| `order.cancel` | — | ✓ | ✓ | — | — | — | — |
+| `kitchen.read` | — | ✓ | ✓ | — | — | ✓ | — |
+| `kitchen.update` | — | ✓ | ✓ | — | — | ✓ | — |
+| `invoice.read` | — | ✓ | ✓ | ✓ | — | — | — |
+| `invoice.create` | — | ✓ | ✓ | ✓ | — | — | — |
+| `payment.confirm` | — | ✓ | ✓ | ✓ | — | — | — |
+| `payment.settings.manage` | — | ✓ | — | — | — | — | — |
+| `inventory.read` | — | ✓ | ✓ | — | — | — | — |
+| `inventory.manage` | — | ✓ | ✓ | — | — | — | — |
+| `expense.manage` | — | ✓ | ✓ | — | — | — | — |
+| `report.read` | — | ✓ | ✓ | ✓ | — | — | — |
+| `audit.read` | ✓ | ✓ | — | — | — | — | — |
+| `subscription.manage` | ✓ | — | — | — | — | — | — |

@@ -21,6 +21,7 @@ See [DATABASE_ERD.md](DATABASE_ERD.md) for the Mermaid ER diagram and [MIGRATION
 - **Immutable snapshots:** `order_items` price/name snapshots; `invoices` historical `merchant_upi_id_snapshot`, `merchant_payee_name_snapshot`, and `upi_uri_snapshot`
 - **Non-negative inventory:** `CHECK (current_quantity >= 0)` and `CHECK (balance_after >= 0)`
 
-## 4. Day 3 Profile Foundation
+## 5. Day 4 RBAC, RLS & Audit Foundation
 
-- `20261216001100_auth_profile_foundation.sql` adds `public.handle_new_user()` trigger on `auth.users`, idempotent backfill for existing users, and a narrowly scoped `profiles_select_own` RLS policy (`auth.uid() = id`). Operational tables remain deny-by-default until Day 4.
+- `20261216001200_rbac_permissions_and_helpers.sql` adds `public.role_permissions`, `audit_logs.request_id`, `record_audit_log()` (`service_role` only), and `SECURITY DEFINER` helpers (`is_platform_admin`, `is_restaurant_member`, `has_restaurant_role`, `has_permission`, `get_my_memberships`, `get_my_permissions`).
+- `20261216001300_rls_policies_day4.sql` enables role-scoped `SELECT` policies while keeping operational writes denied until Day 8+ transactional RPCs.

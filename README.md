@@ -10,7 +10,7 @@ RestroPilot is a modern multi-tenant restaurant management system featuring QR-b
 
 Designed for restaurants, cafés, fast-food shops and dining halls, RestroPilot connects the entire dining experience through a single restaurant-scoped backend.
 
-> **Project status:** Day 3 complete (Supabase PKCE authentication, `RestroPilot — Service in Sync` login/recovery flows, protected routes across internal apps, public Customer Web, and profile auto-initialization migration). Operational RBAC/RLS and business modules arrive starting Day 4. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) and [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md).
+> **Project status:** Day 4 complete (multi-tenant RBAC, PostgreSQL RLS policies, `@restropilot/permissions`, `TenantProvider`, workspace selection, and role-based route guards). Operational business modules (menu CRUD, ordering, invoicing, payments, inventory) arrive starting Day 8. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) and [docs/RLS_POLICIES.md](docs/RLS_POLICIES.md).
 
 ## Contents
 

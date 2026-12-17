@@ -3,14 +3,23 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import {
   AccessDeniedPage,
   AuthCallbackPage,
+  AuthorizedRoute,
   ForgotPasswordPage,
   LoginPage,
+  NoWorkspacePage,
+  PermissionGuard,
   ProtectedRoute,
   PublicOnlyRoute,
   ResetPasswordPage,
+  ROLE_LABELS,
+  WorkspaceSelectorPage,
   useAuth,
+  usePermissions,
+  useRole,
+  useTenant,
   type AuthPortalConfig,
 } from '@restropilot/auth';
+import { hasPermission, type Permission } from '@restropilot/permissions';
 import {
   BarChart3,
   Boxes,
@@ -63,43 +72,63 @@ import {
   PREVIEW_LOW_STOCK,
   PREVIEW_PAYMENT_BREAKDOWN,
   PREVIEW_RECENT_ORDERS,
-  PREVIEW_RESTAURANTS,
   PREVIEW_TABLES,
   PREVIEW_WEEKLY_REVENUE,
   type PreviewOrderRow,
 } from './previewFixtures';
 
-const NAV_ITEMS: NavItem[] = [
-  { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
-  { id: 'live-orders', label: 'Live Orders', icon: <ShoppingBag className="h-4 w-4" />, badge: 'Preview' },
-  { id: 'table-floor', label: 'Table Floor', icon: <Table2 className="h-4 w-4" /> },
-  { id: 'menu-studio', label: 'Menu Studio', icon: <UtensilsCrossed className="h-4 w-4" /> },
-  { id: 'kitchen', label: 'Kitchen', icon: <ChefHat className="h-4 w-4" /> },
-  { id: 'billing', label: 'Billing and Invoices', icon: <Receipt className="h-4 w-4" /> },
-  { id: 'inventory', label: 'Inventory', icon: <Boxes className="h-4 w-4" /> },
-  { id: 'suppliers', label: 'Suppliers', icon: <Truck className="h-4 w-4" /> },
-  { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" /> },
-  { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" /> },
-  { id: 'staff', label: 'Staff', icon: <UserCheck className="h-4 w-4" /> },
-  { id: 'reports', label: 'Reports', icon: <BarChart3 className="h-4 w-4" /> },
-  { id: 'settings', label: 'Settings', icon: <Settings className="h-4 w-4" /> },
+interface AdminNavItem extends NavItem {
+  requiredPermission?: Permission;
+}
+
+const NAV_ITEMS: AdminNavItem[] = [
+  { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" />, requiredPermission: 'restaurant.read' },
+  { id: 'live-orders', label: 'Live Orders', icon: <ShoppingBag className="h-4 w-4" />, badge: 'Preview', requiredPermission: 'order.read' },
+  { id: 'table-floor', label: 'Table Floor', icon: <Table2 className="h-4 w-4" />, requiredPermission: 'table.read' },
+  { id: 'menu-studio', label: 'Menu Studio', icon: <UtensilsCrossed className="h-4 w-4" />, requiredPermission: 'menu.read' },
+  { id: 'kitchen', label: 'Kitchen', icon: <ChefHat className="h-4 w-4" />, requiredPermission: 'kitchen.read' },
+  { id: 'billing', label: 'Billing and Invoices', icon: <Receipt className="h-4 w-4" />, requiredPermission: 'invoice.read' },
+  { id: 'inventory', label: 'Inventory', icon: <Boxes className="h-4 w-4" />, requiredPermission: 'inventory.read' },
+  { id: 'suppliers', label: 'Suppliers', icon: <Truck className="h-4 w-4" />, requiredPermission: 'inventory.read' },
+  { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" />, requiredPermission: 'expense.manage' },
+  { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" />, requiredPermission: 'invoice.read' },
+  { id: 'staff', label: 'Staff', icon: <UserCheck className="h-4 w-4" />, requiredPermission: 'staff.read' },
+  { id: 'reports', label: 'Reports', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'report.read' },
+  { id: 'settings', label: 'Settings', icon: <Settings className="h-4 w-4" />, requiredPermission: 'restaurant.update' },
 ];
 
 function AdminDashboard() {
   const { user, profile, signOut } = useAuth();
+  const { eligibleMemberships, activeRestaurantId, activeMembership, selectWorkspace } = useTenant();
+  const permissions = usePermissions();
+  const role = useRole();
   const displayName =
     profile?.fullName || user?.email?.split('@')[0] || 'Authenticated User';
+  const verifiedRoleLabel = role ? ROLE_LABELS[role] : 'Authenticated';
   const [activeNav, setActiveNav] = React.useState('overview');
-  const [selectedRestaurant, setSelectedRestaurant] = React.useState(PREVIEW_RESTAURANTS[0]!.id);
   const [dateRange, setDateRange] = React.useState<DateRangePreset>('today');
   const [commandOpen, setCommandOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
   const [notifications, setNotifications] = React.useState(INITIAL_PREVIEW_NOTIFICATIONS);
   const [noticeToast, setNoticeToast] = React.useState<string | null>(null);
 
+  const visibleNavItems = React.useMemo(
+    () =>
+      NAV_ITEMS.filter(
+        (item) => !item.requiredPermission || hasPermission(permissions, item.requiredPermission)
+      ),
+    [permissions]
+  );
+
+  React.useEffect(() => {
+    if (!visibleNavItems.some((item) => item.id === activeNav)) {
+      setActiveNav(visibleNavItems[0]?.id ?? 'overview');
+    }
+  }, [visibleNavItems, activeNav]);
+
   const supabaseEnv = getSupabaseEnv(import.meta.env);
   const kpi = PREVIEW_KPI_BY_RANGE[dateRange];
-  const activeNavItem = NAV_ITEMS.find((n) => n.id === activeNav) ?? NAV_ITEMS[0]!;
+  const activeNavItem = visibleNavItems.find((n) => n.id === activeNav) ?? visibleNavItems[0] ?? NAV_ITEMS[0]!;
   const maxRevenue = Math.max(...PREVIEW_WEEKLY_REVENUE.map((d) => d.amountPaise));
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
@@ -114,7 +143,7 @@ function AdminDashboard() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const commandItems: CommandItem[] = NAV_ITEMS.map((item) => ({
+  const commandItems: CommandItem[] = visibleNavItems.map((item) => ({
     id: item.id,
     label: item.label,
     group: 'Navigation',
@@ -122,12 +151,12 @@ function AdminDashboard() {
   }));
 
   const triggerModuleNotice = (actionName: string) => {
-    setNoticeToast(`${actionName} is disabled in Day 2 Preview. Backend RPCs arrive in Day 3+.`);
+    setNoticeToast(`${actionName} is disabled in Day 4 Preview. Business RPCs arrive in Day 8+.`);
   };
 
   return (
     <AppShell
-      navItems={NAV_ITEMS}
+      navItems={visibleNavItems}
       activeNavId={activeNav}
       onSelectNav={setActiveNav}
       sidebarSubtitle="Emerald Command"
@@ -136,31 +165,34 @@ function AdminDashboard() {
       unreadNotifications={unreadCount}
       topbarLeft={
         <RestaurantSwitcher
-          restaurants={PREVIEW_RESTAURANTS}
-          selectedId={selectedRestaurant}
-          onChange={setSelectedRestaurant}
+          restaurants={eligibleMemberships.map((m) => ({
+            id: m.restaurantId,
+            name: m.restaurantName,
+          }))}
+          selectedId={activeRestaurantId ?? ''}
+          onChange={(nextId) => void selectWorkspace(nextId)}
         />
       }
       topbarRight={
         <UserMenu
           name={displayName}
           email={user?.email}
-          roleLabel="Authenticated"
+          roleLabel={verifiedRoleLabel}
           onSignOut={() => void signOut()}
         />
       }
       sidebarFooter={
         <div className="space-y-1.5 text-xs text-emerald-100/80">
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-white">Supabase</span>
+            <span className="font-semibold text-white">{activeMembership?.restaurantName ?? 'Workspace'}</span>
             <StatusBadge
-              label={supabaseEnv.isConfigured ? 'Env Ready' : 'Preview'}
+              label={supabaseEnv.isConfigured ? verifiedRoleLabel : 'Preview'}
               tone={supabaseEnv.isConfigured ? 'success' : 'warning'}
               className="px-2 py-0 text-[10px]"
             />
           </div>
           <p className="text-[11px] text-emerald-200/70">
-            Day 2 UI & 29-table schema foundation. Auth & RLS arrive Day 3–4.
+            Tenant-scoped RBAC & RLS active. Operational writes arrive Day 8+.
           </p>
         </div>
       }
@@ -332,14 +364,18 @@ function AdminDashboard() {
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div className="grid grid-cols-2 gap-2">
-                      <Button variant="outline" size="sm" onClick={() => triggerModuleNotice('New Table Session')}>
-                        <Plus className="h-3.5 w-3.5" />
-                        <span>Open Session</span>
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => triggerModuleNotice('Generate Table QR')}>
-                        <QrCode className="h-3.5 w-3.5" />
-                        <span>Print Table QR</span>
-                      </Button>
+                      <PermissionGuard permission="table.manage">
+                        <Button variant="outline" size="sm" onClick={() => triggerModuleNotice('New Table Session')}>
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Open Session</span>
+                        </Button>
+                      </PermissionGuard>
+                      <PermissionGuard permission="table.manage">
+                        <Button variant="outline" size="sm" onClick={() => triggerModuleNotice('Generate Table QR')}>
+                          <QrCode className="h-3.5 w-3.5" />
+                          <span>Print Table QR</span>
+                        </Button>
+                      </PermissionGuard>
                     </div>
                     <div className="rounded-lg border p-3 text-xs">
                       <p className="font-semibold text-foreground">Kitchen Queue (Preview)</p>
@@ -482,11 +518,27 @@ export default function App() {
       <Route path="/auth/callback" element={<AuthCallbackPage portal={ADMIN_PORTAL} />} />
       <Route path="/access-denied" element={<AccessDeniedPage portal={ADMIN_PORTAL} />} />
       <Route
-        path="/dashboard"
+        path="/select-workspace"
         element={
           <ProtectedRoute>
-            <AdminDashboard />
+            <WorkspaceSelectorPage portal={ADMIN_PORTAL} />
           </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/no-workspace"
+        element={
+          <ProtectedRoute>
+            <NoWorkspacePage portal={ADMIN_PORTAL} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminDashboard />
+          </AuthorizedRoute>
         }
       />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

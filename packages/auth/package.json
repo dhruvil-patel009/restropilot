@@ -22,6 +22,7 @@
     "@hookform/resolvers": "^3.10.0",
     "@restropilot/api-client": "workspace:*",
     "@restropilot/config": "workspace:*",
+    "@restropilot/permissions": "workspace:*",
     "@restropilot/types": "workspace:*",
     "@restropilot/ui": "workspace:*",
     "@restropilot/utils": "workspace:*",

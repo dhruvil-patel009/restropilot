@@ -3,12 +3,18 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import {
   AccessDeniedPage,
   AuthCallbackPage,
+  AuthorizedRoute,
   ForgotPasswordPage,
   LoginPage,
+  NoWorkspacePage,
   ProtectedRoute,
   PublicOnlyRoute,
   ResetPasswordPage,
+  ROLE_LABELS,
+  WorkspaceSelectorPage,
   useAuth,
+  useRole,
+  useTenant,
   type AuthPortalConfig,
 } from '@restropilot/auth';
 import { ChefHat } from 'lucide-react';
@@ -80,6 +86,8 @@ const KITCHEN_FIXTURES: KitchenTicketFixture[] = [
 
 function KitchenDisplayBoard() {
   const { user, profile, signOut } = useAuth();
+  const { activeMembership } = useTenant();
+  const role = useRole();
   const displayName =
     profile?.fullName || user?.email?.split('@')[0] || 'Authenticated User';
   const [toastMsg, setToastMsg] = React.useState<string | null>(null);
@@ -97,7 +105,7 @@ function KitchenDisplayBoard() {
       <header className="border-b bg-emeraldDeep px-4 py-3.5 text-white sm:px-6">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <BrandLogo inverted subtitle="Kitchen Order Management (Port 3003)" />
+            <BrandLogo inverted subtitle={activeMembership?.restaurantName ?? 'Kitchen Order Management (Port 3003)'} />
             <StatusBadge
               label="Preview Fixtures Only"
               tone="warning"
@@ -112,7 +120,7 @@ function KitchenDisplayBoard() {
             <UserMenu
               name={displayName}
               email={user?.email}
-              roleLabel="Authenticated"
+              roleLabel={role ? ROLE_LABELS[role] : 'Authenticated'}
               onSignOut={() => void signOut()}
             />
             <ThemeToggle />
@@ -237,11 +245,27 @@ export default function App() {
       <Route path="/auth/callback" element={<AuthCallbackPage portal={KITCHEN_PORTAL} />} />
       <Route path="/access-denied" element={<AccessDeniedPage portal={KITCHEN_PORTAL} />} />
       <Route
-        path="/dashboard"
+        path="/select-workspace"
         element={
           <ProtectedRoute>
-            <KitchenDisplayBoard />
+            <WorkspaceSelectorPage portal={KITCHEN_PORTAL} />
           </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/no-workspace"
+        element={
+          <ProtectedRoute>
+            <NoWorkspacePage portal={KITCHEN_PORTAL} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          <AuthorizedRoute allowedRoles={['KITCHEN_STAFF']}>
+            <KitchenDisplayBoard />
+          </AuthorizedRoute>
         }
       />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

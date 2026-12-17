@@ -391,12 +391,53 @@ export interface Database {
         action: string;
         entity_type: string;
         entity_id: string | null;
+        request_id: string | null;
         metadata: Json;
+        created_at: string;
+      }>;
+      role_permissions: TableDef<{
+        role: DbUserRole;
+        permission: string;
         created_at: string;
       }>;
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      is_platform_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      is_restaurant_member: {
+        Args: { p_restaurant_id: string };
+        Returns: boolean;
+      };
+      has_restaurant_role: {
+        Args: { p_restaurant_id: string; p_allowed_roles: DbUserRole[] };
+        Returns: boolean;
+      };
+      has_permission: {
+        Args: { p_restaurant_id: string; p_permission: string };
+        Returns: boolean;
+      };
+      get_my_memberships: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          membership_id: string;
+          restaurant_id: string;
+          restaurant_name: string;
+          restaurant_slug: string;
+          currency: string;
+          timezone: string;
+          restaurant_is_active: boolean;
+          role: DbUserRole;
+          membership_is_active: boolean;
+        }[];
+      };
+      get_my_permissions: {
+        Args: { p_restaurant_id: string };
+        Returns: { permission: string }[];
+      };
+    };
     Enums: {
       user_role: DbUserRole;
       table_status: DbTableStatus;

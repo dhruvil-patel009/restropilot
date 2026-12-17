@@ -21,4 +21,5 @@
 - `@restropilot/config` — Brand tokens, port constants, and Zod-validated `getSupabaseEnv` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_APP_ENV`)
 - `@restropilot/utils` — `cn`, integer-paise currency formatting, and slug helpers
 - `@restropilot/api-client` — Typed `SupabaseClient<Database>` factory returning `null` gracefully in preview mode
-- `@restropilot/auth` — `AuthProvider`, `useAuth`, `useSession`, `ProtectedRoute`, `PublicOnlyRoute`, Supabase Auth/Profile services, and shared login/recovery UI pages (`Service in Sync`)
+- `@restropilot/permissions` — Centralized typed permission identifiers (`Permission`) and `ROLE_PERMISSION_MATRIX`
+- `@restropilot/auth` — `AuthProvider`, `TenantProvider`, `AuthorizedRoute`, `PermissionGuard`, `RoleGuard`, `RequirePlatformAdmin`, workspace selector, access-denied pages, and login/recovery flows (`Service in Sync`)
