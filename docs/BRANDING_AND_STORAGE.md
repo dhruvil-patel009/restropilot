@@ -15,10 +15,17 @@ All branding objects are stored under:
 <restaurant_id>/branding/<type>-<generated_uuid>.<ext>
 ```
 
+All menu photography objects are stored under:
+
+```text
+<restaurant_id>/menu/categories/<generated_uuid>.<ext>
+<restaurant_id>/menu/items/<generated_uuid>.<ext>
+```
+
 ## Row Level Security (`storage.objects`)
 
-- **SELECT:** Permitted only for active `RESTAURANT_ADMIN` or `MANAGER` members of the `<restaurant_id>` path prefix.
-- **INSERT / UPDATE / DELETE:** Permitted only for active `RESTAURANT_ADMIN` members of the `<restaurant_id>` path prefix.
+- **Branding (`<restaurant_id>/branding/*`):** `SELECT` permitted for active `RESTAURANT_ADMIN` or `MANAGER` members; `INSERT / UPDATE / DELETE` permitted only for active `RESTAURANT_ADMIN` members.
+- **Menu (`<restaurant_id>/menu/(categories|items)/*`):** `SELECT` permitted for active members with `menu.read`; `INSERT / UPDATE / DELETE` permitted for active members with `menu.manage` (`RESTAURANT_ADMIN` and `MANAGER`). Path traversal (`..`) is blocked.
 - Cross-tenant reads, uploads, and deletions are denied at the database/storage policy layer.
 
 ## Safe Asset Replacement & Delivery

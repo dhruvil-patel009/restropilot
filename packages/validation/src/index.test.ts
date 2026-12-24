@@ -4,12 +4,17 @@ import {
   createRestaurantInputSchema,
   invoiceSettingsSchema,
   manageRestaurantStatusSchema,
+  menuAddonGroupFormSchema,
+  menuCategoryFormSchema,
+  menuItemFormSchema,
+  menuScheduleFormSchema,
   orderStatusSchema,
   paymentMethodSchema,
   registerRestaurantSchema,
   subscriptionPlanFormSchema,
   taxSettingsSchema,
   validateIntervalsNoOverlap,
+  validateMenuImageFile,
 } from './index';
 
 describe('@restropilot/validation', () => {
@@ -159,5 +164,107 @@ describe('@restropilot/validation', () => {
       a4InvoiceEnabled: false,
     });
     expect(invoice.invoicePrefix).toBe('RP-2026');
+  });
+
+  it('validates menu categories and rejects self-parent hierarchies', () => {
+    const valid = menuCategoryFormSchema.parse({
+      name: 'Gujarati Thali',
+      slug: 'gujarati-thali',
+      sortOrder: 1,
+    });
+    expect(valid.isActive).toBe(true);
+
+    expect(() =>
+      menuCategoryFormSchema.parse({
+        id: '11111111-1111-4111-8111-111111111101',
+        name: 'Self Parent',
+        parentCategoryId: '11111111-1111-4111-8111-111111111101',
+      })
+    ).toThrow();
+  });
+
+  it('validates menu item prices, dietary tag compatibility, and variant uniqueness', () => {
+    const validItem = menuItemFormSchema.parse({
+      categoryId: '11111111-1111-4111-8111-111111111101',
+      name: 'Kathiyawadi Thali',
+      slug: 'kathiyawadi-thali',
+      basePricePaise: 32000,
+      promoPricePaise: 28000,
+      dietaryTags: ['VEG', 'JAIN'],
+      variants: [
+        { name: 'Mini', pricePaise: 24000 },
+        { name: 'Full', pricePaise: 32000 },
+      ],
+    });
+    expect(validItem.variants).toHaveLength(2);
+
+    // Promo >= base price rejected
+    expect(() =>
+      menuItemFormSchema.parse({
+        categoryId: '11111111-1111-4111-8111-111111111101',
+        name: 'Bad Promo',
+        basePricePaise: 20000,
+        promoPricePaise: 20000,
+        dietaryTags: ['VEG'],
+      })
+    ).toThrow();
+
+    // Incompatible dietary tags rejected
+    expect(() =>
+      menuItemFormSchema.parse({
+        categoryId: '11111111-1111-4111-8111-111111111101',
+        name: 'Bad Diet',
+        basePricePaise: 20000,
+        dietaryTags: ['NON_VEG', 'JAIN'],
+      })
+    ).toThrow();
+
+    // Duplicate variant names rejected
+    expect(() =>
+      menuItemFormSchema.parse({
+        categoryId: '11111111-1111-4111-8111-111111111101',
+        name: 'Dup Variants',
+        basePricePaise: 20000,
+        dietaryTags: ['VEG'],
+        variants: [
+          { name: 'Regular', pricePaise: 20000 },
+          { name: 'regular', pricePaise: 25000 },
+        ],
+      })
+    ).toThrow();
+  });
+
+  it('validates add-on groups, schedules, and food image uploads', () => {
+    expect(() =>
+      menuAddonGroupFormSchema.parse({
+        name: 'Required Empty',
+        isRequired: true,
+        minSelections: 1,
+        maxSelections: 2,
+        addons: [],
+      })
+    ).toThrow();
+
+    const sched = menuScheduleFormSchema.parse({
+      name: 'Late Night',
+      scheduleType: 'CUSTOM',
+      daysOfWeek: [4, 5],
+      startTime: '22:00',
+      endTime: '02:00',
+    });
+    expect(sched.endTime).toBe('02:00');
+
+    expect(() =>
+      menuScheduleFormSchema.parse({
+        name: 'Zero Window',
+        daysOfWeek: [0],
+        startTime: '09:00',
+        endTime: '09:00',
+      })
+    ).toThrow();
+
+    expect(validateMenuImageFile({ type: 'image/webp', size: 1024 * 500 }).valid).toBe(true);
+    expect(validateMenuImageFile({ type: 'image/svg+xml', size: 1024 }).valid).toBe(false);
+    expect(validateMenuImageFile({ type: 'image/png', size: 6 * 1024 * 1024 }).valid).toBe(false);
   });
 });

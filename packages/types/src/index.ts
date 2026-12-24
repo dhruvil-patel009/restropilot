@@ -235,3 +235,201 @@ export interface TaxCategoryConfig {
   name: string;
   rateBps: number;
 }
+
+// Day 7: Menu & Category Management Contracts
+export const MENU_ITEM_AVAILABILITY_STATUSES = [
+  'AVAILABLE',
+  'SOLD_OUT',
+  'HIDDEN',
+  'ARCHIVED',
+] as const;
+
+export type MenuItemAvailabilityStatus = (typeof MENU_ITEM_AVAILABILITY_STATUSES)[number];
+
+export const MENU_DIETARY_TAGS = [
+  'VEG',
+  'NON_VEG',
+  'VEGAN',
+  'JAIN',
+  'CONTAINS_EGG',
+  'GLUTEN_FREE',
+] as const;
+
+export type MenuDietaryTag = (typeof MENU_DIETARY_TAGS)[number];
+
+export const MENU_SPICE_LEVELS = ['NONE', 'MILD', 'MEDIUM', 'SPICY', 'EXTRA_SPICY'] as const;
+
+export type MenuSpiceLevel = (typeof MENU_SPICE_LEVELS)[number];
+
+export const MENU_SCHEDULE_TYPES = [
+  'BREAKFAST',
+  'LUNCH',
+  'DINNER',
+  'WEEKEND_SPECIAL',
+  'CUSTOM',
+] as const;
+
+export type MenuScheduleType = (typeof MENU_SCHEDULE_TYPES)[number];
+
+export const MENU_COMMON_ALLERGENS = [
+  'DAIRY',
+  'NUTS',
+  'PEANUTS',
+  'GLUTEN',
+  'SOY',
+  'SESAME',
+  'SHELLFISH',
+  'MUSTARD',
+] as const;
+
+export type MenuCommonAllergen = (typeof MENU_COMMON_ALLERGENS)[number];
+
+export interface MenuCategory {
+  id: string;
+  restaurantId: string;
+  parentCategoryId: string | null;
+  name: string;
+  slug: string;
+  description: string | null;
+  imagePath: string | null;
+  imageUrl?: string | null;
+  iconName: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  version: number;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  itemCount?: number;
+}
+
+export interface MenuItemVariant {
+  id: string;
+  restaurantId: string;
+  menuItemId: string;
+  name: string;
+  pricePaise: number;
+  isAvailable: boolean;
+  sortOrder: number;
+  isDefault: boolean;
+  skuCode: string | null;
+}
+
+export interface MenuAddon {
+  id: string;
+  restaurantId: string;
+  addonGroupId: string;
+  name: string;
+  pricePaise: number;
+  isVeg: boolean;
+  isAvailable: boolean;
+  sortOrder: number;
+  deletedAt: string | null;
+}
+
+export interface MenuAddonGroup {
+  id: string;
+  restaurantId: string;
+  name: string;
+  description: string | null;
+  isRequired: boolean;
+  minSelections: number;
+  maxSelections: number;
+  sortOrder: number;
+  isActive: boolean;
+  deletedAt: string | null;
+  addons: MenuAddon[];
+}
+
+export interface MenuItemAddonGroupLink {
+  id: string;
+  addonGroupId: string;
+  sortOrder: number;
+  isRequiredOverride: boolean | null;
+  minSelectionsOverride: number | null;
+  maxSelectionsOverride: number | null;
+}
+
+export interface MenuItemImage {
+  id: string;
+  restaurantId: string;
+  menuItemId: string;
+  storagePath: string;
+  signedUrl?: string | null;
+  isPrimary: boolean;
+  sortOrder: number;
+  altText: string | null;
+  mimeType: string | null;
+  fileSizeBytes: number | null;
+}
+
+export interface MenuSchedule {
+  id: string;
+  restaurantId: string;
+  name: string;
+  scheduleType: MenuScheduleType;
+  description: string | null;
+  daysOfWeek: number[]; // 0 = Monday .. 6 = Sunday
+  startTime: string; // HH:mm
+  endTime: string; // HH:mm
+  isEnabled: boolean;
+  priority: number;
+  deletedAt: string | null;
+  itemIds?: string[];
+}
+
+export interface MenuItem {
+  id: string;
+  restaurantId: string;
+  categoryId: string;
+  subcategoryId: string | null;
+  name: string;
+  slug: string;
+  description: string | null;
+  basePricePaise: number;
+  promoPricePaise: number | null;
+  dietaryTags: MenuDietaryTag[];
+  allergens: string[];
+  allergenNotes: string | null;
+  prepTimeMinutes: number;
+  spiceLevel: MenuSpiceLevel;
+  isVeg: boolean;
+  isAvailable: boolean;
+  isPopular: boolean;
+  isBestseller: boolean;
+  isChefRecommended: boolean;
+  isFeatured: boolean;
+  availabilityStatus: MenuItemAvailabilityStatus;
+  sortOrder: number;
+  taxCategoryName: string | null;
+  taxRateBpsOverride: number | null;
+  imagePath: string | null;
+  primaryImageUrl?: string | null;
+  version: number;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  variants: MenuItemVariant[];
+  addonGroupLinks: MenuItemAddonGroupLink[];
+  images: MenuItemImage[];
+  scheduleIds: string[];
+}
+
+export interface MenuSelectionAddonSnapshot {
+  addonId: string;
+  groupId: string;
+  groupName: string;
+  name: string;
+  pricePaise: number;
+}
+
+export interface MenuSelectionValidationResult {
+  menuItemId: string;
+  itemName: string;
+  variantId: string | null;
+  variantName: string | null;
+  unitPricePaise: number;
+  addonsTotalPaise: number;
+  totalPricePaise: number;
+  addons: MenuSelectionAddonSnapshot[];
+}

@@ -33,3 +33,10 @@ See [DATABASE_ERD.md](DATABASE_ERD.md) for the Mermaid ER diagram and [MIGRATION
 - `restaurant_settings`: Added branding (`logo_path`, `cover_path`, `primary_color`, `accent_color`, `menu_theme`), regional (`default_language`, `date_format`, `time_format`), GST/tax (`gst_enabled`, `gstin`, `legal_business_name`, `registered_address`, `default_tax_rate_bps`, `tax_inclusive_pricing`, `tax_categories`), invoice (`invoice_prefix`, `receipt_header`, `receipt_footer`, `show_logo`, `show_contact_info`, `show_tax_details`, `thank_you_message`, `paper_size`), order & notification preferences, `onboarding_step`, `onboarding_completed_at`, and `version`.
 - `restaurant_operating_hours`: Weekly Mon–Sun schedule (`day_of_week` 0–6, `is_closed`, `intervals` JSONB).
 - `restaurant_special_hours`: Date-specific holiday/temporary closure overrides (`special_date`, `is_closed`, `intervals`, `reason`).
+
+## Day 7: Menu & Category Extensions
+
+- `menu_categories`: Added `parent_category_id` (self-FK `(restaurant_id, parent_category_id)` with cycle & depth guard trigger + non-empty archive guard), `slug` (restaurant-unique active slug), `image_path`, `icon_name`, `version`.
+- `menu_items`: Added `subcategory_id`, `slug`, `promo_price_paise` (`< base_price_paise`), `dietary_tags`, `allergens`, `allergen_notes`, `prep_time_minutes`, `spice_level`, `is_bestseller`, `is_chef_recommended`, `is_featured`, `availability_status`, `sort_order`, `tax_category_name`, `tax_rate_bps_override`, `version`.
+- `menu_item_variants`: Added `sort_order`, `is_default`, `sku_code` with single-default and unique active-name indexes.
+- Added `menu_addon_groups`, `menu_addons`, `menu_item_addon_groups`, `menu_item_images`, `menu_schedules`, and `menu_item_schedules` with composite tenant foreign keys `(restaurant_id, id)`, RLS enabled, and updated_at triggers.

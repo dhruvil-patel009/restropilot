@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import {
   AccessDeniedPage,
   AcceptInvitationPage,
@@ -79,6 +79,12 @@ import {
 } from './previewFixtures';
 import { OnboardingWizardPage } from './pages/OnboardingWizardPage';
 import { SettingsStudioPage } from './pages/SettingsStudioPage';
+import { MenuDashboardPage } from './pages/menu/MenuDashboardPage';
+import { MenuCategoriesPage } from './pages/menu/MenuCategoriesPage';
+import { MenuItemEditorPage } from './pages/menu/MenuItemEditorPage';
+import { MenuAddonsPage } from './pages/menu/MenuAddonsPage';
+import { MenuSchedulesPage } from './pages/menu/MenuSchedulesPage';
+import { CustomerMenuPreviewPage } from './pages/menu/CustomerMenuPreviewPage';
 
 interface AdminNavItem extends NavItem {
   requiredPermission?: Permission;
@@ -150,6 +156,10 @@ function AdminDashboard() {
   const handleSelectNav = (id: string) => {
     if (id === 'settings') {
       navigate('/settings');
+      return;
+    }
+    if (id === 'menu-studio') {
+      navigate('/menu');
       return;
     }
     setActiveNav(id);
@@ -509,6 +519,7 @@ const ADMIN_PORTAL: AuthPortalConfig = {
 
 function AdminSubpageShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, profile, signOut } = useAuth();
   const { eligibleMemberships, activeRestaurantId, activeMembership, selectWorkspace } = useTenant();
   const permissions = usePermissions();
@@ -525,13 +536,17 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
     [permissions]
   );
 
+  const activeNavId = location.pathname.startsWith('/menu') ? 'menu-studio' : 'settings';
+
   return (
     <AppShell
       navItems={visibleNavItems}
-      activeNavId="settings"
+      activeNavId={activeNavId}
       onSelectNav={(id) => {
         if (id === 'settings') {
           navigate('/settings');
+        } else if (id === 'menu-studio') {
+          navigate('/menu');
         } else {
           navigate('/dashboard');
         }
@@ -566,7 +581,7 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
             />
           </div>
           <p className="text-[11px] text-emerald-200/70">
-            Day 6 Business Studio & Onboarding active.
+            Business Studio &amp; Menu Management active.
           </p>
         </div>
       }
@@ -649,6 +664,76 @@ export default function App() {
           <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
             <AdminSubpageShell>
               <SettingsStudioPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/menu"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="menu.read">
+            <AdminSubpageShell>
+              <MenuDashboardPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/menu/categories"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="menu.read">
+            <AdminSubpageShell>
+              <MenuCategoriesPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/menu/items/new"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="menu.manage">
+            <AdminSubpageShell>
+              <MenuItemEditorPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/menu/items/:itemId"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="menu.read">
+            <AdminSubpageShell>
+              <MenuItemEditorPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/menu/addons"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="menu.read">
+            <AdminSubpageShell>
+              <MenuAddonsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/menu/schedules"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="menu.read">
+            <AdminSubpageShell>
+              <MenuSchedulesPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/menu/preview"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="menu.read">
+            <AdminSubpageShell>
+              <CustomerMenuPreviewPage />
             </AdminSubpageShell>
           </AuthorizedRoute>
         }

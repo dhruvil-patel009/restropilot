@@ -3,6 +3,10 @@ import {
   BILLING_INTERVALS,
   INVITATION_STATUSES,
   INVOICE_STATUSES,
+  MENU_DIETARY_TAGS,
+  MENU_ITEM_AVAILABILITY_STATUSES,
+  MENU_SCHEDULE_TYPES,
+  MENU_SPICE_LEVELS,
   ORDER_SOURCES,
   ORDER_STATUSES,
   PAYMENT_METHODS,
@@ -287,3 +291,243 @@ export const notificationSettingsSchema = z.object({
   notifySubscriptionExpiry: z.boolean(),
   soundEnabled: z.boolean(),
 });
+
+// Day 7: Menu & Category Management Schemas
+export const menuItemAvailabilitySchema = z.enum(MENU_ITEM_AVAILABILITY_STATUSES);
+export const menuDietaryTagSchema = z.enum(MENU_DIETARY_TAGS);
+export const menuSpiceLevelSchema = z.enum(MENU_SPICE_LEVELS);
+export const menuScheduleTypeSchema = z.enum(MENU_SCHEDULE_TYPES);
+
+export const SLUG_REGEX = /^[a-z0-9-]+$/;
+export const TIME_HHMM_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export const ALLOWED_MENU_IMAGE_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+] as const;
+
+export const MENU_CATEGORY_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+export const MENU_ITEM_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+export function validateMenuImageFile(
+  file: { type: string; size: number },
+  maxBytes = MENU_ITEM_IMAGE_MAX_BYTES
+): { valid: true } | { valid: false; error: string } {
+  if (!ALLOWED_MENU_IMAGE_MIME_TYPES.includes(file.type as (typeof ALLOWED_MENU_IMAGE_MIME_TYPES)[number])) {
+    return { valid: false, error: 'Only JPEG, PNG, and WebP images are supported.' };
+  }
+  if (file.size <= 0 || file.size > maxBytes) {
+    const maxMb = (maxBytes / (1024 * 1024)).toFixed(0);
+    return { valid: false, error: `Image must be ${maxMb} MB or smaller.` };
+  }
+  return { valid: true };
+}
+
+export function validateDietaryTagsCompatible(tags: readonly string[]): boolean {
+  if (tags.length === 0) return false;
+  const hasNonVeg = tags.includes('NON_VEG');
+  const hasVeg = tags.includes('VEG') || tags.includes('VEGAN') || tags.includes('JAIN');
+  if (hasNonVeg && hasVeg) return false;
+  if (tags.includes('VEGAN') && tags.includes('CONTAINS_EGG')) return false;
+  return true;
+}
+
+export const menuCategoryFormSchema = z
+  .object({
+    id: z.string().uuid().optional().nullable(),
+    name: z.string().trim().min(1, 'Category name is required').max(80),
+    slug: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(SLUG_REGEX, 'Slug may only contain lowercase letters, numbers, and hyphens')
+      .max(90)
+      .optional()
+      .or(z.literal('')),
+    description: z.string().trim().max(300).optional().default(''),
+    parentCategoryId: z.string().uuid().nullable().optional().default(null),
+    imagePath: z.string().trim().max(300).nullable().optional().default(null),
+    iconName: z.string().trim().max(40).nullable().optional().default(null),
+    sortOrder: z.coerce.number().int().min(0).max(10000).default(0),
+    isActive: z.boolean().default(true),
+  })
+  .refine((d) => !d.id || !d.parentCategoryId || d.id !== d.parentCategoryId, {
+    message: 'Category cannot be its own parent',
+    path: ['parentCategoryId'],
+  });
+
+export type MenuCategoryFormValues = z.infer<typeof menuCategoryFormSchema>;
+
+export const menuItemVariantInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  name: z.string().trim().min(1, 'Variant name is required').max(60),
+  pricePaise: z.coerce.number().int().min(0, 'Variant price cannot be negative'),
+  isAvailable: z.boolean().default(true),
+  sortOrder: z.coerce.number().int().min(0).default(0),
+  isDefault: z.boolean().default(false),
+  skuCode: z.string().trim().max(40).nullable().optional().default(null),
+});
+
+export const menuItemAddonGroupLinkInputSchema = z
+  .object({
+    addonGroupId: z.string().uuid(),
+    sortOrder: z.coerce.number().int().min(0).default(0),
+    isRequiredOverride: z.boolean().nullable().optional().default(null),
+    minSelectionsOverride: z.coerce.number().int().min(0).nullable().optional().default(null),
+    maxSelectionsOverride: z.coerce.number().int().min(1).nullable().optional().default(null),
+  })
+  .refine(
+    (d) =>
+      d.maxSelectionsOverride === null ||
+      d.minSelectionsOverride === null ||
+      d.maxSelectionsOverride >= d.minSelectionsOverride,
+    { message: 'Maximum selections cannot be less than minimum selections' }
+  );
+
+export const menuItemImageInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  storagePath: z.string().trim().min(5),
+  isPrimary: z.boolean().default(false),
+  sortOrder: z.coerce.number().int().min(0).default(0),
+  altText: z.string().trim().max(160).nullable().optional().default(null),
+  mimeType: z.enum(ALLOWED_MENU_IMAGE_MIME_TYPES).nullable().optional().default(null),
+  fileSizeBytes: z.number().int().positive().max(MENU_ITEM_IMAGE_MAX_BYTES).nullable().optional().default(null),
+});
+
+export const menuItemFormSchema = z
+  .object({
+    id: z.string().uuid().optional().nullable(),
+    expectedVersion: z.number().int().positive().optional().nullable(),
+    categoryId: z.string().uuid('Select a category'),
+    subcategoryId: z.string().uuid().nullable().optional().default(null),
+    name: z.string().trim().min(1, 'Food name is required').max(120),
+    slug: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(SLUG_REGEX, 'Slug may only contain lowercase letters, numbers, and hyphens')
+      .max(140)
+      .optional()
+      .or(z.literal('')),
+    description: z.string().trim().max(800).optional().default(''),
+    basePricePaise: z.coerce.number().int().min(0, 'Base price cannot be negative'),
+    promoPricePaise: z.coerce.number().int().min(0).nullable().optional().default(null),
+    dietaryTags: z
+      .array(menuDietaryTagSchema)
+      .min(1, 'Select at least one dietary tag')
+      .refine(validateDietaryTagsCompatible, {
+        message: 'Incompatible dietary tags selected (e.g. Non-veg with Veg/Vegan/Jain)',
+      }),
+    allergens: z.array(z.string().trim().min(1).max(40)).default([]),
+    allergenNotes: z.string().trim().max(240).optional().default(''),
+    prepTimeMinutes: z.coerce.number().int().min(1).max(240).default(15),
+    spiceLevel: menuSpiceLevelSchema.default('NONE'),
+    isBestseller: z.boolean().default(false),
+    isChefRecommended: z.boolean().default(false),
+    isFeatured: z.boolean().default(false),
+    availabilityStatus: menuItemAvailabilitySchema.default('AVAILABLE'),
+    sortOrder: z.coerce.number().int().min(0).max(10000).default(0),
+    taxCategoryName: z.string().trim().max(80).nullable().optional().default(null),
+    taxRateBpsOverride: z.coerce.number().int().min(0).max(10000).nullable().optional().default(null),
+    variants: z.array(menuItemVariantInputSchema).default([]),
+    addonGroupLinks: z.array(menuItemAddonGroupLinkInputSchema).default([]),
+    images: z.array(menuItemImageInputSchema).default([]),
+    scheduleIds: z.array(z.string().uuid()).default([]),
+  })
+  .refine(
+    (d) => d.promoPricePaise === null || d.promoPricePaise < d.basePricePaise,
+    {
+      message: 'Promotional price must be strictly lower than base price',
+      path: ['promoPricePaise'],
+    }
+  )
+  .refine(
+    (d) => !d.subcategoryId || d.subcategoryId !== d.categoryId,
+    {
+      message: 'Subcategory must differ from parent category',
+      path: ['subcategoryId'],
+    }
+  )
+  .refine(
+    (d) => {
+      const seen = new Set<string>();
+      for (const v of d.variants) {
+        const key = v.name.trim().toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+      }
+      return true;
+    },
+    {
+      message: 'Duplicate variant names are not allowed on the same dish',
+      path: ['variants'],
+    }
+  );
+
+export type MenuItemFormValues = z.infer<typeof menuItemFormSchema>;
+
+export const menuAddonInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  name: z.string().trim().min(1, 'Add-on name is required').max(80),
+  pricePaise: z.coerce.number().int().min(0, 'Add-on price cannot be negative'),
+  isVeg: z.boolean().default(true),
+  isAvailable: z.boolean().default(true),
+  sortOrder: z.coerce.number().int().min(0).default(0),
+});
+
+export const menuAddonGroupFormSchema = z
+  .object({
+    id: z.string().uuid().optional().nullable(),
+    name: z.string().trim().min(1, 'Group name is required').max(80),
+    description: z.string().trim().max(240).optional().default(''),
+    isRequired: z.boolean().default(false),
+    minSelections: z.coerce.number().int().min(0).max(50).default(0),
+    maxSelections: z.coerce.number().int().min(1).max(50).default(1),
+    sortOrder: z.coerce.number().int().min(0).default(0),
+    isActive: z.boolean().default(true),
+    addons: z.array(menuAddonInputSchema).default([]),
+  })
+  .refine((d) => d.maxSelections >= d.minSelections, {
+    message: 'Maximum selections must be >= minimum selections',
+    path: ['maxSelections'],
+  })
+  .refine((d) => !d.isRequired || d.minSelections >= 1, {
+    message: 'Required add-on groups must require at least 1 selection',
+    path: ['minSelections'],
+  })
+  .refine(
+    (d) => {
+      if (!d.isRequired || !d.isActive) return true;
+      const availableCount = d.addons.filter((a) => a.isAvailable).length;
+      return availableCount >= d.minSelections;
+    },
+    {
+      message: 'Required add-on group must have enough available add-on options to satisfy minimum selections',
+      path: ['addons'],
+    }
+  );
+
+export type MenuAddonGroupFormValues = z.infer<typeof menuAddonGroupFormSchema>;
+
+export const menuScheduleFormSchema = z
+  .object({
+    id: z.string().uuid().optional().nullable(),
+    name: z.string().trim().min(1, 'Schedule name is required').max(80),
+    scheduleType: menuScheduleTypeSchema.default('CUSTOM'),
+    description: z.string().trim().max(240).optional().default(''),
+    daysOfWeek: z
+      .array(z.number().int().min(0).max(6))
+      .min(1, 'Select at least one day of the week'),
+    startTime: z.string().regex(TIME_HHMM_REGEX, 'Use HH:mm 24-hour time'),
+    endTime: z.string().regex(TIME_HHMM_REGEX, 'Use HH:mm 24-hour time'),
+    isEnabled: z.boolean().default(true),
+    priority: z.coerce.number().int().min(0).max(100).default(0),
+    itemIds: z.array(z.string().uuid()).optional(),
+  })
+  .refine((d) => d.startTime !== d.endTime, {
+    message: 'Start and end time cannot be identical',
+    path: ['endTime'],
+  });
+
+export type MenuScheduleFormValues = z.infer<typeof menuScheduleFormSchema>;

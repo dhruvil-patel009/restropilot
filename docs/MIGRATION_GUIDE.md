@@ -12,6 +12,15 @@
 8. `20261216000800_inventory_suppliers_expenses.sql` — `inventory_items`, `stock_movements`, `suppliers`, `purchases`, `purchase_items`, `expenses`
 9. `20261216000900_notifications_and_audit.sql` — `notifications`, `push_subscriptions`, `audit_logs`
 10. `20261216001000_indexes_and_security_foundation.sql` — Performance indexes + `ENABLE ROW LEVEL SECURITY` on all 29 tables
+11. `20261216001100_auth_profile_foundation.sql` — Auth profile trigger & self-read policy
+12. `20261216001200_rbac_permissions_and_helpers.sql` — Role-permission matrix & authorization helpers
+13. `20261216001300_rls_policies_day4.sql` — Scoped read RLS policies
+14. `20261217000100_day5_onboarding_subscriptions.sql` — Subscription plans, history, and invitations
+15. `20261217000200_day5_transactional_rpcs_rls.sql` — Day 5 transactional RPCs & suspension enforcement
+16. `20261217000300_day6_restaurant_settings_studio.sql` — Business Studio settings & operating hours
+17. `20261217000400_day6_storage_and_settings_rpcs.sql` — Private `restaurant-assets` bucket & settings RPCs
+18. `20261218000100_day7_menu_management_schema.sql` — Menu categories hierarchy, dishes, variants, add-on groups, item images & menu schedules
+19. `20261218000200_day7_menu_rls_storage_rpcs.sql` — Menu RLS policies, storage menu policies, and audited menu/validation RPCs
 
 ## 2. Applying Migrations Locally (Disposable Dev DB Only)
 

@@ -35,3 +35,13 @@ All Day 6 settings mutations run through audited PostgreSQL `SECURITY DEFINER` R
 - `update_restaurant_order_settings(p_restaurant_id, p_payload, p_expected_version)`
 - `update_restaurant_notification_settings(p_restaurant_id, p_payload, p_expected_version)`
 - `update_onboarding_progress(p_restaurant_id, p_step, p_completed)`
+
+## Day 7: Menu & Category Management RPCs
+
+All Day 7 menu mutations enforce `public.has_permission(p_restaurant_id, 'menu.manage')` inside `SECURITY DEFINER` RPCs (`SET search_path = public, pg_temp`) and log to `public.audit_logs`:
+
+- `upsert_menu_category(...)`, `reorder_menu_categories(...)`, `archive_menu_category(...)`, `restore_menu_category(...)`
+- `upsert_menu_item_full(...)`, `duplicate_menu_item(...)`, `bulk_update_menu_item_availability(...)`
+- `upsert_menu_addon_group(...)`, `archive_menu_addon_group(...)`
+- `upsert_menu_schedule(...)`, `toggle_menu_schedule(...)`, `archive_menu_schedule(...)`
+- `validate_menu_item_selection(p_restaurant_id, p_menu_item_id, p_variant_id, p_addon_ids)` (enforces `menu.read` + server-side variant/add-on rules & integer paise pricing)

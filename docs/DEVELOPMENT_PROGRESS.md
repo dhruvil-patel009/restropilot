@@ -21,7 +21,15 @@
 - [x] `apps/admin-web`: 7-step resumable `/onboarding` wizard and 10-section `/settings` Business Studio with signed-URL asset uploads, live receipt/menu previews, and read-only payment & subscription overviews
 - [x] Documentation: `RESTAURANT_SETTINGS.md`, `RESTAURANT_SETUP.md`, `BRANDING_AND_STORAGE.md`, `TAX_CONFIGURATION.md`
 
-## Scheduled Next (Day 7–8+)
+## Day 7: Advanced Menu & Category Management Studio (Completed)
 
-- [ ] Menu CRUD, Table QR management, and customer/waiter ordering RPCs
+- [x] `20261218000100_day7_menu_management_schema.sql` & `20261218000200_day7_menu_rls_storage_rpcs.sql` (extended `menu_categories`, `menu_items`, `menu_item_variants` with hierarchy/cycle guards, dietary tags, variants, promo pricing; added `menu_addon_groups`, `menu_addons`, `menu_item_addon_groups`, `menu_item_images`, `menu_schedules`, `menu_item_schedules`; tenant-scoped storage policies for `<restaurant_id>/menu/*`; 13 audited `SECURITY DEFINER` RPCs including `validate_menu_item_selection`)
+- [x] `@restropilot/types`, `@restropilot/utils`, and `@restropilot/validation` extended with menu domain contracts, integer paise helpers, timezone-aware overnight/overlapping schedule evaluation, and strict Zod schemas
+- [x] `@restropilot/ui`: `DietaryMark`, `DietaryBadgeGroup`, `SpiceLevelBadge`, `MenuHighlightBadges`, `MenuAvailabilityBadge`, `MenuImageGalleryUploader`, and `CustomerMenuPreviewSurface`
+- [x] `apps/admin-web`: Menu Management Studio (`/menu`, `/menu/categories`, `/menu/items/new`, `/menu/items/:itemId`, `/menu/addons`, `/menu/schedules`, `/menu/preview`) with KPIs, grid/table views, bulk availability, drag-and-drop category ordering, multi-image gallery upload with progress, variants & add-on groups, schedule overlap detection, and authenticated Customer Menu Preview
+- [x] Documentation & Tests: `docs/MENU_MANAGEMENT.md`, unit/UI tests across `@restropilot/utils`, `@restropilot/validation`, `@restropilot/ui`, `@restropilot/admin-web`, and `tests/security/day7.integration.test.ts`
+
+## Scheduled Next (Day 8+)
+
+- [ ] Table QR management, dining session lifecycle, and customer/waiter ordering RPCs
 - [ ] KDS transitions, transactional invoicing, direct UPI QR, and manual payment verification

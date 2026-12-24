@@ -67,6 +67,22 @@ export type DbStockMovementType = 'IN' | 'OUT' | 'ADJUSTMENT' | 'WASTAGE';
 
 export type DbNotificationChannel = 'IN_APP' | 'REALTIME' | 'BROWSER_PUSH';
 
+export type DbMenuItemAvailability = 'AVAILABLE' | 'SOLD_OUT' | 'HIDDEN' | 'ARCHIVED';
+export type DbMenuDietaryTag =
+  | 'VEG'
+  | 'NON_VEG'
+  | 'VEGAN'
+  | 'JAIN'
+  | 'CONTAINS_EGG'
+  | 'GLUTEN_FREE';
+export type DbMenuSpiceLevel = 'NONE' | 'MILD' | 'MEDIUM' | 'SPICY' | 'EXTRA_SPICY';
+export type DbMenuScheduleType =
+  | 'BREAKFAST'
+  | 'LUNCH'
+  | 'DINNER'
+  | 'WEEKEND_SPECIAL'
+  | 'CUSTOM';
+
 type TableDef<Row, Insert = Partial<Row>, Update = Partial<Row>> = {
   Row: Row;
   Insert: Insert;
@@ -285,10 +301,15 @@ export interface Database {
       menu_categories: TableDef<{
         id: string;
         restaurant_id: string;
+        parent_category_id: string | null;
         name: string;
+        slug: string;
         description: string | null;
+        image_path: string | null;
+        icon_name: string | null;
         sort_order: number;
         is_active: boolean;
+        version: number;
         deleted_at: string | null;
         created_at: string;
         updated_at: string;
@@ -297,13 +318,29 @@ export interface Database {
         id: string;
         restaurant_id: string;
         category_id: string;
+        subcategory_id: string | null;
         name: string;
+        slug: string;
         description: string | null;
         base_price_paise: number;
+        promo_price_paise: number | null;
+        dietary_tags: DbMenuDietaryTag[];
+        allergens: string[];
+        allergen_notes: string | null;
+        prep_time_minutes: number;
+        spice_level: DbMenuSpiceLevel;
         is_veg: boolean;
         is_available: boolean;
         is_popular: boolean;
+        is_bestseller: boolean;
+        is_chef_recommended: boolean;
+        is_featured: boolean;
+        availability_status: DbMenuItemAvailability;
+        sort_order: number;
+        tax_category_name: string | null;
+        tax_rate_bps_override: number | null;
         image_path: string | null;
+        version: number;
         deleted_at: string | null;
         created_at: string;
         updated_at: string;
@@ -315,8 +352,85 @@ export interface Database {
         name: string;
         price_paise: number;
         is_available: boolean;
+        sort_order: number;
+        is_default: boolean;
+        sku_code: string | null;
         created_at: string;
         updated_at: string;
+      }>;
+      menu_addon_groups: TableDef<{
+        id: string;
+        restaurant_id: string;
+        name: string;
+        description: string | null;
+        is_required: boolean;
+        min_selections: number;
+        max_selections: number;
+        sort_order: number;
+        is_active: boolean;
+        deleted_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      menu_addons: TableDef<{
+        id: string;
+        restaurant_id: string;
+        addon_group_id: string;
+        name: string;
+        price_paise: number;
+        is_veg: boolean;
+        is_available: boolean;
+        sort_order: number;
+        deleted_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      menu_item_addon_groups: TableDef<{
+        id: string;
+        restaurant_id: string;
+        menu_item_id: string;
+        addon_group_id: string;
+        sort_order: number;
+        is_required_override: boolean | null;
+        min_selections_override: number | null;
+        max_selections_override: number | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      menu_item_images: TableDef<{
+        id: string;
+        restaurant_id: string;
+        menu_item_id: string;
+        storage_path: string;
+        is_primary: boolean;
+        sort_order: number;
+        alt_text: string | null;
+        mime_type: string | null;
+        file_size_bytes: number | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      menu_schedules: TableDef<{
+        id: string;
+        restaurant_id: string;
+        name: string;
+        schedule_type: DbMenuScheduleType;
+        description: string | null;
+        days_of_week: number[];
+        start_time: string;
+        end_time: string;
+        is_enabled: boolean;
+        priority: number;
+        deleted_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      menu_item_schedules: TableDef<{
+        id: string;
+        restaurant_id: string;
+        menu_item_id: string;
+        schedule_id: string;
+        created_at: string;
       }>;
       restaurant_tables: TableDef<{
         id: string;
@@ -587,6 +701,150 @@ export interface Database {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      upsert_menu_category: {
+        Args: {
+          p_restaurant_id: string;
+          p_category_id?: string | null;
+          p_name?: string;
+          p_slug?: string | null;
+          p_description?: string | null;
+          p_parent_category_id?: string | null;
+          p_image_path?: string | null;
+          p_icon_name?: string | null;
+          p_sort_order?: number;
+          p_is_active?: boolean;
+        };
+        Returns: Json;
+      };
+      reorder_menu_categories: {
+        Args: {
+          p_restaurant_id: string;
+          p_orders: Json;
+        };
+        Returns: Json;
+      };
+      archive_menu_category: {
+        Args: {
+          p_restaurant_id: string;
+          p_category_id: string;
+        };
+        Returns: Json;
+      };
+      restore_menu_category: {
+        Args: {
+          p_restaurant_id: string;
+          p_category_id: string;
+        };
+        Returns: Json;
+      };
+      upsert_menu_item_full: {
+        Args: {
+          p_restaurant_id: string;
+          p_item_id?: string | null;
+          p_expected_version?: number | null;
+          p_category_id?: string;
+          p_subcategory_id?: string | null;
+          p_name?: string;
+          p_slug?: string | null;
+          p_description?: string | null;
+          p_base_price_paise?: number;
+          p_promo_price_paise?: number | null;
+          p_dietary_tags?: DbMenuDietaryTag[];
+          p_allergens?: string[];
+          p_allergen_notes?: string | null;
+          p_prep_time_minutes?: number;
+          p_spice_level?: DbMenuSpiceLevel;
+          p_is_bestseller?: boolean;
+          p_is_chef_recommended?: boolean;
+          p_is_featured?: boolean;
+          p_availability_status?: DbMenuItemAvailability;
+          p_sort_order?: number;
+          p_tax_category_name?: string | null;
+          p_tax_rate_bps_override?: number | null;
+          p_variants?: Json;
+          p_addon_group_links?: Json;
+          p_images?: Json;
+          p_schedule_ids?: string[];
+        };
+        Returns: Json;
+      };
+      duplicate_menu_item: {
+        Args: {
+          p_restaurant_id: string;
+          p_menu_item_id: string;
+        };
+        Returns: Json;
+      };
+      bulk_update_menu_item_availability: {
+        Args: {
+          p_restaurant_id: string;
+          p_menu_item_ids: string[];
+          p_availability_status: DbMenuItemAvailability;
+        };
+        Returns: Json;
+      };
+      upsert_menu_addon_group: {
+        Args: {
+          p_restaurant_id: string;
+          p_group_id?: string | null;
+          p_name?: string;
+          p_description?: string | null;
+          p_is_required?: boolean;
+          p_min_selections?: number;
+          p_max_selections?: number;
+          p_sort_order?: number;
+          p_is_active?: boolean;
+          p_addons?: Json;
+        };
+        Returns: Json;
+      };
+      archive_menu_addon_group: {
+        Args: {
+          p_restaurant_id: string;
+          p_group_id: string;
+        };
+        Returns: Json;
+      };
+      upsert_menu_schedule: {
+        Args: {
+          p_restaurant_id: string;
+          p_schedule_id?: string | null;
+          p_name?: string;
+          p_schedule_type?: DbMenuScheduleType;
+          p_description?: string | null;
+          p_days_of_week?: number[];
+          p_start_time?: string;
+          p_end_time?: string;
+          p_is_enabled?: boolean;
+          p_priority?: number;
+          p_item_ids?: string[] | null;
+        };
+        Returns: Json;
+      };
+      toggle_menu_schedule: {
+        Args: {
+          p_restaurant_id: string;
+          p_schedule_id: string;
+          p_is_enabled: boolean;
+        };
+        Returns: Json;
+      };
+      archive_menu_schedule: {
+        Args: {
+          p_restaurant_id: string;
+          p_schedule_id: string;
+        };
+        Returns: Json;
+      };
+      validate_menu_item_selection: {
+        Args: {
+          p_restaurant_id: string;
+          p_menu_item_id: string;
+          p_variant_id?: string | null;
+          p_addon_ids?: string[];
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       user_role: DbUserRole;
@@ -600,6 +858,10 @@ export interface Database {
       subscription_status: DbSubscriptionStatus;
       stock_movement_type: DbStockMovementType;
       notification_channel: DbNotificationChannel;
+      menu_item_availability: DbMenuItemAvailability;
+      menu_dietary_tag: DbMenuDietaryTag;
+      menu_spice_level: DbMenuSpiceLevel;
+      menu_schedule_type: DbMenuScheduleType;
     };
   };
 }

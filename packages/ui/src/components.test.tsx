@@ -6,16 +6,23 @@ import {
   BrandLogo,
   Breadcrumb,
   CommandPalette,
+  CustomerMenuPreviewSurface,
   DataTable,
   DateRangeFilter,
+  DietaryBadgeGroup,
+  DietaryMark,
   EmptyState,
   ErrorState,
   FoodMenuCard,
+  MenuAvailabilityBadge,
+  MenuHighlightBadges,
+  MenuImageGalleryUploader,
   NotificationDrawer,
   OrderTicket,
   PageHeader,
   ResponsiveModal,
   SkeletonLoader,
+  SpiceLevelBadge,
   StatCard,
   StatusBadge,
   TableFloorCard,
@@ -121,5 +128,135 @@ describe('@restropilot/ui Emerald Command Center components', () => {
     expect(screen.getAllByText('Paneer Tikka')).toHaveLength(2);
     expect(screen.getByText('#KOT-104')).toBeInTheDocument();
     expect(screen.getByText('Dal Makhani')).toBeInTheDocument();
+  });
+
+  it('renders menu badges, image uploader validation, and customer preview surface', () => {
+    const onImagesChange = vi.fn();
+    render(
+      <div>
+        <DietaryMark tags={['VEG', 'JAIN']} />
+        <DietaryBadgeGroup tags={['VEG', 'JAIN', 'GLUTEN_FREE']} />
+        <SpiceLevelBadge spiceLevel="SPICY" />
+        <MenuHighlightBadges isBestseller isChefRecommended isFeatured />
+        <MenuAvailabilityBadge status="AVAILABLE" />
+        <MenuImageGalleryUploader
+          images={[
+            {
+              storagePath: 'rest-1/menu/items/1.webp',
+              signedUrl: null,
+              isPrimary: true,
+              sortOrder: 0,
+              altText: 'Thali',
+              mimeType: 'image/webp',
+              fileSizeBytes: 12000,
+            },
+          ]}
+          onUploadFile={vi.fn()}
+          onChange={onImagesChange}
+        />
+        <CustomerMenuPreviewSurface
+          restaurantName="Emerald Spice"
+          categories={[
+            {
+              id: 'cat-1',
+              restaurantId: 'r1',
+              parentCategoryId: null,
+              name: 'Gujarati Thali',
+              slug: 'gujarati-thali',
+              description: null,
+              imagePath: null,
+              iconName: 'sparkles',
+              sortOrder: 1,
+              isActive: true,
+              version: 1,
+              deletedAt: null,
+              createdAt: '',
+              updatedAt: '',
+            },
+          ]}
+          items={[
+            {
+              id: 'item-1',
+              restaurantId: 'r1',
+              categoryId: 'cat-1',
+              subcategoryId: null,
+              name: 'Special Thali',
+              slug: 'special-thali',
+              description: 'Unlimited traditional feast',
+              basePricePaise: 32000,
+              promoPricePaise: 28000,
+              dietaryTags: ['VEG', 'JAIN'],
+              allergens: ['DAIRY'],
+              allergenNotes: null,
+              prepTimeMinutes: 15,
+              spiceLevel: 'MILD',
+              isVeg: true,
+              isAvailable: true,
+              isPopular: true,
+              isBestseller: true,
+              isChefRecommended: false,
+              isFeatured: true,
+              availabilityStatus: 'AVAILABLE',
+              sortOrder: 1,
+              taxCategoryName: null,
+              taxRateBpsOverride: null,
+              imagePath: null,
+              version: 1,
+              deletedAt: null,
+              createdAt: '',
+              updatedAt: '',
+              variants: [],
+              addonGroupLinks: [],
+              images: [],
+              scheduleIds: [],
+            },
+            {
+              id: 'item-hidden',
+              restaurantId: 'r1',
+              categoryId: 'cat-1',
+              subcategoryId: null,
+              name: 'Hidden Chef Test',
+              slug: 'hidden-test',
+              description: null,
+              basePricePaise: 10000,
+              promoPricePaise: null,
+              dietaryTags: ['VEG'],
+              allergens: [],
+              allergenNotes: null,
+              prepTimeMinutes: 10,
+              spiceLevel: 'NONE',
+              isVeg: true,
+              isAvailable: false,
+              isPopular: false,
+              isBestseller: false,
+              isChefRecommended: false,
+              isFeatured: false,
+              availabilityStatus: 'HIDDEN',
+              sortOrder: 2,
+              taxCategoryName: null,
+              taxRateBpsOverride: null,
+              imagePath: null,
+              version: 1,
+              deletedAt: null,
+              createdAt: '',
+              updatedAt: '',
+              variants: [],
+              addonGroupLinks: [],
+              images: [],
+              scheduleIds: [],
+            },
+          ]}
+          addonGroups={[]}
+          schedules={[]}
+        />
+      </div>
+    );
+
+    expect(screen.getByText('Special Thali')).toBeInTheDocument();
+    expect(screen.queryByText('Hidden Chef Test')).not.toBeInTheDocument();
+    expect(screen.getByText('Primary')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /mobile/i }));
+    expect(screen.getByRole('button', { name: /mobile/i })).toHaveAttribute('aria-pressed', 'true');
   });
 });

@@ -417,13 +417,16 @@ export type Database = {
           },
         ]
       }
-      menu_categories: {
+      menu_addon_groups: {
         Row: {
           created_at: string
           deleted_at: string | null
           description: string | null
           id: string
           is_active: boolean
+          is_required: boolean
+          max_selections: number
+          min_selections: number
           name: string
           restaurant_id: string
           sort_order: number
@@ -436,6 +439,9 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean
+          is_required?: boolean
+          max_selections?: number
+          min_selections?: number
           name: string
           restaurant_id: string
           sort_order?: number
@@ -447,12 +453,140 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean
+          is_required?: boolean
+          max_selections?: number
+          min_selections?: number
           name?: string
           restaurant_id?: string
           sort_order?: number
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "menu_addon_groups_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_addons: {
+        Row: {
+          addon_group_id: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          is_available: boolean
+          is_veg: boolean
+          name: string
+          price_paise: number
+          restaurant_id: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          addon_group_id: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          is_available?: boolean
+          is_veg?: boolean
+          name: string
+          price_paise?: number
+          restaurant_id: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          addon_group_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          is_available?: boolean
+          is_veg?: boolean
+          name?: string
+          price_paise?: number
+          restaurant_id?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_addons_restaurant_id_addon_group_id_fkey"
+            columns: ["restaurant_id", "addon_group_id"]
+            isOneToOne: false
+            referencedRelation: "menu_addon_groups"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "menu_addons_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_categories: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          description: string | null
+          icon_name: string | null
+          id: string
+          image_path: string | null
+          is_active: boolean
+          name: string
+          parent_category_id: string | null
+          restaurant_id: string
+          slug: string
+          sort_order: number
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          icon_name?: string | null
+          id?: string
+          image_path?: string | null
+          is_active?: boolean
+          name: string
+          parent_category_id?: string | null
+          restaurant_id: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          icon_name?: string | null
+          id?: string
+          image_path?: string | null
+          is_active?: boolean
+          name?: string
+          parent_category_id?: string | null
+          restaurant_id?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_menu_categories_parent_same_tenant"
+            columns: ["restaurant_id", "parent_category_id"]
+            isOneToOne: false
+            referencedRelation: "menu_categories"
+            referencedColumns: ["restaurant_id", "id"]
+          },
           {
             foreignKeyName: "menu_categories_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -462,15 +596,185 @@ export type Database = {
           },
         ]
       }
+      menu_item_addon_groups: {
+        Row: {
+          addon_group_id: string
+          created_at: string
+          id: string
+          is_required_override: boolean | null
+          max_selections_override: number | null
+          menu_item_id: string
+          min_selections_override: number | null
+          restaurant_id: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          addon_group_id: string
+          created_at?: string
+          id?: string
+          is_required_override?: boolean | null
+          max_selections_override?: number | null
+          menu_item_id: string
+          min_selections_override?: number | null
+          restaurant_id: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          addon_group_id?: string
+          created_at?: string
+          id?: string
+          is_required_override?: boolean | null
+          max_selections_override?: number | null
+          menu_item_id?: string
+          min_selections_override?: number | null
+          restaurant_id?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_item_addon_groups_restaurant_id_addon_group_id_fkey"
+            columns: ["restaurant_id", "addon_group_id"]
+            isOneToOne: false
+            referencedRelation: "menu_addon_groups"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "menu_item_addon_groups_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menu_item_addon_groups_restaurant_id_menu_item_id_fkey"
+            columns: ["restaurant_id", "menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      menu_item_images: {
+        Row: {
+          alt_text: string | null
+          created_at: string
+          file_size_bytes: number | null
+          id: string
+          is_primary: boolean
+          menu_item_id: string
+          mime_type: string | null
+          restaurant_id: string
+          sort_order: number
+          storage_path: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alt_text?: string | null
+          created_at?: string
+          file_size_bytes?: number | null
+          id?: string
+          is_primary?: boolean
+          menu_item_id: string
+          mime_type?: string | null
+          restaurant_id: string
+          sort_order?: number
+          storage_path: string
+          updated_at?: string
+        }
+        Update: {
+          alt_text?: string | null
+          created_at?: string
+          file_size_bytes?: number | null
+          id?: string
+          is_primary?: boolean
+          menu_item_id?: string
+          mime_type?: string | null
+          restaurant_id?: string
+          sort_order?: number
+          storage_path?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_item_images_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menu_item_images_restaurant_id_menu_item_id_fkey"
+            columns: ["restaurant_id", "menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      menu_item_schedules: {
+        Row: {
+          created_at: string
+          id: string
+          menu_item_id: string
+          restaurant_id: string
+          schedule_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          menu_item_id: string
+          restaurant_id: string
+          schedule_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          menu_item_id?: string
+          restaurant_id?: string
+          schedule_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_item_schedules_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menu_item_schedules_restaurant_id_menu_item_id_fkey"
+            columns: ["restaurant_id", "menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "menu_item_schedules_restaurant_id_schedule_id_fkey"
+            columns: ["restaurant_id", "schedule_id"]
+            isOneToOne: false
+            referencedRelation: "menu_schedules"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
       menu_item_variants: {
         Row: {
           created_at: string
           id: string
           is_available: boolean
+          is_default: boolean
           menu_item_id: string
           name: string
           price_paise: number
           restaurant_id: string
+          sku_code: string | null
+          sort_order: number
           updated_at: string
         }
         ComputedFields: never
@@ -478,20 +782,26 @@ export type Database = {
           created_at?: string
           id?: string
           is_available?: boolean
+          is_default?: boolean
           menu_item_id: string
           name: string
           price_paise: number
           restaurant_id: string
+          sku_code?: string | null
+          sort_order?: number
           updated_at?: string
         }
         Update: {
           created_at?: string
           id?: string
           is_available?: boolean
+          is_default?: boolean
           menu_item_id?: string
           name?: string
           price_paise?: number
           restaurant_id?: string
+          sku_code?: string | null
+          sort_order?: number
           updated_at?: string
         }
         Relationships: [
@@ -513,52 +823,107 @@ export type Database = {
       }
       menu_items: {
         Row: {
+          allergen_notes: string | null
+          allergens: string[]
+          availability_status: Database["public"]["Enums"]["menu_item_availability"]
           base_price_paise: number
           category_id: string
           created_at: string
           deleted_at: string | null
           description: string | null
+          dietary_tags: Database["public"]["Enums"]["menu_dietary_tag"][]
           id: string
           image_path: string | null
           is_available: boolean
+          is_bestseller: boolean
+          is_chef_recommended: boolean
+          is_featured: boolean
           is_popular: boolean
           is_veg: boolean
           name: string
+          prep_time_minutes: number
+          promo_price_paise: number | null
           restaurant_id: string
+          slug: string
+          sort_order: number
+          spice_level: Database["public"]["Enums"]["menu_spice_level"]
+          subcategory_id: string | null
+          tax_category_name: string | null
+          tax_rate_bps_override: number | null
           updated_at: string
+          version: number
         }
         ComputedFields: never
         Insert: {
+          allergen_notes?: string | null
+          allergens?: string[]
+          availability_status?: Database["public"]["Enums"]["menu_item_availability"]
           base_price_paise: number
           category_id: string
           created_at?: string
           deleted_at?: string | null
           description?: string | null
+          dietary_tags?: Database["public"]["Enums"]["menu_dietary_tag"][]
           id?: string
           image_path?: string | null
           is_available?: boolean
+          is_bestseller?: boolean
+          is_chef_recommended?: boolean
+          is_featured?: boolean
           is_popular?: boolean
           is_veg?: boolean
           name: string
+          prep_time_minutes?: number
+          promo_price_paise?: number | null
           restaurant_id: string
+          slug: string
+          sort_order?: number
+          spice_level?: Database["public"]["Enums"]["menu_spice_level"]
+          subcategory_id?: string | null
+          tax_category_name?: string | null
+          tax_rate_bps_override?: number | null
           updated_at?: string
+          version?: number
         }
         Update: {
+          allergen_notes?: string | null
+          allergens?: string[]
+          availability_status?: Database["public"]["Enums"]["menu_item_availability"]
           base_price_paise?: number
           category_id?: string
           created_at?: string
           deleted_at?: string | null
           description?: string | null
+          dietary_tags?: Database["public"]["Enums"]["menu_dietary_tag"][]
           id?: string
           image_path?: string | null
           is_available?: boolean
+          is_bestseller?: boolean
+          is_chef_recommended?: boolean
+          is_featured?: boolean
           is_popular?: boolean
           is_veg?: boolean
           name?: string
+          prep_time_minutes?: number
+          promo_price_paise?: number | null
           restaurant_id?: string
+          slug?: string
+          sort_order?: number
+          spice_level?: Database["public"]["Enums"]["menu_spice_level"]
+          subcategory_id?: string | null
+          tax_category_name?: string | null
+          tax_rate_bps_override?: number | null
           updated_at?: string
+          version?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_menu_items_subcategory_same_tenant"
+            columns: ["restaurant_id", "subcategory_id"]
+            isOneToOne: false
+            referencedRelation: "menu_categories"
+            referencedColumns: ["restaurant_id", "id"]
+          },
           {
             foreignKeyName: "menu_items_restaurant_id_category_id_fkey"
             columns: ["restaurant_id", "category_id"]
@@ -568,6 +933,63 @@ export type Database = {
           },
           {
             foreignKeyName: "menu_items_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_schedules: {
+        Row: {
+          created_at: string
+          days_of_week: number[]
+          deleted_at: string | null
+          description: string | null
+          end_time: string
+          id: string
+          is_enabled: boolean
+          name: string
+          priority: number
+          restaurant_id: string
+          schedule_type: Database["public"]["Enums"]["menu_schedule_type"]
+          start_time: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          days_of_week?: number[]
+          deleted_at?: string | null
+          description?: string | null
+          end_time: string
+          id?: string
+          is_enabled?: boolean
+          name: string
+          priority?: number
+          restaurant_id: string
+          schedule_type?: Database["public"]["Enums"]["menu_schedule_type"]
+          start_time: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          days_of_week?: number[]
+          deleted_at?: string | null
+          description?: string | null
+          end_time?: string
+          id?: string
+          is_enabled?: boolean
+          name?: string
+          priority?: number
+          restaurant_id?: string
+          schedule_type?: Database["public"]["Enums"]["menu_schedule_type"]
+          start_time?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_schedules_restaurant_id_fkey"
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
@@ -2000,8 +2422,32 @@ export type Database = {
         }
         Returns: Json
       }
+      archive_menu_addon_group: {
+        Args: { p_group_id: string; p_restaurant_id: string }
+        Returns: Json
+      }
+      archive_menu_category: {
+        Args: { p_category_id: string; p_restaurant_id: string }
+        Returns: Json
+      }
+      archive_menu_schedule: {
+        Args: { p_restaurant_id: string; p_schedule_id: string }
+        Returns: Json
+      }
+      bulk_update_menu_item_availability: {
+        Args: {
+          p_availability_status: Database["public"]["Enums"]["menu_item_availability"]
+          p_menu_item_ids: string[]
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
       delete_restaurant_special_hours: {
         Args: { p_restaurant_id: string; p_special_hours_id: string }
+        Returns: Json
+      }
+      duplicate_menu_item: {
+        Args: { p_menu_item_id: string; p_restaurant_id: string }
         Returns: Json
       }
       get_my_memberships: {
@@ -2066,6 +2512,10 @@ export type Database = {
         }
         Returns: Json
       }
+      normalize_menu_slug: {
+        Args: { p_fallback?: string; p_input: string }
+        Returns: string
+      }
       record_audit_log: {
         Args: {
           p_action: string
@@ -2102,6 +2552,22 @@ export type Database = {
           p_state: string
           p_timezone: string
           p_trial_days: number
+        }
+        Returns: Json
+      }
+      reorder_menu_categories: {
+        Args: { p_orders: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      restore_menu_category: {
+        Args: { p_category_id: string; p_restaurant_id: string }
+        Returns: Json
+      }
+      toggle_menu_schedule: {
+        Args: {
+          p_is_enabled: boolean
+          p_restaurant_id: string
+          p_schedule_id: string
         }
         Returns: Json
       }
@@ -2236,6 +2702,83 @@ export type Database = {
         }
         Returns: Json
       }
+      upsert_menu_addon_group: {
+        Args: {
+          p_addons?: Json
+          p_description?: string
+          p_group_id?: string
+          p_is_active?: boolean
+          p_is_required?: boolean
+          p_max_selections?: number
+          p_min_selections?: number
+          p_name?: string
+          p_restaurant_id: string
+          p_sort_order?: number
+        }
+        Returns: Json
+      }
+      upsert_menu_category: {
+        Args: {
+          p_category_id?: string
+          p_description?: string
+          p_icon_name?: string
+          p_image_path?: string
+          p_is_active?: boolean
+          p_name?: string
+          p_parent_category_id?: string
+          p_restaurant_id: string
+          p_slug?: string
+          p_sort_order?: number
+        }
+        Returns: Json
+      }
+      upsert_menu_item_full: {
+        Args: {
+          p_addon_group_links?: Json
+          p_allergen_notes?: string
+          p_allergens?: string[]
+          p_availability_status?: Database["public"]["Enums"]["menu_item_availability"]
+          p_base_price_paise?: number
+          p_category_id?: string
+          p_description?: string
+          p_dietary_tags?: Database["public"]["Enums"]["menu_dietary_tag"][]
+          p_expected_version?: number
+          p_images?: Json
+          p_is_bestseller?: boolean
+          p_is_chef_recommended?: boolean
+          p_is_featured?: boolean
+          p_item_id?: string
+          p_name?: string
+          p_prep_time_minutes?: number
+          p_promo_price_paise?: number
+          p_restaurant_id: string
+          p_schedule_ids?: string[]
+          p_slug?: string
+          p_sort_order?: number
+          p_spice_level?: Database["public"]["Enums"]["menu_spice_level"]
+          p_subcategory_id?: string
+          p_tax_category_name?: string
+          p_tax_rate_bps_override?: number
+          p_variants?: Json
+        }
+        Returns: Json
+      }
+      upsert_menu_schedule: {
+        Args: {
+          p_days_of_week?: number[]
+          p_description?: string
+          p_end_time?: string
+          p_is_enabled?: boolean
+          p_item_ids?: string[]
+          p_name?: string
+          p_priority?: number
+          p_restaurant_id: string
+          p_schedule_id?: string
+          p_schedule_type?: Database["public"]["Enums"]["menu_schedule_type"]
+          p_start_time?: string
+        }
+        Returns: Json
+      }
       upsert_restaurant_special_hours: {
         Args: {
           p_intervals: Json
@@ -2261,6 +2804,15 @@ export type Database = {
         }
         Returns: Json
       }
+      validate_menu_item_selection: {
+        Args: {
+          p_addon_ids?: string[]
+          p_menu_item_id: string
+          p_restaurant_id: string
+          p_variant_id?: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       billing_interval: "MONTHLY" | "ANNUAL" | "CUSTOM"
@@ -2270,6 +2822,21 @@ export type Database = {
         | "DELIVERY_FAILED"
       invitation_status: "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED"
       invoice_status: "DRAFT" | "ISSUED" | "PAYMENT_PENDING" | "PAID" | "VOID"
+      menu_dietary_tag:
+        | "VEG"
+        | "NON_VEG"
+        | "VEGAN"
+        | "JAIN"
+        | "CONTAINS_EGG"
+        | "GLUTEN_FREE"
+      menu_item_availability: "AVAILABLE" | "SOLD_OUT" | "HIDDEN" | "ARCHIVED"
+      menu_schedule_type:
+        | "BREAKFAST"
+        | "LUNCH"
+        | "DINNER"
+        | "WEEKEND_SPECIAL"
+        | "CUSTOM"
+      menu_spice_level: "NONE" | "MILD" | "MEDIUM" | "SPICY" | "EXTRA_SPICY"
       notification_channel: "IN_APP" | "REALTIME" | "BROWSER_PUSH"
       order_source: "CUSTOMER_QR" | "WAITER_MANUAL"
       order_status:
@@ -2452,6 +3019,23 @@ export const Constants = {
       ],
       invitation_status: ["PENDING", "ACCEPTED", "EXPIRED", "REVOKED"],
       invoice_status: ["DRAFT", "ISSUED", "PAYMENT_PENDING", "PAID", "VOID"],
+      menu_dietary_tag: [
+        "VEG",
+        "NON_VEG",
+        "VEGAN",
+        "JAIN",
+        "CONTAINS_EGG",
+        "GLUTEN_FREE",
+      ],
+      menu_item_availability: ["AVAILABLE", "SOLD_OUT", "HIDDEN", "ARCHIVED"],
+      menu_schedule_type: [
+        "BREAKFAST",
+        "LUNCH",
+        "DINNER",
+        "WEEKEND_SPECIAL",
+        "CUSTOM",
+      ],
+      menu_spice_level: ["NONE", "MILD", "MEDIUM", "SPICY", "EXTRA_SPICY"],
       notification_channel: ["IN_APP", "REALTIME", "BROWSER_PUSH"],
       order_source: ["CUSTOMER_QR", "WAITER_MANUAL"],
       order_status: [

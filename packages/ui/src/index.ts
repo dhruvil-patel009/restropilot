@@ -98,3 +98,22 @@ export {
   type TaxSettingsFormProps,
   type TaxSettingsFormValues,
 } from './components/settings/TaxAndInvoiceWidgets';
+export {
+  AVAILABILITY_META,
+  DIETARY_TAG_META,
+  DietaryBadgeGroup,
+  DietaryMark,
+  MenuAvailabilityBadge,
+  MenuHighlightBadges,
+  SPICE_META,
+  SpiceLevelBadge,
+} from './components/menu/MenuBadges';
+export {
+  MenuImageGalleryUploader,
+  type MenuImageDraft,
+  type MenuImageGalleryUploaderProps,
+} from './components/menu/MenuImageGalleryUploader';
+export {
+  CustomerMenuPreviewSurface,
+  type CustomerMenuPreviewSurfaceProps,
+} from './components/menu/CustomerMenuPreviewSurface';

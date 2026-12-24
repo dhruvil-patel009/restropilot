@@ -26,3 +26,10 @@ See [RLS_POLICIES.md](RLS_POLICIES.md), [RBAC.md](RBAC.md), [EDGE_FUNCTIONS.md](
 - Every Day 6 RPC enforces `public.has_permission(p_restaurant_id, 'restaurant.update')`, rejects suspended/archived tenants, allowlists editable columns, checks optimistic `version` concurrency, and writes to `public.audit_logs`.
 - `restaurant_settings` and `restaurants` lifecycle/entitlement columns (`status`, `slug`, `subscription_id`) cannot be modified by Restaurant Admins.
 - `restaurant-assets` storage bucket is private (`public = false`); `storage.objects` RLS limits writes/deletes to active `RESTAURANT_ADMIN` members of the `<restaurant_id>` prefix and reads to `RESTAURANT_ADMIN`/`MANAGER`.
+
+## Day 7: Menu & Storage Security
+
+- Every Day 7 menu mutation RPC enforces `public.has_permission(p_restaurant_id, 'menu.manage')`, validates tenant ownership of parent categories, subcategories, variants, add-on groups, schedules, and storage paths, and writes an entry to `public.audit_logs`.
+- Direct table `INSERT` / `UPDATE` / `DELETE` remains denied by default across all menu tables, preventing cross-restaurant FK tampering, price tampering, or hierarchy cycle bypasses.
+- `storage.objects` menu policies restrict `<restaurant_id>/menu/(categories|items)/*` writes/deletes to `menu.manage` and reads to `menu.read`, rejecting path traversal (`..`).
+- `validate_menu_item_selection` enforces variant availability and add-on `is_required`, `min_selections`, and `max_selections` rules server-side using integer minor units (`paise`).

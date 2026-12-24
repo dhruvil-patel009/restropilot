@@ -25,7 +25,8 @@ All helpers are `SECURITY DEFINER`, `SET search_path = public, pg_temp`, use `au
 | `subscriptions` | `subscriptions_select_scoped` | `SELECT` | Platform admin or `RESTAURANT_ADMIN` |
 | `restaurant_settings` | `restaurant_settings_select_member` | `SELECT` | Active member |
 | `restaurant_payment_settings` | `restaurant_payment_settings_select_restricted` | `SELECT` | `payment.settings.manage` or `invoice.read` |
-| `menu_categories`, `menu_items`, `menu_item_variants` | `*_select_member` | `SELECT` | Active member |
+| `menu_categories`, `menu_items`, `menu_addon_groups`, `menu_addons`, `menu_schedules` | `*_select_scoped` | `SELECT` | `menu.manage` (includes archived/hidden) or active + `menu.read` |
+| `menu_item_variants`, `menu_item_addon_groups`, `menu_item_images`, `menu_item_schedules` | `*_select_scoped` | `SELECT` | `menu.read` |
 | `restaurant_tables`, `table_sessions` | `*_select_scoped` | `SELECT` | `table.read` |
 | `orders`, `order_items`, `order_status_history` | `*_select_scoped` | `SELECT` | `order.read` or `kitchen.read` |
 | `customers`, `feedback` | `*_select_scoped` | `SELECT` | `RESTAURANT_ADMIN`, `MANAGER`, `CASHIER` |

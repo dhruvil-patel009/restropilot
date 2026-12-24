@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { cn, formatCurrencyFromPaise, isRestaurantOpenAt, slugify } from './index';
+import {
+  cn,
+  detectMenuScheduleOverlaps,
+  formatCurrencyFromPaise,
+  isMenuItemAvailableAt,
+  isMenuScheduleActiveAt,
+  isRestaurantOpenAt,
+  majorUnitsToPaise,
+  paiseToMajorInput,
+  slugify,
+  validateAndComputeMenuSelectionPrice,
+} from './index';
 
 describe('@restropilot/utils', () => {
   it('merges conflicting Tailwind classes with cn', () => {
@@ -47,5 +58,99 @@ describe('@restropilot/utils', () => {
     expect(
       isRestaurantOpenAt(weekly, specialHours, 'Asia/Kolkata', new Date('2026-12-21T09:00:00Z'))
     ).toBe(false);
+  });
+
+  it('converts major units and integer paise without floating-point drift', () => {
+    expect(majorUnitsToPaise('19.99')).toBe(1999);
+    expect(majorUnitsToPaise(280.5)).toBe(28050);
+    expect(paiseToMajorInput(28050)).toBe('280.50');
+  });
+
+  it('evaluates standard, overnight, and overlapping menu schedules in restaurant timezone', () => {
+    const breakfast = {
+      id: 's1',
+      name: 'Breakfast',
+      daysOfWeek: [0, 1, 2, 3, 4, 5, 6],
+      startTime: '07:00',
+      endTime: '11:30',
+      isEnabled: true,
+    };
+    const lateNight = {
+      id: 's2',
+      name: 'Late Night',
+      daysOfWeek: [4], // Friday
+      startTime: '22:00',
+      endTime: '02:00',
+      isEnabled: true,
+    };
+    const weekendDinner = {
+      id: 's3',
+      name: 'Weekend Dinner',
+      daysOfWeek: [4, 5],
+      startTime: '19:00',
+      endTime: '23:30',
+      isEnabled: true,
+    };
+
+    // Monday 2026-12-14 08:30 IST (03:00 UTC) -> Breakfast active
+    expect(isMenuScheduleActiveAt(breakfast, 'Asia/Kolkata', new Date('2026-12-14T03:00:00Z'))).toBe(true);
+    // Monday 2026-12-14 14:00 IST (08:30 UTC) -> Breakfast inactive
+    expect(isMenuScheduleActiveAt(breakfast, 'Asia/Kolkata', new Date('2026-12-14T08:30:00Z'))).toBe(false);
+
+    // Saturday 2026-12-19 01:15 IST (Friday 19:45 UTC) -> Friday overnight Late Night active
+    expect(isMenuScheduleActiveAt(lateNight, 'Asia/Kolkata', new Date('2026-12-18T19:45:00Z'))).toBe(true);
+    expect(isMenuItemAvailableAt('AVAILABLE', [lateNight], 'Asia/Kolkata', new Date('2026-12-18T19:45:00Z'))).toBe(true);
+    expect(isMenuItemAvailableAt('SOLD_OUT', [lateNight], 'Asia/Kolkata', new Date('2026-12-18T19:45:00Z'))).toBe(false);
+
+    const overlaps = detectMenuScheduleOverlaps([breakfast, lateNight, weekendDinner]);
+    expect(overlaps).toHaveLength(1);
+    expect(overlaps[0]?.sharedDays).toEqual([4]);
+  });
+
+  it('validates add-on selection bounds and computes integer pricing accurately', () => {
+    const baseInput = {
+      basePricePaise: 28000,
+      promoPricePaise: 25000,
+      selectedVariantPricePaise: 32000,
+      addonPricesPaise: [
+        { id: 'a1', pricePaise: 5000 },
+        { id: 'a2', pricePaise: 3000 },
+        { id: 'a3', pricePaise: 0 },
+      ],
+      groupRules: [
+        {
+          id: 'g1',
+          name: 'Spice Preference',
+          isRequired: true,
+          minSelections: 1,
+          maxSelections: 1,
+          addonIds: ['a3'],
+        },
+        {
+          id: 'g2',
+          name: 'Extra Toppings',
+          isRequired: false,
+          minSelections: 0,
+          maxSelections: 2,
+          addonIds: ['a1', 'a2'],
+        },
+      ],
+    };
+
+    const invalidMissingReq = validateAndComputeMenuSelectionPrice({
+      ...baseInput,
+      selectedAddonIds: ['a1'],
+    });
+    expect(invalidMissingReq.valid).toBe(false);
+    expect(invalidMissingReq.errors[0]).toContain('Spice Preference');
+
+    const valid = validateAndComputeMenuSelectionPrice({
+      ...baseInput,
+      selectedAddonIds: ['a3', 'a1', 'a2'],
+    });
+    expect(valid.valid).toBe(true);
+    expect(valid.unitPricePaise).toBe(32000);
+    expect(valid.addonsTotalPaise).toBe(8000);
+    expect(valid.totalPricePaise).toBe(40000);
   });
 });
