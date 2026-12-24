@@ -3,12 +3,16 @@ import {
   cn,
   detectMenuScheduleOverlaps,
   formatCurrencyFromPaise,
+  generateBulkTableCodes,
+  getQrCardDimensionsInches,
   isMenuItemAvailableAt,
   isMenuScheduleActiveAt,
   isRestaurantOpenAt,
   majorUnitsToPaise,
+  normalizeQrCardSettings,
   paiseToMajorInput,
   slugify,
+  snapToGrid,
   validateAndComputeMenuSelectionPrice,
 } from './index';
 
@@ -152,5 +156,24 @@ describe('@restropilot/utils', () => {
     expect(valid.unitPricePaise).toBe(32000);
     expect(valid.addonsTotalPaise).toBe(8000);
     expect(valid.totalPricePaise).toBe(40000);
+  });
+
+  it('generates bulk table identifiers, snaps coordinates, and normalizes QR card configs', () => {
+    const codes = generateBulkTableCodes({ prefix: 't', startNumber: 1, endNumber: 20, padWidth: 2 });
+    expect(codes).toHaveLength(20);
+    expect(codes[0]).toBe('T01');
+    expect(codes[19]).toBe('T20');
+
+    expect(snapToGrid(112, 20)).toBe(120);
+    expect(snapToGrid(108, 20)).toBe(100);
+
+    expect(getQrCardDimensionsInches('4x6')).toEqual({ widthIn: 4, heightIn: 6 });
+    expect(getQrCardDimensionsInches('custom', 5.5, 7)).toEqual({ widthIn: 5.5, heightIn: 7 });
+
+    const hiCard = normalizeQrCardSettings({ preset: 'LUXURY_BLACK_GOLD', language: 'hi' });
+    expect(hiCard.preset).toBe('LUXURY_BLACK_GOLD');
+    expect(hiCard.language).toBe('hi');
+    expect(hiCard.heading).toContain('स्कैन');
+    expect(hiCard.backgroundColor).toBe('#18181B');
   });
 });

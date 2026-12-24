@@ -36,5 +36,8 @@ All helpers are `SECURITY DEFINER`, `SET search_path = public, pg_temp`, use `au
 | `notifications` | `notifications_select_own` | `SELECT` | Own `recipient_user_id` + active member |
 | `push_subscriptions` | `push_subscriptions_select_own` | `SELECT` | Own `user_id` |
 | `audit_logs` | `audit_logs_select_scoped` | `SELECT` | Platform admin or `audit.read` |
+| `restaurant_floors`, `restaurant_sections`, `table_layouts`, `table_status_history` | `*_select_scoped` | `SELECT` | `table.read` |
+| `table_qr_codes` | `table_qr_codes_select_scoped` | `SELECT` | `table.qr.manage` (all lifecycle rows) or `table.read` (`is_active = true` only) |
+| `qr_resolution_rate_limits` | *(none)* | All | Denied to all clients (`service_role` & `SECURITY DEFINER` only) |
 
-All operational `INSERT`, `UPDATE`, and `DELETE` operations remain denied by default until Day 8+ protected transactional RPCs.
+Direct table `INSERT`, `UPDATE`, and `DELETE` remain denied by RLS; Day 6–8 settings, menu, table, floor layout, status, and QR mutations execute exclusively inside audited `SECURITY DEFINER` RPCs. Public QR scans use the rate-limited `resolve-qr-token` Edge Function and `resolve_public_table_qr` RPC without granting anonymous access to private tables.

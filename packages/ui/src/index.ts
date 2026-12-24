@@ -117,3 +117,17 @@ export {
   CustomerMenuPreviewSurface,
   type CustomerMenuPreviewSurfaceProps,
 } from './components/menu/CustomerMenuPreviewSurface';
+export {
+  OPERATIONAL_TABLE_STATUSES,
+  TABLE_STATUS_META,
+  TableStatusBadge,
+  type TableStatusBadgeProps,
+} from './components/tables/TableStatusBadge';
+export {
+  TableShapeVisual,
+  type TableShapeVisualProps,
+} from './components/tables/TableShapeVisual';
+export {
+  QrCodeCardPreview,
+  type QrCodeCardPreviewProps,
+} from './components/tables/QrCodeCardPreview';

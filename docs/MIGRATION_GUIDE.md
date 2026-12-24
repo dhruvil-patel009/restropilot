@@ -46,5 +46,13 @@ pnpm exec supabase gen types typescript --local > packages/types/src/database.ts
 
 ```bash
 supabase link --project-ref YOUR_PROJECT_REF
-supabase db push
+supabase db push --remote
 ```
+
+### Day 8 Edge Function & Production QR Origin
+
+After pushing `20261219000100_day8_table_floor_qr_schema.sql` and `20261219000200_day8_table_floor_qr_rls_rpcs.sql`:
+
+1. Deploy `resolve-qr-token`: `pnpm exec supabase functions deploy resolve-qr-token --project-ref YOUR_PROJECT_REF`
+2. Set `VITE_CUSTOMER_APP_URL` to your public HTTPS Customer App domain (e.g. `https://menu.yourdomain.com`) before building production bundles so printed QR codes never reference `localhost`.
+

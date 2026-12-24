@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getSupabaseEnv } from './index';
+import {
+  buildPublicTableQrUrl,
+  getSupabaseEnv,
+  resolveCustomerAppBaseUrl,
+} from './index';
 
 describe('@restropilot/config environment validation', () => {
   it('handles missing environment variables gracefully', () => {
@@ -36,5 +40,29 @@ describe('@restropilot/config environment validation', () => {
     });
     expect(env.isConfigured).toBe(false);
     expect(env.validationErrors.length).toBeGreaterThan(0);
+  });
+
+  it('rejects localhost QR URLs in production and builds opaque public QR links', () => {
+    const prodMissing = resolveCustomerAppBaseUrl({ VITE_APP_ENV: 'production' });
+    expect(prodMissing.isConfiguredForProduction).toBe(false);
+    expect(prodMissing.error).toBeDefined();
+
+    const prodLocalhost = resolveCustomerAppBaseUrl({
+      VITE_APP_ENV: 'production',
+      VITE_CUSTOMER_APP_URL: 'http://localhost:3004',
+    });
+    expect(prodLocalhost.isConfiguredForProduction).toBe(false);
+    expect(() =>
+      buildPublicTableQrUrl('opaque_token_32chars_placeholder', {
+        VITE_APP_ENV: 'production',
+        VITE_CUSTOMER_APP_URL: 'http://localhost:3004',
+      })
+    ).toThrow();
+
+    const prodValid = buildPublicTableQrUrl('AbCdEfGhIjKlMnOpQrStUvWxYz123456', {
+      VITE_APP_ENV: 'production',
+      VITE_CUSTOMER_APP_URL: 'https://menu.restropilot.app/',
+    });
+    expect(prodValid).toBe('https://menu.restropilot.app/q/AbCdEfGhIjKlMnOpQrStUvWxYz123456');
   });
 });

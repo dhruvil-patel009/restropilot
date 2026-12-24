@@ -11,6 +11,9 @@
 | `menu.manage` | — | ✓ | ✓ | — | — | — | — |
 | `table.read` | — | ✓ | ✓ | ✓ | ✓ | — | — |
 | `table.manage` | — | ✓ | ✓ | — | ✓ | — | — |
+| `table.status.update` | — | ✓ | ✓ | — | ✓ | — | — |
+| `table.layout.manage` | — | ✓ | ✓ | — | — | — | — |
+| `table.qr.manage` | — | ✓ | ✓ | — | — | — | — |
 | `order.read` | — | ✓ | ✓ | ✓ | ✓ | — | — |
 | `order.create` | — | ✓ | ✓ | — | ✓ | — | — |
 | `order.approve` | — | ✓ | ✓ | — | ✓ | — | — |

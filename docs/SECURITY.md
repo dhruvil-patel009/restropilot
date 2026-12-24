@@ -33,3 +33,10 @@ See [RLS_POLICIES.md](RLS_POLICIES.md), [RBAC.md](RBAC.md), [EDGE_FUNCTIONS.md](
 - Direct table `INSERT` / `UPDATE` / `DELETE` remains denied by default across all menu tables, preventing cross-restaurant FK tampering, price tampering, or hierarchy cycle bypasses.
 - `storage.objects` menu policies restrict `<restaurant_id>/menu/(categories|items)/*` writes/deletes to `menu.manage` and reads to `menu.read`, rejecting path traversal (`..`).
 - `validate_menu_item_selection` enforces variant availability and add-on `is_required`, `min_selections`, and `max_selections` rules server-side using integer minor units (`paise`).
+
+## Day 8: Table Layout & Public QR Security
+
+- Cryptographically random 32-char URL-safe QR tokens (`gen_random_bytes(24)`) replace sequential IDs and contain zero tenant or operational metadata; regenerated tokens are permanently invalidated (`deactivation_reason = 'REGENERATED'`).
+- Production QR link generation (`buildPublicTableQrUrl`) rejects empty, `http://`, and `localhost` `VITE_CUSTOMER_APP_URL` configurations when `VITE_APP_ENV=production`.
+- Granular permissions split live floor status operations (`table.status.update` including `WAITER`) from destructive spatial/QR controls (`table.layout.manage` and `table.qr.manage` restricted to `RESTAURANT_ADMIN` and `MANAGER`).
+- `resolve_public_table_qr` + `resolve-qr-token` enforce IP and token rate limits (`qr_resolution_rate_limits`), confirm restaurant `ACTIVE`, table active, and QR active statuses, never expose table operational status/capacity/staff data publicly, and sign `logo_path` server-side only on valid scans.

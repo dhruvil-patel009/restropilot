@@ -40,11 +40,13 @@ export type InvitationDeliveryStatus = (typeof INVITATION_DELIVERY_STATUSES)[num
 export const TABLE_STATUSES = [
   'AVAILABLE',
   'OCCUPIED',
+  'RESERVED',
+  'CLEANING',
+  'OUT_OF_SERVICE',
   'BILL_REQUESTED',
   'BILLING_LOCKED',
   'PAYMENT_PENDING',
   'CLOSED',
-  'CLEANING',
 ] as const;
 
 export type TableStatus = (typeof TABLE_STATUSES)[number];
@@ -433,3 +435,5 @@ export interface MenuSelectionValidationResult {
   totalPricePaise: number;
   addons: MenuSelectionAddonSnapshot[];
 }
+
+export * from './tables';

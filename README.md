@@ -10,7 +10,7 @@ RestroPilot is a modern multi-tenant restaurant management system featuring QR-b
 
 Designed for restaurants, cafés, fast-food shops and dining halls, RestroPilot connects the entire dining experience through a single restaurant-scoped backend.
 
-> **Project status:** Day 7 complete (Menu & Category Management Studio in `apps/admin-web` with nested categories, drag-and-drop sorting, multi-image storage uploads, variants, reusable add-on groups, time/day/overnight menu schedules, authenticated Customer Menu Preview, and audited server-side RPC validation). Next operational modules (table QR sessions, live customer/waiter ordering, KDS transitions, invoicing, payments, inventory) arrive starting Day 8. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md), [docs/RESTAURANT_SETTINGS.md](docs/RESTAURANT_SETTINGS.md), and [docs/MENU_MANAGEMENT.md](docs/MENU_MANAGEMENT.md).
+> **Project status:** Day 8 complete (Table Management, Interactive Floor Studio, Multilingual Branded QR Card Designer, and Rate-Limited Opaque Public QR Resolution in `apps/admin-web` and `apps/customer-web`). Builds atop Day 7 Menu Studio and earlier RBAC/Settings foundations. Next operational modules (customer digital menu browsing, live customer/waiter ordering, KDS transitions, invoicing, payments, inventory) arrive starting Day 9. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md), [docs/MENU_MANAGEMENT.md](docs/MENU_MANAGEMENT.md), [docs/TABLE_AND_FLOOR_STUDIO.md](docs/TABLE_AND_FLOOR_STUDIO.md), and [docs/QR_SYSTEM.md](docs/QR_SYSTEM.md).
 
 ## Contents
 
@@ -139,7 +139,7 @@ This is an illustrative payment address. Funds go directly to the merchant accou
 | Domain | Core tables |
 | --- | --- |
 | Tenant and auth | `restaurants`, `restaurant_settings`, `restaurant_payment_settings`, `profiles`, `restaurant_members`, `subscriptions` |
-| Menu and tables | `restaurant_tables`, `table_sessions`, `menu_categories`, `menu_items`, `menu_item_variants` |
+| Menu and tables | `restaurant_floors`, `restaurant_sections`, `restaurant_tables`, `table_layouts`, `table_qr_codes`, `table_status_history`, `table_sessions`, `menu_categories`, `menu_items`, `menu_item_variants`, `menu_addon_groups`, `menu_addons`, `menu_schedules` |
 | Orders and billing | `orders`, `order_items`, `order_status_history`, `invoices`, `invoice_items`, `payments` |
 | Customers and inventory | `customers`, `feedback`, `inventory_items`, `stock_movements`, `suppliers`, `purchases`, `purchase_items`, `expenses` |
 | Events and security | `notifications`, `push_subscriptions`, `audit_logs` |

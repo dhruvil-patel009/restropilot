@@ -16,12 +16,14 @@ export interface TableFloorCardProps {
 
 const STATUS_TONE: Record<TableStatus, StatusTone> = {
   AVAILABLE: 'success',
-  OCCUPIED: 'emerald',
+  OCCUPIED: 'error',
+  RESERVED: 'warning',
+  CLEANING: 'info',
+  OUT_OF_SERVICE: 'neutral',
   BILL_REQUESTED: 'warning',
   BILLING_LOCKED: 'info',
   PAYMENT_PENDING: 'warning',
   CLOSED: 'neutral',
-  CLEANING: 'info',
 };
 
 export function TableFloorCard({

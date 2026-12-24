@@ -40,3 +40,13 @@ See [DATABASE_ERD.md](DATABASE_ERD.md) for the Mermaid ER diagram and [MIGRATION
 - `menu_items`: Added `subcategory_id`, `slug`, `promo_price_paise` (`< base_price_paise`), `dietary_tags`, `allergens`, `allergen_notes`, `prep_time_minutes`, `spice_level`, `is_bestseller`, `is_chef_recommended`, `is_featured`, `availability_status`, `sort_order`, `tax_category_name`, `tax_rate_bps_override`, `version`.
 - `menu_item_variants`: Added `sort_order`, `is_default`, `sku_code` with single-default and unique active-name indexes.
 - Added `menu_addon_groups`, `menu_addons`, `menu_item_addon_groups`, `menu_item_images`, `menu_schedules`, and `menu_item_schedules` with composite tenant foreign keys `(restaurant_id, id)`, RLS enabled, and updated_at triggers.
+
+## Day 8: Table, Floor Studio & Secure QR Extensions
+
+- `table_status` enum extended with `RESERVED` and `OUT_OF_SERVICE`; added `table_shape` (`ROUND`, `SQUARE`, `RECTANGLE`, `BOOTH`, `COUNTER`) and `floor_layout_element_type` (`ENTRANCE`, `EXIT`, `KITCHEN`, `SERVICE_COUNTER`, `RECEPTION`, `DECORATIVE_WALL`).
+- `restaurant_floors` & `restaurant_sections`: multi-floor hierarchy, canvas dimensions (`canvas_width`, `canvas_height`, `grid_size`, `version`), floor archive active-table guard trigger, and composite `(restaurant_id, id)` FK bounds.
+- `restaurant_tables`: extended with `floor_id`, `section_id`, `shape`, `position_x`, `position_y`, `width`, `height`, `rotation_deg`, `display_order`, `notes`, `deleted_at`, active-only `table_code` unique index, and cross-tenant hierarchy validation trigger.
+- `table_layouts`: stores non-table floor fixtures (entrances, exits, kitchen windows, service counters, reception, decorative walls).
+- `table_qr_codes`: stores 32-char CSPRNG base64url opaque tokens, single-active-per-table partial unique index, version history, deactivation tracking (`REGENERATED`, `MANUAL_DEACTIVATION`, `TABLE_ARCHIVED`), and scan telemetry.
+- `table_status_history`: append-only table operational status audit log protected against UPDATE/DELETE.
+- `qr_resolution_rate_limits` & `restaurant_settings.qr_card_settings`: public QR resolution rate-limit buckets and JSONB card template config.

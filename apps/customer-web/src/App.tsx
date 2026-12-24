@@ -11,6 +11,7 @@ import {
   ThemeToggle,
   Toast,
 } from '@restropilot/ui';
+import { CustomerQrLandingPage } from './pages/CustomerQrLandingPage';
 
 interface MenuItemPreview {
   id: string;
@@ -299,6 +300,7 @@ function CustomerMenuPreview() {
 export default function App() {
   return (
     <Routes>
+      <Route path="/q/:token" element={<CustomerQrLandingPage />} />
       <Route path="*" element={<CustomerMenuPreview />} />
     </Routes>
   );

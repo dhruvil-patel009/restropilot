@@ -392,3 +392,5 @@ export function validateAndComputeMenuSelectionPrice(input: PricedSelectionInput
     totalPricePaise: unitPricePaise + addonsTotalPaise,
   };
 }
+
+export * from './tables';

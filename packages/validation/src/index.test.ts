@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bulkCreateTablesFormSchema,
   businessProfileSchema,
   createRestaurantInputSchema,
   invoiceSettingsSchema,
@@ -10,7 +11,11 @@ import {
   menuScheduleFormSchema,
   orderStatusSchema,
   paymentMethodSchema,
+  qrCardSettingsSchema,
   registerRestaurantSchema,
+  restaurantFloorFormSchema,
+  restaurantSectionFormSchema,
+  restaurantTableFormSchema,
   subscriptionPlanFormSchema,
   taxSettingsSchema,
   validateIntervalsNoOverlap,
@@ -266,5 +271,73 @@ describe('@restropilot/validation', () => {
     expect(validateMenuImageFile({ type: 'image/webp', size: 1024 * 500 }).valid).toBe(true);
     expect(validateMenuImageFile({ type: 'image/svg+xml', size: 1024 }).valid).toBe(false);
     expect(validateMenuImageFile({ type: 'image/png', size: 6 * 1024 * 1024 }).valid).toBe(false);
+  });
+
+  it('validates floors, sections, tables, bulk creation bounds, and QR card presets', () => {
+    const floor = restaurantFloorFormSchema.parse({ name: 'Rooftop Lounge', gridSize: 20 });
+    expect(floor.canvasWidth).toBe(1200);
+
+    const section = restaurantSectionFormSchema.parse({
+      floorId: '11111111-1111-4111-8111-111111111111',
+      name: 'VIP Lounge',
+      colorHex: '#D97706',
+    });
+    expect(section.colorHex).toBe('#D97706');
+
+    expect(() =>
+      restaurantTableFormSchema.parse({
+        floorId: '11111111-1111-4111-8111-111111111111',
+        tableCode: 'T01',
+        displayName: 'Table 01',
+        capacity: 0,
+      })
+    ).toThrow();
+
+    expect(() =>
+      bulkCreateTablesFormSchema.parse({
+        floorId: '11111111-1111-4111-8111-111111111111',
+        prefix: 'T',
+        startNumber: 20,
+        endNumber: 5,
+      })
+    ).toThrow();
+
+    expect(() =>
+      bulkCreateTablesFormSchema.parse({
+        floorId: '11111111-1111-4111-8111-111111111111',
+        prefix: 'T',
+        startNumber: 1,
+        endNumber: 65,
+      })
+    ).toThrow();
+
+    const bulkValid = bulkCreateTablesFormSchema.parse({
+      floorId: '11111111-1111-4111-8111-111111111111',
+      prefix: 'T',
+      startNumber: 1,
+      endNumber: 20,
+      capacity: 4,
+    });
+    expect(bulkValid.endNumber).toBe(20);
+
+    expect(() =>
+      qrCardSettingsSchema.parse({
+        preset: 'MODERN_EMERALD',
+        language: 'gu',
+        heading: 'સ્કેન કરો',
+        instruction: 'મેનૂ જોવા માટે સ્કેન કરો',
+        primaryColor: 'not-a-hex',
+        accentColor: '#D97706',
+        backgroundColor: '#FFFFFF',
+        textColor: '#111827',
+        borderStyle: 'rounded',
+        cardSize: '4x4',
+        customWidthIn: 4,
+        customHeightIn: 4,
+        showLogo: true,
+        showTableName: true,
+        showTableCode: true,
+      })
+    ).toThrow();
   });
 });

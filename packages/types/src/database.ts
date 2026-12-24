@@ -19,11 +19,23 @@ export type DbUserRole =
 export type DbTableStatus =
   | 'AVAILABLE'
   | 'OCCUPIED'
+  | 'RESERVED'
+  | 'CLEANING'
+  | 'OUT_OF_SERVICE'
   | 'BILL_REQUESTED'
   | 'BILLING_LOCKED'
   | 'PAYMENT_PENDING'
-  | 'CLOSED'
-  | 'CLEANING';
+  | 'CLOSED';
+
+export type DbTableShape = 'ROUND' | 'SQUARE' | 'RECTANGLE' | 'BOOTH' | 'COUNTER';
+
+export type DbFloorLayoutElementType =
+  | 'ENTRANCE'
+  | 'EXIT'
+  | 'KITCHEN'
+  | 'SERVICE_COUNTER'
+  | 'RECEPTION'
+  | 'DECORATIVE_WALL';
 
 export type DbSessionStatus =
   | 'ACTIVE'
@@ -263,6 +275,7 @@ export interface Database {
         sound_enabled: boolean;
         onboarding_step: number;
         onboarding_completed_at: string | null;
+        qr_card_settings: Json;
         version: number;
         created_at: string;
         updated_at: string;
@@ -432,17 +445,112 @@ export interface Database {
         schedule_id: string;
         created_at: string;
       }>;
+      restaurant_floors: TableDef<{
+        id: string;
+        restaurant_id: string;
+        name: string;
+        description: string | null;
+        display_order: number;
+        canvas_width: number;
+        canvas_height: number;
+        grid_size: number;
+        version: number;
+        is_active: boolean;
+        deleted_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      restaurant_sections: TableDef<{
+        id: string;
+        restaurant_id: string;
+        floor_id: string;
+        name: string;
+        description: string | null;
+        color_hex: string;
+        display_order: number;
+        is_active: boolean;
+        deleted_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
       restaurant_tables: TableDef<{
         id: string;
         restaurant_id: string;
+        floor_id: string | null;
+        section_id: string | null;
         table_code: string;
         display_name: string;
         capacity: number;
+        floor_name: string | null;
+        shape: DbTableShape;
+        position_x: number;
+        position_y: number;
+        width: number;
+        height: number;
+        rotation_deg: number;
+        display_order: number;
+        notes: string | null;
         qr_token: string;
         status: DbTableStatus;
         is_active: boolean;
+        deleted_at: string | null;
         created_at: string;
         updated_at: string;
+      }>;
+      table_layouts: TableDef<{
+        id: string;
+        restaurant_id: string;
+        floor_id: string;
+        element_type: DbFloorLayoutElementType;
+        label: string;
+        position_x: number;
+        position_y: number;
+        width: number;
+        height: number;
+        rotation_deg: number;
+        color_hex: string | null;
+        z_index: number;
+        metadata: Json;
+        is_active: boolean;
+        deleted_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      table_qr_codes: TableDef<{
+        id: string;
+        restaurant_id: string;
+        table_id: string;
+        token: string;
+        token_version: number;
+        is_active: boolean;
+        label: string | null;
+        generated_by: string | null;
+        generated_at: string;
+        deactivated_by: string | null;
+        deactivated_at: string | null;
+        deactivation_reason: string | null;
+        last_scanned_at: string | null;
+        scan_count: number;
+        created_at: string;
+        updated_at: string;
+      }>;
+      table_status_history: TableDef<{
+        id: string;
+        restaurant_id: string;
+        table_id: string;
+        previous_status: DbTableStatus;
+        new_status: DbTableStatus;
+        changed_by: string | null;
+        changed_at: string;
+        reason: string | null;
+        metadata: Json;
+      }>;
+      qr_resolution_rate_limits: TableDef<{
+        id: number;
+        scope: string;
+        identifier_hash: string;
+        window_start: string;
+        request_count: number;
       }>;
       table_sessions: TableDef<{
         id: string;
@@ -845,10 +953,201 @@ export interface Database {
         };
         Returns: Json;
       };
+      save_restaurant_floor: {
+        Args: {
+          p_restaurant_id: string;
+          p_floor_id?: string | null;
+          p_name?: string | null;
+          p_description?: string | null;
+          p_display_order?: number;
+          p_canvas_width?: number;
+          p_canvas_height?: number;
+          p_grid_size?: number;
+          p_is_active?: boolean;
+        };
+        Returns: Json;
+      };
+      reorder_restaurant_floors: {
+        Args: {
+          p_restaurant_id: string;
+          p_floor_ids: string[];
+        };
+        Returns: Json;
+      };
+      archive_restaurant_floor: {
+        Args: {
+          p_restaurant_id: string;
+          p_floor_id: string;
+          p_reassign_floor_id?: string | null;
+        };
+        Returns: Json;
+      };
+      restore_restaurant_floor: {
+        Args: {
+          p_restaurant_id: string;
+          p_floor_id: string;
+        };
+        Returns: Json;
+      };
+      save_restaurant_section: {
+        Args: {
+          p_restaurant_id: string;
+          p_section_id?: string | null;
+          p_floor_id?: string | null;
+          p_name?: string | null;
+          p_description?: string | null;
+          p_color_hex?: string;
+          p_display_order?: number;
+          p_is_active?: boolean;
+        };
+        Returns: Json;
+      };
+      archive_restaurant_section: {
+        Args: {
+          p_restaurant_id: string;
+          p_section_id: string;
+        };
+        Returns: Json;
+      };
+      restore_restaurant_section: {
+        Args: {
+          p_restaurant_id: string;
+          p_section_id: string;
+        };
+        Returns: Json;
+      };
+      save_restaurant_table: {
+        Args: {
+          p_restaurant_id: string;
+          p_table_id?: string | null;
+          p_floor_id?: string | null;
+          p_section_id?: string | null;
+          p_table_code?: string | null;
+          p_display_name?: string | null;
+          p_capacity?: number;
+          p_shape?: DbTableShape;
+          p_position_x?: number;
+          p_position_y?: number;
+          p_width?: number;
+          p_height?: number;
+          p_rotation_deg?: number;
+          p_display_order?: number;
+          p_notes?: string | null;
+          p_status?: DbTableStatus;
+          p_is_active?: boolean;
+        };
+        Returns: Json;
+      };
+      bulk_create_restaurant_tables: {
+        Args: {
+          p_restaurant_id: string;
+          p_floor_id: string;
+          p_section_id?: string | null;
+          p_prefix?: string;
+          p_start_number?: number;
+          p_end_number?: number;
+          p_pad_width?: number;
+          p_capacity?: number;
+          p_shape?: DbTableShape;
+        };
+        Returns: Json;
+      };
+      duplicate_restaurant_table: {
+        Args: {
+          p_restaurant_id: string;
+          p_source_table_id: string;
+          p_new_table_code: string;
+          p_new_display_name?: string | null;
+        };
+        Returns: Json;
+      };
+      archive_restaurant_table: {
+        Args: {
+          p_restaurant_id: string;
+          p_table_id: string;
+        };
+        Returns: Json;
+      };
+      restore_restaurant_table: {
+        Args: {
+          p_restaurant_id: string;
+          p_table_id: string;
+        };
+        Returns: Json;
+      };
+      update_table_status: {
+        Args: {
+          p_restaurant_id: string;
+          p_table_id: string;
+          p_new_status: DbTableStatus;
+          p_reason?: string | null;
+        };
+        Returns: Json;
+      };
+      bulk_update_table_status: {
+        Args: {
+          p_restaurant_id: string;
+          p_table_ids: string[];
+          p_new_status: DbTableStatus;
+          p_reason?: string | null;
+        };
+        Returns: Json;
+      };
+      save_floor_layout: {
+        Args: {
+          p_restaurant_id: string;
+          p_floor_id: string;
+          p_expected_version: number;
+          p_tables?: Json;
+          p_elements?: Json;
+        };
+        Returns: Json;
+      };
+      regenerate_table_qr: {
+        Args: {
+          p_restaurant_id: string;
+          p_table_id: string;
+          p_reason?: string;
+        };
+        Returns: Json;
+      };
+      set_table_qr_active: {
+        Args: {
+          p_restaurant_id: string;
+          p_table_id: string;
+          p_is_active: boolean;
+          p_reason?: string | null;
+        };
+        Returns: Json;
+      };
+      bulk_generate_table_qrs: {
+        Args: {
+          p_restaurant_id: string;
+          p_table_ids?: string[] | null;
+          p_regenerate_existing?: boolean;
+        };
+        Returns: Json;
+      };
+      update_qr_card_settings: {
+        Args: {
+          p_restaurant_id: string;
+          p_settings: Json;
+        };
+        Returns: Json;
+      };
+      resolve_public_table_qr: {
+        Args: {
+          p_token: string;
+          p_client_ip_hash?: string | null;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       user_role: DbUserRole;
       table_status: DbTableStatus;
+      table_shape: DbTableShape;
+      floor_layout_element_type: DbFloorLayoutElementType;
       session_status: DbSessionStatus;
       order_status: DbOrderStatus;
       order_source: DbOrderSource;

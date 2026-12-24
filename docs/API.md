@@ -45,3 +45,10 @@ All Day 7 menu mutations enforce `public.has_permission(p_restaurant_id, 'menu.m
 - `upsert_menu_addon_group(...)`, `archive_menu_addon_group(...)`
 - `upsert_menu_schedule(...)`, `toggle_menu_schedule(...)`, `archive_menu_schedule(...)`
 - `validate_menu_item_selection(p_restaurant_id, p_menu_item_id, p_variant_id, p_addon_ids)` (enforces `menu.read` + server-side variant/add-on rules & integer paise pricing)
+
+## Day 8 Table, Floor Studio & QR RPCs / Edge Function
+
+- Floor & Section RPCs (`table.layout.manage`): `save_restaurant_floor`, `reorder_restaurant_floors`, `archive_restaurant_floor` (atomic optional reassignment), `restore_restaurant_floor`, `save_restaurant_section`, `archive_restaurant_section`, `restore_restaurant_section`
+- Table & Layout RPCs: `save_restaurant_table`, `bulk_create_restaurant_tables`, `duplicate_restaurant_table`, `archive_restaurant_table`, `restore_restaurant_table`, `save_floor_layout` (optimistic locking on `restaurant_floors.version`), `update_table_status` & `bulk_update_table_status` (`table.status.update`)
+- QR Lifecycle & Card Studio RPCs (`table.qr.manage`): `regenerate_table_qr`, `set_table_qr_active`, `bulk_generate_table_qrs`, `update_qr_card_settings`
+- Public Scoped Token Resolution: `GET /functions/v1/resolve-qr-token?token=...` (calls `resolve_public_table_qr`, applies IP/token rate limiting, signs restaurant logo URL only for `VALID` responses)

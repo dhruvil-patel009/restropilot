@@ -20,12 +20,15 @@ import {
   NotificationDrawer,
   OrderTicket,
   PageHeader,
+  QrCodeCardPreview,
   ResponsiveModal,
   SkeletonLoader,
   SpiceLevelBadge,
   StatCard,
   StatusBadge,
   TableFloorCard,
+  TableShapeVisual,
+  TableStatusBadge,
   ThemeProvider,
   ThemeToggle,
   Toast,
@@ -258,5 +261,52 @@ describe('@restropilot/ui Emerald Command Center components', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /mobile/i }));
     expect(screen.getByRole('button', { name: /mobile/i })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('renders Day 8 TableStatusBadge, TableShapeVisual, and multilingual QrCodeCardPreview', () => {
+    render(
+      <div>
+        <TableStatusBadge status="RESERVED" />
+        <TableStatusBadge status="OUT_OF_SERVICE" />
+        <TableShapeVisual
+          tableCode="R04"
+          displayName="Booth 04"
+          capacity={6}
+          shape="BOOTH"
+          status="AVAILABLE"
+          rotationDeg={15}
+        />
+        <QrCodeCardPreview
+          restaurantName="Saffron Haveli"
+          tableDisplayName="Garden Booth 4"
+          tableCode="G04"
+          qrUrl="https://menu.restropilot.app/q/AbCdEfGhIjKlMnOpQrStUvWxYz123456"
+          settings={{
+            preset: 'LUXURY_BLACK_GOLD',
+            language: 'gu',
+            heading: 'મેનૂ જોવા માટે સ્કેન કરો',
+            instruction: 'અમારું મેનૂ જોવા માટે સ્કેન કરો',
+            primaryColor: '#111827',
+            accentColor: '#D97706',
+            backgroundColor: '#18181B',
+            textColor: '#F9FAFB',
+            borderStyle: 'double',
+            cardSize: '4x4',
+            customWidthIn: 4,
+            customHeightIn: 4,
+            showLogo: true,
+            showTableName: true,
+            showTableCode: true,
+          }}
+        />
+      </div>
+    );
+
+    expect(screen.getByText('Reserved')).toBeInTheDocument();
+    expect(screen.getByText('Out of service')).toBeInTheDocument();
+    expect(screen.getByText('R04')).toBeInTheDocument();
+    expect(screen.getByText('Saffron Haveli')).toBeInTheDocument();
+    expect(screen.getByText('Garden Booth 4')).toBeInTheDocument();
+    expect(screen.getByText('મેનૂ જોવા માટે સ્કેન કરો')).toBeInTheDocument();
   });
 });

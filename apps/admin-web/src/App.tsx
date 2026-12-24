@@ -85,6 +85,12 @@ import { MenuItemEditorPage } from './pages/menu/MenuItemEditorPage';
 import { MenuAddonsPage } from './pages/menu/MenuAddonsPage';
 import { MenuSchedulesPage } from './pages/menu/MenuSchedulesPage';
 import { CustomerMenuPreviewPage } from './pages/menu/CustomerMenuPreviewPage';
+import { TableOverviewPage } from './pages/tables/TableOverviewPage';
+import { FloorStudioPage } from './pages/tables/FloorStudioPage';
+import { FloorsSectionsPage } from './pages/tables/FloorsSectionsPage';
+import { TableEditorPage } from './pages/tables/TableEditorPage';
+import { QrManagementPage } from './pages/tables/QrManagementPage';
+import { QrCardDesignerPage } from './pages/tables/QrCardDesignerPage';
 
 interface AdminNavItem extends NavItem {
   requiredPermission?: Permission;
@@ -160,6 +166,10 @@ function AdminDashboard() {
     }
     if (id === 'menu-studio') {
       navigate('/menu');
+      return;
+    }
+    if (id === 'table-floor') {
+      navigate('/tables');
       return;
     }
     setActiveNav(id);
@@ -536,7 +546,11 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
     [permissions]
   );
 
-  const activeNavId = location.pathname.startsWith('/menu') ? 'menu-studio' : 'settings';
+  const activeNavId = location.pathname.startsWith('/menu')
+    ? 'menu-studio'
+    : location.pathname.startsWith('/tables')
+      ? 'table-floor'
+      : 'settings';
 
   return (
     <AppShell
@@ -547,6 +561,8 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
           navigate('/settings');
         } else if (id === 'menu-studio') {
           navigate('/menu');
+        } else if (id === 'table-floor') {
+          navigate('/tables');
         } else {
           navigate('/dashboard');
         }
@@ -734,6 +750,76 @@ export default function App() {
           <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="menu.read">
             <AdminSubpageShell>
               <CustomerMenuPreviewPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/tables"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="table.read">
+            <AdminSubpageShell>
+              <TableOverviewPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/tables/floor-studio"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="table.read">
+            <AdminSubpageShell>
+              <FloorStudioPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/tables/floors-sections"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="table.read">
+            <AdminSubpageShell>
+              <FloorsSectionsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/tables/new"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="table.layout.manage">
+            <AdminSubpageShell>
+              <TableEditorPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/tables/qr"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="table.read">
+            <AdminSubpageShell>
+              <QrManagementPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/tables/qr-designer"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="table.read">
+            <AdminSubpageShell>
+              <QrCardDesignerPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/tables/:tableId"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="table.read">
+            <AdminSubpageShell>
+              <TableEditorPage />
             </AdminSubpageShell>
           </AuthorizedRoute>
         }

@@ -33,4 +33,19 @@ describe('@restropilot/permissions role-permission matrix', () => {
     expect(hasAnyPermission(cashierPerms, ['staff.manage', 'payment.confirm'])).toBe(true);
     expect(hasAllPermissions(cashierPerms, ['invoice.read', 'staff.manage'])).toBe(false);
   });
+
+  it('enforces Day 8 table status, layout, and QR management permissions by role', () => {
+    expect(ROLE_PERMISSION_MATRIX.RESTAURANT_ADMIN).toContain('table.layout.manage');
+    expect(ROLE_PERMISSION_MATRIX.RESTAURANT_ADMIN).toContain('table.qr.manage');
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).toContain('table.layout.manage');
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).toContain('table.qr.manage');
+
+    expect(ROLE_PERMISSION_MATRIX.WAITER).toContain('table.status.update');
+    expect(ROLE_PERMISSION_MATRIX.WAITER).not.toContain('table.layout.manage');
+    expect(ROLE_PERMISSION_MATRIX.WAITER).not.toContain('table.qr.manage');
+
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('table.read');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('table.status.update');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('table.qr.manage');
+  });
 });

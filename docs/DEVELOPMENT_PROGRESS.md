@@ -29,7 +29,16 @@
 - [x] `apps/admin-web`: Menu Management Studio (`/menu`, `/menu/categories`, `/menu/items/new`, `/menu/items/:itemId`, `/menu/addons`, `/menu/schedules`, `/menu/preview`) with KPIs, grid/table views, bulk availability, drag-and-drop category ordering, multi-image gallery upload with progress, variants & add-on groups, schedule overlap detection, and authenticated Customer Menu Preview
 - [x] Documentation & Tests: `docs/MENU_MANAGEMENT.md`, unit/UI tests across `@restropilot/utils`, `@restropilot/validation`, `@restropilot/ui`, `@restropilot/admin-web`, and `tests/security/day7.integration.test.ts`
 
-## Scheduled Next (Day 8+)
+## Day 8: Advanced Table Management, Interactive Floor Studio & Secure QR Code System (Completed)
 
-- [ ] Table QR management, dining session lifecycle, and customer/waiter ordering RPCs
-- [ ] KDS transitions, transactional invoicing, direct UPI QR, and manual payment verification
+- [x] `20261219000100_day8_table_floor_qr_schema.sql` & `20261219000200_day8_table_floor_qr_rls_rpcs.sql`: extended `table_status` (`RESERVED`, `OUT_OF_SERVICE`), created `restaurant_floors`, `restaurant_sections`, `table_layouts`, `table_qr_codes`, `table_status_history`, `qr_resolution_rate_limits`; extended `restaurant_tables` and `restaurant_settings.qr_card_settings`; added composite tenant FKs, floor archive guard, Realtime publication, granular permissions (`table.status.update`, `table.layout.manage`, `table.qr.manage`), and 19 audited `SECURITY DEFINER` RPCs including `save_floor_layout` and `resolve_public_table_qr`
+- [x] `supabase/functions/resolve-qr-token/index.ts`: public rate-limited QR token resolution endpoint returning minimal public restaurant branding + table display name and short-lived signed `logoUrl`
+- [x] `@restropilot/types`, `@restropilot/config`, `@restropilot/permissions`, `@restropilot/utils`, `@restropilot/validation`, and `@restropilot/ui`: added `TableStatusBadge`, `TableShapeVisual`, `QrCodeCardPreview`, `buildPublicTableQrUrl` (production HTTPS enforcement), bulk code generator, and Day 8 Zod schemas
+- [x] `apps/admin-web`: Integrated `/tables` Studio (`/tables`, `/tables/floor-studio`, `/tables/floors-sections`, `/tables/new`, `/tables/:tableId`, `/tables/qr`, `/tables/qr-designer`) with Realtime synchronization, interactive drag/resize/rotate floor canvas with fixtures & undo/redo, 4 QR card presets in EN/HI/GU, and PNG/SVG/single-PDF/bulk-A4-PDF/bulk-ZIP/Print exports
+- [x] `apps/customer-web`: Public `/q/:token` table check-in landing page handling valid, invalid, paused, regenerated, inactive, and rate-limited tokens without leaking private restaurant operational data
+- [x] Documentation & Tests: `docs/TABLE_AND_FLOOR_STUDIO.md`, `docs/QR_SYSTEM.md`, unit/UI tests across packages and apps, and `tests/security/day8.integration.test.ts`
+
+## Scheduled Next (Day 9+)
+
+- [ ] Customer digital menu browsing & dining session lifecycle (Day 9)
+- [ ] Customer & waiter live ordering, KDS transitions, transactional invoicing, direct UPI QR, and manual payment verification
