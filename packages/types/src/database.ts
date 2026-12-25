@@ -46,6 +46,9 @@ export type DbSessionStatus =
   | 'CANCELLED';
 
 export type DbOrderStatus =
+  | 'PENDING'
+  | 'ACCEPTED'
+  | 'REJECTED'
   | 'NEW'
   | 'CONFIRMED'
   | 'PREPARING'
@@ -53,7 +56,7 @@ export type DbOrderStatus =
   | 'SERVED'
   | 'CANCELLED';
 
-export type DbOrderSource = 'CUSTOMER_QR' | 'WAITER_MANUAL';
+export type DbOrderSource = 'CUSTOMER_QR' | 'WAITER' | 'MANAGER' | 'ADMIN' | 'WAITER_MANUAL';
 
 export type DbInvoiceStatus = 'DRAFT' | 'ISSUED' | 'PAYMENT_PENDING' | 'PAID' | 'VOID';
 
@@ -277,6 +280,7 @@ export interface Database {
         onboarding_completed_at: string | null;
         qr_card_settings: Json;
         customer_menu_settings: Json;
+        ordering_settings: Json;
         version: number;
         created_at: string;
         updated_at: string;
@@ -563,11 +567,39 @@ export interface Database {
         restaurant_id: string;
         table_id: string;
         opened_by: string | null;
+        assigned_staff_id: string | null;
+        session_code: string | null;
         guest_count: number;
         status: DbSessionStatus;
+        activation_policy: string;
+        pin_hash: string | null;
+        notes: string | null;
         opened_at: string;
+        last_activity_at: string;
         closed_at: string | null;
+        closed_by: string | null;
+        version: number;
         created_at: string;
+        updated_at: string;
+      }>;
+      dining_session_credentials: TableDef<{
+        id: string;
+        restaurant_id: string;
+        session_id: string;
+        table_id: string;
+        qr_code_id: string | null;
+        token_hash: string;
+        tracking_channel_key: string;
+        device_label: string | null;
+        expires_at: string;
+        revoked_at: string | null;
+        last_used_at: string;
+        created_at: string;
+      }>;
+      order_counters: TableDef<{
+        restaurant_id: string;
+        last_order_seq: number;
+        last_session_seq: number;
         updated_at: string;
       }>;
       orders: TableDef<{
@@ -578,9 +610,29 @@ export interface Database {
         order_number: string;
         source: DbOrderSource;
         status: DbOrderStatus;
+        currency: string;
+        subtotal_paise: number;
+        estimated_tax_paise: number;
+        total_paise: number;
+        tax_snapshot: Json;
+        customer_instructions: string | null;
+        staff_notes: string | null;
         notes: string | null;
         idempotency_key: string | null;
+        payload_hash: string | null;
         placed_by: string | null;
+        placed_credential_id: string | null;
+        accepted_by: string | null;
+        accepted_at: string | null;
+        rejected_by: string | null;
+        rejected_at: string | null;
+        rejection_reason: string | null;
+        cancelled_by: string | null;
+        cancelled_at: string | null;
+        cancellation_reason: string | null;
+        cancelled_by_actor: 'CUSTOMER' | 'STAFF' | null;
+        estimated_prep_minutes: number | null;
+        version: number;
         created_at: string;
         updated_at: string;
       }>;
@@ -592,10 +644,27 @@ export interface Database {
         variant_id: string | null;
         item_name_snapshot: string;
         variant_name_snapshot: string | null;
+        unit_base_price_paise: number;
+        addons_unit_total_paise: number;
         unit_price_paise: number;
         quantity: number;
         line_total_paise: number;
         special_instructions: string | null;
+        tax_rate_bps_snapshot: number | null;
+        category_name_snapshot: string | null;
+        prep_time_minutes_snapshot: number | null;
+        created_at: string;
+      }>;
+      order_item_addons: TableDef<{
+        id: string;
+        restaurant_id: string;
+        order_id: string;
+        order_item_id: string;
+        addon_id: string;
+        addon_group_id: string | null;
+        addon_group_name_snapshot: string;
+        addon_name_snapshot: string;
+        price_paise_snapshot: number;
         created_at: string;
       }>;
       order_status_history: TableDef<{
@@ -605,8 +674,54 @@ export interface Database {
         from_status: DbOrderStatus | null;
         to_status: DbOrderStatus;
         changed_by: string | null;
+        source: DbOrderSource | null;
+        actor_type: 'CUSTOMER' | 'STAFF' | 'SYSTEM';
         reason: string | null;
+        metadata: Json;
         created_at: string;
+      }>;
+      service_requests: TableDef<{
+        id: string;
+        restaurant_id: string;
+        session_id: string;
+        table_id: string;
+        credential_id: string | null;
+        request_type: 'CALL_WAITER' | 'REQUEST_WATER' | 'REQUEST_ASSISTANCE' | 'REQUEST_BILL';
+        status: 'PENDING' | 'ACKNOWLEDGED' | 'RESOLVED' | 'CANCELLED';
+        notes: string | null;
+        assigned_staff_id: string | null;
+        acknowledged_by: string | null;
+        acknowledged_at: string | null;
+        resolved_by: string | null;
+        resolved_at: string | null;
+        cancelled_at: string | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+      order_events: TableDef<{
+        id: string;
+        restaurant_id: string;
+        order_id: string | null;
+        session_id: string | null;
+        table_id: string | null;
+        service_request_id: string | null;
+        event_type: string;
+        actor_user_id: string | null;
+        actor_type: 'CUSTOMER' | 'STAFF' | 'SYSTEM';
+        payload: Json;
+        created_at: string;
+      }>;
+      public_order_tracking_signals: TableDef<{
+        channel_key: string;
+        tracking_revision: number;
+        updated_at: string;
+      }>;
+      order_rate_limits: TableDef<{
+        id: number;
+        scope: string;
+        identifier_hash: string;
+        window_start: string;
+        request_count: number;
       }>;
       customers: TableDef<{
         id: string;
@@ -1184,6 +1299,139 @@ export interface Database {
       get_public_customer_menu_by_token: {
         Args: {
           p_token: string;
+          p_client_ip_hash?: string | null;
+        };
+        Returns: Json;
+      };
+      update_restaurant_ordering_policy: {
+        Args: {
+          p_restaurant_id: string;
+          p_payload: Json;
+        };
+        Returns: Json;
+      };
+      open_table_session: {
+        Args: {
+          p_restaurant_id: string;
+          p_table_id: string;
+          p_guest_count?: number;
+          p_assigned_staff_id?: string | null;
+          p_pin?: string | null;
+          p_notes?: string | null;
+        };
+        Returns: Json;
+      };
+      update_table_session_pin: {
+        Args: {
+          p_restaurant_id: string;
+          p_session_id: string;
+          p_pin?: string | null;
+          p_assigned_staff_id?: string | null;
+        };
+        Returns: Json;
+      };
+      close_table_session: {
+        Args: {
+          p_restaurant_id: string;
+          p_session_id: string;
+          p_release_table_status?: DbTableStatus;
+          p_notes?: string | null;
+        };
+        Returns: Json;
+      };
+      submit_manual_order: {
+        Args: {
+          p_restaurant_id: string;
+          p_table_id: string;
+          p_session_id?: string | null;
+          p_guest_count?: number;
+          p_items?: Json;
+          p_customer_instructions?: string | null;
+          p_staff_notes?: string | null;
+          p_idempotency_key?: string | null;
+        };
+        Returns: Json;
+      };
+      transition_order_status: {
+        Args: {
+          p_restaurant_id: string;
+          p_order_id: string;
+          p_to_status: DbOrderStatus;
+          p_expected_version?: number | null;
+          p_reason?: string | null;
+        };
+        Returns: Json;
+      };
+      transition_service_request: {
+        Args: {
+          p_restaurant_id: string;
+          p_request_id: string;
+          p_to_status: string;
+          p_assigned_staff_id?: string | null;
+        };
+        Returns: Json;
+      };
+      mark_notifications_read: {
+        Args: {
+          p_restaurant_id: string;
+          p_notification_ids?: string[] | null;
+        };
+        Returns: Json;
+      };
+      get_public_ordering_state: {
+        Args: {
+          p_qr_token: string;
+          p_cred_token?: string | null;
+          p_client_ip_hash?: string | null;
+        };
+        Returns: Json;
+      };
+      establish_customer_dining_session: {
+        Args: {
+          p_qr_token: string;
+          p_pin?: string | null;
+          p_existing_cred_token?: string | null;
+          p_device_label?: string | null;
+          p_client_ip_hash?: string | null;
+        };
+        Returns: Json;
+      };
+      submit_customer_qr_order: {
+        Args: {
+          p_qr_token: string;
+          p_cred_token: string;
+          p_items: Json;
+          p_customer_instructions?: string | null;
+          p_idempotency_key?: string | null;
+          p_accept_price_change?: boolean;
+          p_client_ip_hash?: string | null;
+        };
+        Returns: Json;
+      };
+      get_customer_session_orders: {
+        Args: {
+          p_qr_token: string;
+          p_cred_token: string;
+          p_client_ip_hash?: string | null;
+        };
+        Returns: Json;
+      };
+      cancel_customer_qr_order: {
+        Args: {
+          p_qr_token: string;
+          p_cred_token: string;
+          p_order_id: string;
+          p_reason?: string | null;
+          p_client_ip_hash?: string | null;
+        };
+        Returns: Json;
+      };
+      create_customer_service_request: {
+        Args: {
+          p_qr_token: string;
+          p_cred_token: string;
+          p_request_type: string;
+          p_notes?: string | null;
           p_client_ip_hash?: string | null;
         };
         Returns: Json;

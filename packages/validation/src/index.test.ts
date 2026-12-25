@@ -4,6 +4,7 @@ import {
   businessProfileSchema,
   createRestaurantInputSchema,
   customerMenuSettingsSchema,
+  customerServiceRequestInputSchema,
   customerSpecialInstructionSchema,
   invoiceSettingsSchema,
   manageRestaurantStatusSchema,
@@ -12,15 +13,19 @@ import {
   menuItemFormSchema,
   menuScheduleFormSchema,
   menuTranslationsMapSchema,
+  openTableSessionSchema,
   orderStatusSchema,
+  orderingPolicySettingsSchema,
   paymentMethodSchema,
   qrCardSettingsSchema,
   registerRestaurantSchema,
   restaurantFloorFormSchema,
   restaurantSectionFormSchema,
   restaurantTableFormSchema,
+  submitManualOrderSchema,
   subscriptionPlanFormSchema,
   taxSettingsSchema,
+  transitionOrderStatusSchema,
   validateIntervalsNoOverlap,
   validateMenuImageFile,
 } from './index';
@@ -368,5 +373,97 @@ describe('@restropilot/validation', () => {
     expect(trans.hi?.name).toBe('दाल मखनी');
 
     expect(() => customerSpecialInstructionSchema.parse('a'.repeat(250))).toThrow();
+  });
+
+  it('validates Day 10 ordering policies, table sessions, manual orders, and transitions', () => {
+    const basePolicy = {
+      dineInEnabled: true,
+      takeawayEnabled: false,
+      qrOrderingEnabled: false,
+      diningAuthPolicy: 'DISABLED' as const,
+      requireWaiterApproval: true,
+      requireTablePinForSession: false,
+      sessionCredentialTtlMinutes: 120,
+      allowAdditionalOrders: true,
+      customerCancelWindowMinutes: 5,
+      customerCanCancelAccepted: false,
+      maxQuantityPerItem: 20,
+      maxItemsPerOrder: 40,
+      allowSpecialInstructions: true,
+      allowCallWaiter: true,
+      allowBillRequest: true,
+      requireCancelApproval: true,
+      defaultPrepMinutes: 15,
+      showPrepTimeEstimates: true,
+      soundAlertNewOrder: true,
+    };
+
+    expect(() =>
+      orderingPolicySettingsSchema.parse({
+        ...basePolicy,
+        qrOrderingEnabled: true,
+        diningAuthPolicy: 'DISABLED',
+      })
+    ).toThrow(/dining authorization policy/i);
+
+    const validPolicy = orderingPolicySettingsSchema.parse({
+      ...basePolicy,
+      qrOrderingEnabled: true,
+      diningAuthPolicy: 'STAFF_ACTIVATED_SESSION',
+      requireTablePinForSession: true,
+    });
+    expect(validPolicy.diningAuthPolicy).toBe('STAFF_ACTIVATED_SESSION');
+
+    const validSession = openTableSessionSchema.parse({
+      tableId: '11111111-1111-4111-8111-111111111111',
+      guestCount: 4,
+      pin: '4821',
+    });
+    expect(validSession.pin).toBe('4821');
+    expect(() =>
+      openTableSessionSchema.parse({
+        tableId: '11111111-1111-4111-8111-111111111111',
+        guestCount: 4,
+        pin: '12ab',
+      })
+    ).toThrow();
+
+    expect(() =>
+      transitionOrderStatusSchema.parse({
+        orderId: '22222222-2222-4222-8222-222222222222',
+        toStatus: 'REJECTED',
+        reason: 'no',
+      })
+    ).toThrow();
+
+    const validPrepare = transitionOrderStatusSchema.parse({
+      orderId: '22222222-2222-4222-8222-222222222222',
+      toStatus: 'PREPARING',
+      expectedVersion: 1,
+    });
+    expect(validPrepare.toStatus).toBe('PREPARING');
+
+    const manualOrder = submitManualOrderSchema.parse({
+      tableId: '11111111-1111-4111-8111-111111111111',
+      guestCount: 3,
+      items: [
+        {
+          menuItemId: '33333333-3333-4333-8333-333333333333',
+          variantId: null,
+          addonIds: [],
+          quantity: 2,
+          specialInstructions: 'Less spicy',
+        },
+      ],
+      idempotencyKey: 'manual_order_test_001',
+    });
+    expect(manualOrder.items).toHaveLength(1);
+
+    expect(
+      customerServiceRequestInputSchema.parse({
+        requestType: 'REQUEST_BILL',
+        notes: 'Table 4 summary',
+      }).requestType
+    ).toBe('REQUEST_BILL');
   });
 });

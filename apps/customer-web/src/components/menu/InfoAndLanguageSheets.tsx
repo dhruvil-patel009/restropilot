@@ -13,8 +13,10 @@ import {
 import {
   MENU_DIETARY_TAGS,
   type CustomerMenuLanguage,
+  type CustomerServiceRequestSummary,
   type MenuDietaryTag,
   type PublicCustomerMenuPayload,
+  type ServiceRequestType,
 } from '@restropilot/types';
 import {
   Button,
@@ -177,12 +179,18 @@ export function RestaurantInfoSheet({
   menuData,
   isRestaurantOpen,
   language,
+  activeRequests = [],
+  canRequestAssistance = false,
+  onSendAssistanceRequest,
 }: {
   open: boolean;
   onClose: () => void;
   menuData: PublicCustomerMenuPayload;
   isRestaurantOpen: boolean;
   language: CustomerMenuLanguage;
+  activeRequests?: readonly CustomerServiceRequestSummary[];
+  canRequestAssistance?: boolean;
+  onSendAssistanceRequest?: (type: ServiceRequestType) => void;
 }) {
   const restaurant = menuData.restaurant;
   if (!restaurant) return null;
@@ -281,7 +289,7 @@ export function RestaurantInfoSheet({
           </div>
         ) : null}
 
-        {/* Customer Assistance Foundation (honestly disabled until Day 10 live requests backend) */}
+        {/* Customer Assistance Actions */}
         {anyAssistanceEnabled ? (
           <div className="space-y-2.5 rounded-xl border border-dashed bg-muted/25 p-3.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
@@ -289,48 +297,38 @@ export function RestaurantInfoSheet({
               <span>Table Assistance</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              {assistance.allowCallWaiter ? (
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border bg-background/60 px-2.5 text-xs font-semibold text-muted-foreground opacity-70"
-                >
-                  <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.callWaiter}
-                </button>
-              ) : null}
-              {assistance.allowRequestWater ? (
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border bg-background/60 px-2.5 text-xs font-semibold text-muted-foreground opacity-70"
-                >
-                  <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.requestWater}
-                </button>
-              ) : null}
-              {assistance.allowRequestAssistance ? (
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border bg-background/60 px-2.5 text-xs font-semibold text-muted-foreground opacity-70"
-                >
-                  <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.requestAssistance}
-                </button>
-              ) : null}
-              {assistance.allowBillRequest ? (
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border bg-background/60 px-2.5 text-xs font-semibold text-muted-foreground opacity-70"
-                >
-                  <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.requestBill}
-                </button>
-              ) : null}
+              {([
+                { enabled: assistance.allowCallWaiter, type: 'CALL_WAITER' as const, label: t.callWaiter, Icon: Bell },
+                { enabled: assistance.allowRequestWater, type: 'REQUEST_WATER' as const, label: t.requestWater, Icon: Droplets },
+                { enabled: assistance.allowRequestAssistance, type: 'REQUEST_ASSISTANCE' as const, label: t.requestAssistance, Icon: HelpCircle },
+                { enabled: assistance.allowBillRequest, type: 'REQUEST_BILL' as const, label: t.requestBill, Icon: Receipt },
+              ]).filter((x) => x.enabled).map(({ type, label, Icon }) => {
+                const openReq = activeRequests.find(
+                  (r) => r.requestType === type && (r.status === 'PENDING' || r.status === 'ACKNOWLEDGED')
+                );
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    disabled={!onSendAssistanceRequest || Boolean(openReq)}
+                    onClick={() => onSendAssistanceRequest?.(type)}
+                    className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
+                      openReq
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+                        : canRequestAssistance && onSendAssistanceRequest
+                          ? 'bg-background hover:border-primary'
+                          : 'bg-background/60 text-muted-foreground opacity-75'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{openReq ? `${label} (${openReq.status})` : label}</span>
+                  </button>
+                );
+              })}
             </div>
-            <p className="text-[11px] text-muted-foreground">{t.assistancePendingNote}</p>
+            {!canRequestAssistance ? (
+              <p className="text-[11px] text-muted-foreground">{t.assistancePendingNote}</p>
+            ) : null}
           </div>
         ) : null}
       </div>

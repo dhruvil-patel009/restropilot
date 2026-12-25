@@ -24,11 +24,14 @@ import type {
   CustomerCartItem,
   CustomerMenuDisplayStyle,
   CustomerMenuLanguage,
+  CustomerOrderingStateResponse,
+  CustomerServiceRequestSummary,
   MenuDietaryTag,
   PublicCustomerMenuPayload,
   PublicMenuCategory,
   PublicMenuItem,
   PublicMenuSchedule,
+  ServiceRequestType,
 } from '@restropilot/types';
 import {
   cn,
@@ -86,6 +89,13 @@ export interface CustomerMenuHomeProps {
   onOpenInfoModal: () => void;
   onOpenFilterModal: () => void;
   onOpenCart: () => void;
+  onOpenOrders?: () => void;
+  onOpenSessionModal?: () => void;
+  trackedOrdersCount?: number;
+  orderingState?: CustomerOrderingStateResponse;
+  activeServiceRequests?: readonly CustomerServiceRequestSummary[];
+  onSendServiceRequest?: (type: ServiceRequestType) => void;
+  sendingServiceRequest?: ServiceRequestType | null;
   onSelectDish: (item: PublicMenuItem) => void;
   selectedDietaryTags: readonly MenuDietaryTag[];
   availableOnly: boolean;
@@ -107,6 +117,13 @@ export function CustomerMenuHome({
   onOpenInfoModal,
   onOpenFilterModal,
   onOpenCart,
+  onOpenOrders,
+  onOpenSessionModal,
+  trackedOrdersCount = 0,
+  orderingState,
+  activeServiceRequests = [],
+  onSendServiceRequest,
+  sendingServiceRequest = null,
   onSelectDish,
   selectedDietaryTags,
   availableOnly,
@@ -464,6 +481,16 @@ export function CustomerMenuHome({
             </div>
 
             <div className="flex items-center gap-1.5">
+              {(orderingState?.status === 'AUTHORIZED' || trackedOrdersCount > 0) && onOpenOrders ? (
+                <button
+                  type="button"
+                  onClick={onOpenOrders}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-xs font-bold text-white backdrop-blur-sm hover:bg-white/30"
+                >
+                  <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Orders{trackedOrdersCount > 0 ? ` (${trackedOrdersCount})` : ''}</span>
+                </button>
+              ) : null}
               {restaurant.supportedLanguages.length > 1 ? (
                 <button
                   type="button"
@@ -707,63 +734,66 @@ export function CustomerMenuHome({
       </div>
 
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-6">
-        {/* Configurable Customer Assistance Strip (Disabled pending Day 10 backend) */}
+        {/* Configurable Customer Assistance & Session Strip */}
         {hasAnyAssistance ? (
-          <div className="rounded-2xl border bg-card p-3 shadow-subtle">
+          <div className="rounded-2xl border bg-card p-3 shadow-subtle space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
-                {assistance.allowCallWaiter ? (
-                  <button
-                    type="button"
-                    disabled
-                    onClick={() => setAssistanceBannerOpen(true)}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 text-xs font-semibold text-muted-foreground opacity-80"
-                  >
-                    <Bell className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.callWaiter}
-                  </button>
-                ) : null}
-                {assistance.allowRequestWater ? (
-                  <button
-                    type="button"
-                    disabled
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 text-xs font-semibold text-muted-foreground opacity-80"
-                  >
-                    <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.requestWater}
-                  </button>
-                ) : null}
-                {assistance.allowRequestAssistance ? (
-                  <button
-                    type="button"
-                    disabled
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 text-xs font-semibold text-muted-foreground opacity-80"
-                  >
-                    <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.requestAssistance}
-                  </button>
-                ) : null}
-                {assistance.allowBillRequest ? (
-                  <button
-                    type="button"
-                    disabled
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 text-xs font-semibold text-muted-foreground opacity-80"
-                  >
-                    <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.requestBill}
-                  </button>
-                ) : null}
+                {([
+                  { enabled: assistance.allowCallWaiter, type: 'CALL_WAITER' as const, label: t.callWaiter, Icon: Bell },
+                  { enabled: assistance.allowRequestWater, type: 'REQUEST_WATER' as const, label: t.requestWater, Icon: Droplets },
+                  { enabled: assistance.allowRequestAssistance, type: 'REQUEST_ASSISTANCE' as const, label: t.requestAssistance, Icon: HelpCircle },
+                  { enabled: assistance.allowBillRequest, type: 'REQUEST_BILL' as const, label: t.requestBill, Icon: Receipt },
+                ]).filter((x) => x.enabled).map(({ type, label, Icon }) => {
+                  const openReq = activeServiceRequests.find(
+                    (r) => r.requestType === type && (r.status === 'PENDING' || r.status === 'ACKNOWLEDGED')
+                  );
+                  const isBusy = sendingServiceRequest === type;
+                  const canLiveRequest =
+                    Boolean(onSendServiceRequest) && orderingState?.status !== 'ORDERING_DISABLED';
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      disabled={!canLiveRequest || Boolean(openReq) || isBusy}
+                      onClick={() => onSendServiceRequest?.(type)}
+                      className={cn(
+                        'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors',
+                        openReq
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
+                          : canLiveRequest
+                            ? 'bg-background text-foreground hover:border-primary'
+                            : 'bg-muted/40 text-muted-foreground opacity-80'
+                      )}
+                    >
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{openReq ? `${label} (${openReq.status})` : isBusy ? '...' : label}</span>
+                    </button>
+                  );
+                })}
               </div>
-              <button
-                type="button"
-                onClick={() => setAssistanceBannerOpen((prev) => !prev)}
-                className="text-[11px] font-semibold text-muted-foreground underline"
-              >
-                Day 10 preview
-              </button>
+              {orderingState?.status === 'AUTHORIZED' ? (
+                <StatusBadge label={`Session ${orderingState.sessionCode ?? 'Active'}`} tone="emerald" />
+              ) : orderingState?.status === 'ORDERING_DISABLED' || !orderingState ? (
+                <button
+                  type="button"
+                  onClick={() => setAssistanceBannerOpen((prev) => !prev)}
+                  className="text-[11px] font-semibold text-muted-foreground underline"
+                >
+                  Browse-only mode
+                </button>
+              ) : onOpenSessionModal ? (
+                <button
+                  type="button"
+                  onClick={onOpenSessionModal}
+                  className="text-[11px] font-semibold text-primary underline"
+                >
+                  {t.authorizeToOrder}
+                </button>
+              ) : null}
             </div>
             {assistanceBannerOpen ? (
-              <p className="mt-2 text-[11px] text-muted-foreground">{t.assistancePendingNote}</p>
+              <p className="text-[11px] text-muted-foreground">{t.assistancePendingNote}</p>
             ) : null}
           </div>
         ) : null}

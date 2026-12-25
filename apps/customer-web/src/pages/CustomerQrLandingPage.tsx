@@ -5,8 +5,14 @@ import type {
   CustomerMenuLanguage,
   MenuDietaryTag,
   PublicMenuItem,
+  ServiceRequestType,
 } from '@restropilot/types';
-import { estimateCartTotals, isRestaurantOpenAt } from '@restropilot/utils';
+import {
+  createClientIdempotencyKey,
+  estimateCartTotals,
+  isRestaurantOpenAt,
+} from '@restropilot/utils';
+import { Toast } from '@restropilot/ui';
 import {
   DietaryFilterSheet,
   LanguageSelectorSheet,
@@ -21,7 +27,14 @@ import {
 import { DishDetailBottomSheet } from '../components/menu/DishDetailBottomSheet';
 import { CartReviewSheet } from '../components/menu/CartReviewSheet';
 import { WelcomeExperienceView } from '../components/menu/WelcomeExperienceView';
+import { DiningSessionModal } from '../components/menu/DiningSessionModal';
+import { CustomerOrderTrackingSheet } from '../components/menu/CustomerOrderTrackingSheet';
 import { usePublicCustomerMenu } from '../services/publicMenuService';
+import {
+  CustomerOrderApiError,
+  customerOrderingTransport,
+  useCustomerOrderingSession,
+} from '../services/customerOrderingService';
 import {
   type AddCartSelectionInput,
   useCustomerCartStore,
@@ -60,10 +73,28 @@ export function CustomerQrLandingPage() {
   const [infoOpen, setInfoOpen] = React.useState(false);
   const [languageModalOpen, setLanguageModalOpen] = React.useState(false);
   const [filterOpen, setFilterOpen] = React.useState(false);
+  const [sessionModalOpen, setSessionModalOpen] = React.useState(false);
+  const [trackingOpen, setTrackingOpen] = React.useState(false);
+  const [justConfirmedOrderNumber, setJustConfirmedOrderNumber] = React.useState<string | null>(null);
 
   const [selectedDietaryTags, setSelectedDietaryTags] = React.useState<MenuDietaryTag[]>([]);
   const [availableOnly, setAvailableOnly] = React.useState(false);
   const [sortOrder, setSortOrder] = React.useState<MenuSortOrder>('default');
+
+  // Checkout submission state with client idempotency key per cart revision
+  const [orderInstructions, setOrderInstructions] = React.useState('');
+  const [checkoutIdemKey, setCheckoutIdemKey] = React.useState(() =>
+    createClientIdempotencyKey('qr')
+  );
+  const [isSubmittingOrder, setIsSubmittingOrder] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [requiresPriceConfirm, setRequiresPriceConfirm] = React.useState(false);
+  const [sendingRequest, setSendingRequest] = React.useState<ServiceRequestType | null>(null);
+  const [toast, setToast] = React.useState<{
+    title: string;
+    desc: string;
+    tone: 'success' | 'error' | 'info';
+  } | null>(null);
 
   const cartLines = useCustomerCartStore((s) => s.lines);
   const cartNotices = useCustomerCartStore((s) => s.notices);
@@ -76,12 +107,26 @@ export function CustomerQrLandingPage() {
   const clearCart = useCustomerCartStore((s) => s.clearCart);
   const dismissNotice = useCustomerCartStore((s) => s.dismissNotice);
   const revalidateWithMenu = useCustomerCartStore((s) => s.revalidateWithMenu);
+  const prepareDay10OrderPayload = useCustomerCartStore((s) => s.prepareDay10OrderPayload);
 
   const payload = data?.payload;
   const restaurant = payload?.restaurant;
   const table = payload?.table;
 
-  // Bind persisted language preference per restaurant cleanly
+  const ordering = useCustomerOrderingSession(
+    token,
+    restaurant?.publicKey ?? '',
+    table?.publicTableKey ?? '',
+    Boolean(payload?.status === 'VALID' && restaurant && table)
+  );
+
+  // Rotate checkout idempotency key when cart items change after a non-replay edit
+  React.useEffect(() => {
+    setCheckoutIdemKey(createClientIdempotencyKey('qr'));
+    setRequiresPriceConfirm(false);
+    setSubmitError(null);
+  }, [cartLines, orderInstructions]);
+
   React.useEffect(() => {
     if (!restaurant || languageInitializedForSlug === restaurant.publicSlug) return;
     const preferred = readStoredLanguage(
@@ -104,7 +149,6 @@ export function CustomerQrLandingPage() {
     }
   };
 
-  // Isolate and revalidate client cart whenever restaurant/table/menu payload updates
   React.useEffect(() => {
     if (payload?.status === 'VALID' && restaurant && table) {
       setCartContext(restaurant.publicKey, table.publicTableKey);
@@ -146,6 +190,8 @@ export function CustomerQrLandingPage() {
   );
 
   const totals = estimateCartTotals(cartLines, restaurant.taxEstimateConfig);
+  const trackedOrders = ordering.orderingState?.sessionData?.orders ?? [];
+  const activeServiceRequests = ordering.orderingState?.sessionData?.serviceRequests ?? [];
 
   const handleConfirmDish = (selection: AddCartSelectionInput, editingId?: string) => {
     if (editingId) {
@@ -168,6 +214,116 @@ export function CustomerQrLandingPage() {
     setCartOpen(false);
     setEditingCartLine(line);
     setSelectedDish(found);
+  };
+
+  const handleSubmitOrder = async (acceptPriceChange: boolean) => {
+    if (isSubmittingOrder || data.isStaleCache) return;
+    const credToken = ordering.storedCred?.sessionToken ?? ordering.orderingState?.sessionToken;
+    if (!credToken || ordering.orderingState?.status !== 'AUTHORIZED') {
+      setSessionModalOpen(true);
+      return;
+    }
+
+    setIsSubmittingOrder(true);
+    setSubmitError(null);
+    try {
+      const prepared = prepareDay10OrderPayload({
+        qrToken: token,
+        language,
+        isStaleData: data.isStaleCache,
+        menuRevision: payload.menuRevision ?? null,
+        taxConfig: restaurant.taxEstimateConfig,
+      });
+
+      const res = await customerOrderingTransport.submitCustomerOrder({
+        ...prepared,
+        sessionToken: credToken,
+        customerInstructions: orderInstructions.trim(),
+        idempotencyKey: checkoutIdemKey,
+        acceptPriceChange,
+      });
+
+      // Clear cart strictly after confirmed backend order persistence
+      clearCart();
+      setOrderInstructions('');
+      setRequiresPriceConfirm(false);
+      setCheckoutIdemKey(createClientIdempotencyKey('qr'));
+      setJustConfirmedOrderNumber(res.order.order_number);
+      setCartOpen(false);
+      await ordering.invalidateTracking();
+      setTrackingOpen(true);
+    } catch (err) {
+      if (err instanceof CustomerOrderApiError) {
+        if (err.code === 'PRICE_CHANGED') {
+          setRequiresPriceConfirm(true);
+          setSubmitError(err.message);
+          void refetch();
+        } else if (err.code === 'ITEM_UNAVAILABLE') {
+          setSubmitError(err.message);
+          void refetch();
+        } else if (err.code === 'SESSION_EXPIRED') {
+          ordering.clearCredential();
+          setCartOpen(false);
+          setSessionModalOpen(true);
+        } else {
+          setSubmitError(err.message);
+        }
+      } else {
+        setSubmitError(err instanceof Error ? err.message : 'Unable to submit order.');
+      }
+    } finally {
+      setIsSubmittingOrder(false);
+    }
+  };
+
+  const handleSendServiceRequest = async (requestType: ServiceRequestType) => {
+    const credToken = ordering.storedCred?.sessionToken ?? ordering.orderingState?.sessionToken;
+    if (!credToken || ordering.orderingState?.status !== 'AUTHORIZED') {
+      setSessionModalOpen(true);
+      return;
+    }
+    setSendingRequest(requestType);
+    try {
+      const res = await customerOrderingTransport.sendCustomerServiceRequest(
+        token,
+        credToken,
+        requestType
+      );
+      await ordering.invalidateTracking();
+      setToast({
+        title: res.duplicate ? 'Request already active' : 'Request sent to staff',
+        desc:
+          requestType === 'REQUEST_BILL'
+            ? 'Your server has been alerted for bill preparation.'
+            : 'Our team has been notified for your table.',
+        tone: 'success',
+      });
+    } catch (err) {
+      if (err instanceof CustomerOrderApiError && err.code === 'SESSION_EXPIRED') {
+        ordering.clearCredential();
+        setSessionModalOpen(true);
+      } else {
+        setToast({
+          title: 'Request could not be sent',
+          desc: err instanceof Error ? err.message : 'Try again shortly.',
+          tone: 'error',
+        });
+      }
+    } finally {
+      setSendingRequest(null);
+    }
+  };
+
+  const handleCancelOrder = async (orderId: string, reason: string) => {
+    const credToken = ordering.storedCred?.sessionToken ?? ordering.orderingState?.sessionToken;
+    if (!credToken) throw new Error('Dining session expired.');
+    await customerOrderingTransport.cancelCustomerOrder(token, credToken, orderId, reason);
+    await ordering.invalidateTracking();
+    setToast({
+      title: 'Order cancelled',
+      desc: 'Your order cancellation was recorded cleanly.',
+      tone: 'info',
+    });
   };
 
   const showWelcome = restaurant.showWelcomeScreen && !welcomeDismissed;
@@ -198,6 +354,16 @@ export function CustomerQrLandingPage() {
           onOpenInfoModal={() => setInfoOpen(true)}
           onOpenFilterModal={() => setFilterOpen(true)}
           onOpenCart={() => setCartOpen(true)}
+          onOpenOrders={() => {
+            setJustConfirmedOrderNumber(null);
+            setTrackingOpen(true);
+          }}
+          onOpenSessionModal={() => setSessionModalOpen(true)}
+          trackedOrdersCount={trackedOrders.length}
+          orderingState={ordering.orderingState}
+          activeServiceRequests={activeServiceRequests}
+          onSendServiceRequest={(type) => void handleSendServiceRequest(type)}
+          sendingServiceRequest={sendingRequest}
           onSelectDish={(item) => {
             setEditingCartLine(null);
             setSelectedDish(item);
@@ -239,6 +405,19 @@ export function CustomerQrLandingPage() {
         language={language}
         taxConfig={restaurant.taxEstimateConfig}
         isStaleCache={data.isStaleCache}
+        allowSpecialInstructions={restaurant.allowSpecialInstructions}
+        orderingStatus={ordering.orderingState?.status}
+        orderingMessage={ordering.orderingState?.message}
+        orderInstructions={orderInstructions}
+        onChangeOrderInstructions={setOrderInstructions}
+        isSubmittingOrder={isSubmittingOrder}
+        submitError={submitError}
+        requiresPriceConfirm={requiresPriceConfirm}
+        onOpenSessionAuth={() => {
+          setCartOpen(false);
+          setSessionModalOpen(true);
+        }}
+        onSubmitOrder={(acceptPrice) => void handleSubmitOrder(acceptPrice)}
         onIncrement={incrementQuantity}
         onDecrement={decrementQuantity}
         onEditLine={handleEditCartLine}
@@ -247,12 +426,46 @@ export function CustomerQrLandingPage() {
         onDismissNotice={dismissNotice}
       />
 
+      <DiningSessionModal
+        open={sessionModalOpen}
+        onClose={() => setSessionModalOpen(false)}
+        language={language}
+        tableDisplayName={table.displayName}
+        orderingState={ordering.orderingState}
+        onActivateSession={ordering.activateSession}
+        onRefreshState={() => void ordering.stateQuery.refetch()}
+        onAuthorized={() => {
+          setSessionModalOpen(false);
+          if (cartLines.length > 0) {
+            setCartOpen(true);
+          }
+        }}
+      />
+
+      <CustomerOrderTrackingSheet
+        open={trackingOpen}
+        onClose={() => setTrackingOpen(false)}
+        restaurantName={restaurant.publicName}
+        tableDisplayName={table.displayName}
+        sessionCode={ordering.orderingState?.sessionCode ?? ordering.storedCred?.sessionCode}
+        language={language}
+        orders={trackedOrders}
+        justConfirmedOrderNumber={justConfirmedOrderNumber}
+        isRefreshing={ordering.stateQuery.isFetching}
+        onRefresh={() => void ordering.stateQuery.refetch()}
+        onOrderMore={() => setTrackingOpen(false)}
+        onCancelOrder={handleCancelOrder}
+      />
+
       <RestaurantInfoSheet
         open={infoOpen}
         onClose={() => setInfoOpen(false)}
         menuData={payload}
         isRestaurantOpen={isRestaurantOpen}
         language={language}
+        activeRequests={activeServiceRequests}
+        canRequestAssistance={ordering.orderingState?.status !== 'ORDERING_DISABLED' && Boolean(ordering.orderingState)}
+        onSendAssistanceRequest={(type) => void handleSendServiceRequest(type)}
       />
 
       <LanguageSelectorSheet
@@ -279,6 +492,17 @@ export function CustomerQrLandingPage() {
           setSortOrder('default');
         }}
       />
+
+      {toast ? (
+        <div className="fixed bottom-20 right-4 z-50">
+          <Toast
+            title={toast.title}
+            description={toast.desc}
+            tone={toast.tone}
+            onClose={() => setToast(null)}
+          />
+        </div>
+      ) : null}
     </>
   );
 }

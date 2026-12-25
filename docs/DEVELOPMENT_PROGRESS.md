@@ -47,6 +47,15 @@
 - [x] `apps/admin-web`: Business Studio `/settings/customer-menu` controls, Hindi/Gujarati category & item translation editors, and Customer Menu Preview integration
 - [x] Documentation & Tests: `docs/CUSTOMER_DIGITAL_MENU.md`, unit/UI tests across `@restropilot/utils`, `@restropilot/validation`, `@restropilot/customer-web`, `@restropilot/admin-web`, and `tests/security/day9.integration.test.ts`
 
-## Scheduled Next (Day 10+)
+## Day 10: Customer Ordering & Live Order Management System (Completed)
 
-- [ ] Customer & waiter live ordering, dining session lifecycle, KDS transitions, transactional invoicing, direct UPI QR, and manual payment verification
+- [x] `20261221000100_day10_ordering_sessions_schema.sql` & `20261221000200_day10_ordering_rls_rpcs.sql`: extended `table_sessions`, `orders`, `order_items`, `order_status_history`, `restaurant_settings.ordering_settings`, added `dining_session_credentials`, `order_counters`, `order_item_addons`, `order_events`, `service_requests`, `public_order_tracking_signals`, and `order_rate_limits`; implemented single atomic pricing & idempotency engine (`day10_create_order_atomic`), staff/admin RPCs, and restricted customer ordering RPCs
+- [x] `supabase/functions/customer-ordering/index.ts`: rate-limited public POST gateway (`state`, `session`, `submit-order`, `track`, `cancel-order`, `service-request`) enforcing dining session credentials without exposing private order or tenant tables
+- [x] `@restropilot/types`, `@restropilot/permissions`, `@restropilot/utils`, `@restropilot/validation`, and `@restropilot/ui`: added `ordering` domain contracts, transition validators, session aggregators, notification Web Audio chime helper, `OrderStatusBadge`, `ServiceRequestBadge`, `OrderTicket`, and `NotificationDrawer`
+- [x] `apps/admin-web`: Live Order Command Center (`/orders`), Order Details (`/orders/:orderId`), Table Sessions (`/orders/sessions`, `/orders/sessions/:sessionId`), Manual Order Studio (`/orders/manual`), Service Request Center (`/orders/requests`), Order History (`/orders/history`), `/settings/orders` policy guard (`DISABLED` safe default), and live notification drawer
+- [x] `apps/waiter-pwa` & `apps/customer-web`: live waiter table sessions/order approval/service-request tabs + quick POS, customer dining PIN/session modal, idempotent checkout & price-change reconfirmation, live order tracking sheet, self-cancel window, and scoped Realtime signal updates
+- [x] Documentation & Tests: `docs/CUSTOMER_ORDER_MANAGEMENT.md`, unit/UI tests across `@restropilot/utils`, `@restropilot/validation`, `@restropilot/customer-web`, `@restropilot/admin-web`, and `tests/security/day10.integration.test.ts`
+
+## Scheduled Next (Day 11+)
+
+- [ ] Standalone Kitchen Display System (`apps/kitchen-display`), waiter shift workflows, automated inventory deduction, transactional GST invoicing, direct UPI QR verification, and sales reports

@@ -9,6 +9,7 @@ import type { Json } from '@restropilot/types/database';
 import type {
   BusinessProfileFormValues,
   CustomerMenuSettingsFormValues,
+  OrderingPolicySettingsValues,
 } from '@restropilot/validation';
 
 function getClient() {
@@ -332,31 +333,12 @@ export async function saveInvoiceSettings(
 
 export async function saveOrderSettings(
   restaurantId: string,
-  payload: {
-    dineInEnabled: boolean;
-    takeawayEnabled: boolean;
-    allowCustomerSelfOrder: boolean;
-    requireWaiterApproval: boolean;
-    allowCallWaiter: boolean;
-    allowBillRequest: boolean;
-    allowSpecialInstructions: boolean;
-    requireCancelApproval: boolean;
-    defaultPrepMinutes: number;
-  }
+  payload: OrderingPolicySettingsValues
 ) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
-  const { error } = await client.rpc('update_restaurant_order_settings', {
+  const { error } = await client.rpc('update_restaurant_ordering_policy', {
     p_restaurant_id: restaurantId,
-    p_dine_in_enabled: payload.dineInEnabled,
-    p_takeaway_enabled: payload.takeawayEnabled,
-    p_allow_customer_self_order: payload.allowCustomerSelfOrder,
-    p_require_waiter_approval: payload.requireWaiterApproval,
-    p_allow_call_waiter: payload.allowCallWaiter,
-    p_allow_bill_request: payload.allowBillRequest,
-    p_allow_special_instructions: payload.allowSpecialInstructions,
-    p_require_cancel_approval: payload.requireCancelApproval,
-    p_default_prep_minutes: payload.defaultPrepMinutes,
+    p_payload: payload as unknown as Json,
   });
   if (error) throw new Error(error.message);
 }

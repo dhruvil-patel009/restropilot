@@ -2,16 +2,22 @@ import { describe, expect, it } from 'vitest';
 import {
   cn,
   buildCartCustomizationSignature,
+  calculateSessionOrderTotals,
+  canTransitionOrderStatus,
+  createClientIdempotencyKey,
   detectMenuScheduleOverlaps,
   estimateCartTotals,
   formatCurrencyFromPaise,
+  formatOrderAgeLabel,
   generateBulkTableCodes,
+  getAllowedNextOrderStatuses,
   getQrCardDimensionsInches,
   isMenuItemAvailableAt,
   isMenuScheduleActiveAt,
   isRestaurantOpenAt,
   majorUnitsToPaise,
   normalizeCustomerMenuSettings,
+  normalizeOrderingSettings,
   normalizeQrCardSettings,
   paiseToMajorInput,
   resolveLocalizedMenuText,
@@ -307,5 +313,57 @@ describe('@restropilot/utils', () => {
     expect(totals.estimatedTaxPaise).toBe(1800);
     expect(totals.estimatedTotalPaise).toBe(37800);
     expect(totals.hasUnavailableItems).toBe(true);
+  });
+
+  it('enforces Day 10 ordering security defaults, state transitions, and session totals', () => {
+    const blocked = normalizeOrderingSettings({
+      qrOrderingEnabled: true,
+      diningAuthPolicy: 'DISABLED',
+    });
+    expect(blocked.qrOrderingEnabled).toBe(false);
+    expect(blocked.diningAuthPolicy).toBe('DISABLED');
+
+    const active = normalizeOrderingSettings(
+      {
+        qrOrderingEnabled: true,
+        diningAuthPolicy: 'STAFF_ACTIVATED_SESSION',
+        requireTablePinForSession: true,
+        maxQuantityPerItem: 99,
+      },
+      { dine_in_enabled: true, takeaway_enabled: false, default_prep_minutes: 18 }
+    );
+    expect(active.qrOrderingEnabled).toBe(true);
+    expect(active.diningAuthPolicy).toBe('STAFF_ACTIVATED_SESSION');
+    expect(active.requireTablePinForSession).toBe(true);
+    expect(active.maxQuantityPerItem).toBe(50); // clamped to policy max
+    expect(active.defaultPrepMinutes).toBe(18);
+
+    expect(canTransitionOrderStatus('PENDING', 'ACCEPTED')).toBe(true);
+    expect(canTransitionOrderStatus('PENDING', 'REJECTED')).toBe(true);
+    expect(canTransitionOrderStatus('PENDING', 'SERVED')).toBe(false);
+    expect(canTransitionOrderStatus('SERVED', 'CANCELLED')).toBe(false);
+    expect(getAllowedNextOrderStatuses('PREPARING')).toEqual(['READY', 'SERVED', 'CANCELLED']);
+    expect(getAllowedNextOrderStatuses('SERVED')).toEqual([]);
+
+    const keyA = createClientIdempotencyKey('cust');
+    const keyB = createClientIdempotencyKey('cust');
+    expect(keyA.startsWith('cust_')).toBe(true);
+    expect(keyA).not.toBe(keyB);
+
+    const now = new Date('2026-12-25T12:15:00Z');
+    expect(formatOrderAgeLabel('2026-12-25T12:14:40Z', now)).toBe('Just now');
+    expect(formatOrderAgeLabel('2026-12-25T12:03:00Z', now)).toBe('12m ago');
+
+    const sessionTotals = calculateSessionOrderTotals([
+      { id: 'o1', status: 'SERVED', subtotalPaise: 40000, estimatedTaxPaise: 2000, totalPaise: 42000 },
+      { id: 'o2', status: 'ACCEPTED', subtotalPaise: 20000, estimatedTaxPaise: 1000, totalPaise: 21000 },
+      { id: 'o3', status: 'REJECTED', subtotalPaise: 15000, estimatedTaxPaise: 750, totalPaise: 15750 },
+      { id: 'o4', status: 'CANCELLED', subtotalPaise: 10000, estimatedTaxPaise: 500, totalPaise: 10500 },
+    ]);
+    expect(sessionTotals.activeOrderCount).toBe(2);
+    expect(sessionTotals.subtotalPaise).toBe(60000);
+    expect(sessionTotals.estimatedTaxPaise).toBe(3000);
+    expect(sessionTotals.totalPaise).toBe(63000);
+    expect(sessionTotals.eligibleOrderIds).toEqual(['o1', 'o2']);
   });
 });

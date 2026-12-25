@@ -57,3 +57,8 @@ All Day 7 menu mutations enforce `public.has_permission(p_restaurant_id, 'menu.m
 
 - Admin Configuration & Translation RPCs (`restaurant.update` / `menu.manage`): `update_customer_menu_settings`, `update_menu_category_translations`, `update_menu_item_translations`
 - Public Menu Resolution RPC & Edge Function: `GET /functions/v1/public-menu?token=...` invokes `get_public_customer_menu_by_token(p_token, p_client_ip_hash)`, checks active restaurant/table/QR/menu status, returns localized public menu JSON + opaque `syncChannelKey` + `menuRevision`, and batch-signs `restaurant-assets` URLs server-side while stripping raw storage paths.
+
+## Day 10 Ordering, Dining Session & Service Request RPCs / Edge Function
+
+- Admin / Staff Session & Order RPCs: `update_restaurant_ordering_policy` (`restaurant.update`), `open_table_session` / `update_table_session_pin` / `close_table_session`, `submit_manual_order` (`order.create`), `transition_order_status` (optimistic `version` lock + `order.approve` / `order.status.update` / `order.cancel`), `transition_service_request` (`service_request.manage`), and `mark_notifications_read`.
+- Customer Ordering Edge Function & RPCs: `POST /functions/v1/customer-ordering` routes `state`, `session`, `submit-order`, `track`, `cancel-order`, and `service-request` via `service_role` to `get_public_ordering_state`, `establish_customer_dining_session`, `submit_customer_qr_order`, `get_customer_session_orders`, `cancel_customer_qr_order`, and `create_customer_service_request`. All pricing, availability, schedule checks, idempotency, and credential ownership checks execute in PostgreSQL.

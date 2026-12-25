@@ -47,3 +47,10 @@ See [RLS_POLICIES.md](RLS_POLICIES.md), [RBAC.md](RBAC.md), [EDGE_FUNCTIONS.md](
 - Private `menu_*`, `restaurants`, and `restaurant_settings` tables remain strictly inaccessible to `anon`; live updates propagate via `public_menu_sync_signals` mapped internally by `public_menu_sync_keys` (no client RLS policies).
 - Image URLs are batch-signed server-side inside the `public-menu` Edge Function using `service_role`, and internal storage bucket paths (`logoPath`, `coverPath`, `imagePath`, `storagePath`) are stripped before serializing the public JSON payload.
 - Client-side carts are scoped per `(publicRestaurantKey, publicTableKey)` and revalidated against live server menu payloads on load and revision bumps without silently substituting altered items or prices; actual order submission stays disabled until Day 10 server validation.
+
+## Day 10: Customer Ordering, Dining Sessions & Pricing Integrity
+
+- **Dining Session Gate (`DISABLED` Secure Default)**: Customer self-ordering stays blocked until an admin explicitly selects `STAFF_ACTIVATED_SESSION` (with optional 4–6 digit table PIN) or `SHORT_LIVED_QR_TOKEN`. Permanent table QR URLs alone cannot authorize unlimited remote ordering.
+- **Credential-Scoped Order Privacy**: Each customer device credential (`dining_session_credentials`) sees and cancels only orders carrying its `placed_credential_id`, preventing co-diners sharing a physical table from reading each other's order history.
+- **Server-Calculated Integer Paise Totals & Idempotency**: Both `submit_customer_qr_order` and `submit_manual_order` ignore tampered client totals, validate schedules/variants/add-ons inside `day10_create_order_atomic`, detect `PRICE_CHANGED` drifts, lock `order_counters` per restaurant (`ORD-XXXXXX`), and bind `idempotency_key` + SHA-256 `payload_hash` cleanly.
+- **Optimistic Concurrency & Scoped Realtime**: Staff status transitions require matching `version` checks to prevent conflicting simultaneous transitions; customer browsers subscribe only to opaque `public_order_tracking_signals` keys (`anon` cannot query `orders` or `table_sessions`).

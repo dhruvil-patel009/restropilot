@@ -40,7 +40,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { getSupabaseEnv } from '@restropilot/config';
-import { formatCurrencyFromPaise } from '@restropilot/utils';
+import { formatCurrencyFromPaise, formatOrderAgeLabel } from '@restropilot/utils';
 import {
   AppShell,
   Breadcrumb,
@@ -91,6 +91,13 @@ import { FloorsSectionsPage } from './pages/tables/FloorsSectionsPage';
 import { TableEditorPage } from './pages/tables/TableEditorPage';
 import { QrManagementPage } from './pages/tables/QrManagementPage';
 import { QrCardDesignerPage } from './pages/tables/QrCardDesignerPage';
+import { OrderCommandCenterPage } from './pages/orders/OrderCommandCenterPage';
+import { OrderDetailPage } from './pages/orders/OrderDetailPage';
+import { ManualOrderStudioPage } from './pages/orders/ManualOrderStudioPage';
+import { TableSessionsPage } from './pages/orders/TableSessionsPage';
+import { ServiceRequestsPage } from './pages/orders/ServiceRequestsPage';
+import { OrderHistoryPage } from './pages/orders/OrderHistoryPage';
+import { useOrderMutations, useOrderStudioBundle } from './hooks/useOrderData';
 
 interface AdminNavItem extends NavItem {
   requiredPermission?: Permission;
@@ -98,7 +105,7 @@ interface AdminNavItem extends NavItem {
 
 const NAV_ITEMS: AdminNavItem[] = [
   { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" />, requiredPermission: 'restaurant.read' },
-  { id: 'live-orders', label: 'Live Orders', icon: <ShoppingBag className="h-4 w-4" />, badge: 'Preview', requiredPermission: 'order.read' },
+  { id: 'live-orders', label: 'Live Orders', icon: <ShoppingBag className="h-4 w-4" />, requiredPermission: 'order.read' },
   { id: 'table-floor', label: 'Table Floor', icon: <Table2 className="h-4 w-4" />, requiredPermission: 'table.read' },
   { id: 'menu-studio', label: 'Menu Studio', icon: <UtensilsCrossed className="h-4 w-4" />, requiredPermission: 'menu.read' },
   { id: 'kitchen', label: 'Kitchen', icon: <ChefHat className="h-4 w-4" />, requiredPermission: 'kitchen.read' },
@@ -143,10 +150,22 @@ function AdminDashboard() {
   }, [visibleNavItems, activeNav]);
 
   const supabaseEnv = getSupabaseEnv(import.meta.env);
+  const { data: liveOrderData } = useOrderStudioBundle();
+  const orderMutations = useOrderMutations();
   const kpi = PREVIEW_KPI_BY_RANGE[dateRange];
   const activeNavItem = visibleNavItems.find((n) => n.id === activeNav) ?? visibleNavItems[0] ?? NAV_ITEMS[0]!;
   const maxRevenue = Math.max(...PREVIEW_WEEKLY_REVENUE.map((d) => d.amountPaise));
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const resolvedNotifications =
+    supabaseEnv.isConfigured && liveOrderData
+      ? liveOrderData.notifications.map((n) => ({
+          id: n.id,
+          title: n.title,
+          body: n.body,
+          timeLabel: formatOrderAgeLabel(n.createdAt),
+          isRead: n.isRead,
+        }))
+      : notifications;
+  const unreadCount = resolvedNotifications.filter((n) => !n.isRead).length;
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -170,6 +189,10 @@ function AdminDashboard() {
     }
     if (id === 'table-floor') {
       navigate('/tables');
+      return;
+    }
+    if (id === 'live-orders') {
+      navigate('/orders');
       return;
     }
     setActiveNav(id);
@@ -500,10 +523,15 @@ function AdminDashboard() {
       <NotificationDrawer
         open={notificationsOpen}
         onClose={() => setNotificationsOpen(false)}
-        items={notifications}
-        onMarkAllRead={() =>
-          setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })))
-        }
+        title={supabaseEnv.isConfigured ? 'Live Restaurant Alerts' : 'Notifications (Preview)'}
+        items={resolvedNotifications}
+        onMarkAllRead={() => {
+          if (supabaseEnv.isConfigured && liveOrderData) {
+            void orderMutations.markNotificationsRead.mutateAsync(undefined);
+          } else {
+            setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })));
+          }
+        }}
       />
 
       {noticeToast ? (
@@ -537,6 +565,22 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
   const displayName = profile?.fullName || user?.email?.split('@')[0] || 'Authenticated User';
   const verifiedRoleLabel = role ? ROLE_LABELS[role] : 'Authenticated';
   const supabaseEnv = getSupabaseEnv(import.meta.env);
+  const [notificationsOpen, setNotificationsOpen] = React.useState(false);
+  const { data: liveOrderData } = useOrderStudioBundle();
+  const orderMutations = useOrderMutations();
+
+  const liveNotifications = React.useMemo(
+    () =>
+      (liveOrderData?.notifications ?? []).map((n) => ({
+        id: n.id,
+        title: n.title,
+        body: n.body,
+        timeLabel: formatOrderAgeLabel(n.createdAt),
+        isRead: n.isRead,
+      })),
+    [liveOrderData?.notifications]
+  );
+  const unreadCount = liveNotifications.filter((n) => !n.isRead).length;
 
   const visibleNavItems = React.useMemo(
     () =>
@@ -550,7 +594,9 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
     ? 'menu-studio'
     : location.pathname.startsWith('/tables')
       ? 'table-floor'
-      : 'settings';
+      : location.pathname.startsWith('/orders')
+        ? 'live-orders'
+        : 'settings';
 
   return (
     <AppShell
@@ -563,11 +609,15 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
           navigate('/menu');
         } else if (id === 'table-floor') {
           navigate('/tables');
+        } else if (id === 'live-orders') {
+          navigate('/orders');
         } else {
           navigate('/dashboard');
         }
       }}
       sidebarSubtitle="Emerald Command"
+      onOpenNotifications={() => setNotificationsOpen(true)}
+      unreadNotifications={unreadCount}
       topbarLeft={
         <RestaurantSwitcher
           restaurants={eligibleMemberships.map((m) => ({
@@ -603,6 +653,13 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
       }
     >
       <div className="mx-auto max-w-7xl">{children}</div>
+      <NotificationDrawer
+        open={notificationsOpen}
+        onClose={() => setNotificationsOpen(false)}
+        title="Live Restaurant Alerts"
+        items={liveNotifications}
+        onMarkAllRead={() => void orderMutations.markNotificationsRead.mutateAsync(undefined)}
+      />
     </AppShell>
   );
 }
@@ -820,6 +877,76 @@ export default function App() {
           <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="table.read">
             <AdminSubpageShell>
               <TableEditorPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/orders"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="order.read">
+            <AdminSubpageShell>
+              <OrderCommandCenterPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/orders/sessions"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="order.read">
+            <AdminSubpageShell>
+              <TableSessionsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/orders/sessions/:sessionId"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="order.read">
+            <AdminSubpageShell>
+              <TableSessionsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/orders/manual"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="order.create">
+            <AdminSubpageShell>
+              <ManualOrderStudioPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/orders/requests"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="order.read">
+            <AdminSubpageShell>
+              <ServiceRequestsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/orders/history"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="order.read">
+            <AdminSubpageShell>
+              <OrderHistoryPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/orders/:orderId"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="order.read">
+            <AdminSubpageShell>
+              <OrderDetailPage />
             </AdminSubpageShell>
           </AuthorizedRoute>
         }

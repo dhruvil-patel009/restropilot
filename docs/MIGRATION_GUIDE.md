@@ -64,3 +64,12 @@ After pushing `20261219000100_day8_table_floor_qr_schema.sql`, `20261219000200_d
 2. Deploy `public-menu`: `pnpm exec supabase functions deploy public-menu --project-ref YOUR_PROJECT_REF`
 3. Confirm `VITE_CUSTOMER_APP_URL` matches your deployed `apps/customer-web` URL (local dev port is `3001` as configured in `.env.example` and `apps/customer-web/vite.config.ts`).
 
+### Day 10 Ordering Migrations & Edge Function
+
+After pushing `20261221000100_day10_ordering_sessions_schema.sql` and `20261221000200_day10_ordering_rls_rpcs.sql`:
+
+1. Push migrations cleanly: `pnpm exec supabase db push --remote` (note: both Day 9 `20261220000100` and Day 10 `20261221000100` + `20261221000200` must be applied in order).
+2. Regenerate remote database types into a UTF-8 temporary file (`pnpm exec supabase gen types typescript --remote | Set-Content -Encoding utf8 supabase/types.generated.tmp.ts`) and verify alignment with `packages/types/src/database.ts`.
+3. Deploy the customer ordering Edge Function: `pnpm exec supabase functions deploy customer-ordering --project-ref YOUR_PROJECT_REF` (and confirm `public-menu` & `resolve-qr-token` are deployed).
+4. In **Business Studio -> Order & Dining Policies (`/settings/orders`)**, explicitly enable QR self-ordering and choose `STAFF_ACTIVATED_SESSION` or `SHORT_LIVED_QR_TOKEN` before expecting guest QR checkout (defaults securely to `DISABLED`).
+

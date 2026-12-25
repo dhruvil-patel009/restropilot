@@ -23,11 +23,14 @@ export interface OrderTicketProps {
 }
 
 const ORDER_TONE: Record<OrderStatus, StatusTone> = {
+  PENDING: 'warning',
   NEW: 'info',
+  ACCEPTED: 'emerald',
   CONFIRMED: 'emerald',
-  PREPARING: 'warning',
+  PREPARING: 'info',
   READY: 'success',
   SERVED: 'neutral',
+  REJECTED: 'error',
   CANCELLED: 'error',
 };
 

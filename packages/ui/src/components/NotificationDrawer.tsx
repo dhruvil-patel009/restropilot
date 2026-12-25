@@ -13,6 +13,7 @@ export interface NotificationItem {
 export interface NotificationDrawerProps {
   open: boolean;
   onClose: () => void;
+  title?: string;
   items: NotificationItem[];
   onMarkAllRead?: () => void;
 }
@@ -20,6 +21,7 @@ export interface NotificationDrawerProps {
 export function NotificationDrawer({
   open,
   onClose,
+  title = 'Notifications',
   items,
   onMarkAllRead,
 }: NotificationDrawerProps) {
@@ -36,7 +38,7 @@ export function NotificationDrawer({
         <div className="flex items-center justify-between border-b px-5 py-4">
           <div className="flex items-center gap-2">
             <Bell className="h-4 w-4 text-primary" aria-hidden="true" />
-            <h2 className="font-heading text-base font-bold">Notifications (Preview)</h2>
+            <h2 className="font-heading text-base font-bold">{title}</h2>
           </div>
           <div className="flex items-center gap-2">
             {onMarkAllRead ? (

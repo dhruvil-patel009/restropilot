@@ -26,9 +26,11 @@ import {
 } from '@restropilot/types';
 import {
   DEFAULT_CUSTOMER_MENU_SETTINGS,
+  DEFAULT_ORDERING_SETTINGS,
   formatCurrencyFromPaise,
   isRestaurantOpenAt,
   normalizeCustomerMenuSettings,
+  normalizeOrderingSettings,
 } from '@restropilot/utils';
 import {
   brandingSettingsSchema,
@@ -36,6 +38,7 @@ import {
   customerMenuSettingsSchema,
   invoiceSettingsSchema,
   operatingDaySchema,
+  orderingPolicySettingsSchema,
   regionalSettingsSchema,
   specialHoursSchema,
   taxSettingsSchema,
@@ -163,15 +166,7 @@ export function SettingsStudioPage() {
     a4InvoiceEnabled: true,
   });
   const [orderForm, setOrderForm] = React.useState({
-    dineInEnabled: true,
-    takeawayEnabled: false,
-    allowCustomerSelfOrder: true,
-    requireWaiterApproval: true,
-    allowCallWaiter: true,
-    allowBillRequest: true,
-    allowSpecialInstructions: true,
-    requireCancelApproval: true,
-    defaultPrepMinutes: 15,
+    ...DEFAULT_ORDERING_SETTINGS,
   });
   const [notifForm, setNotifForm] = React.useState({
     notifyNewOrder: true,
@@ -250,17 +245,7 @@ export function SettingsStudioPage() {
       paperSize: (s?.paper_size as '58mm' | '80mm') ?? '80mm',
       a4InvoiceEnabled: s?.a4_invoice_enabled ?? true,
     });
-    setOrderForm({
-      dineInEnabled: s?.dine_in_enabled ?? true,
-      takeawayEnabled: s?.takeaway_enabled ?? false,
-      allowCustomerSelfOrder: s?.allow_customer_self_order ?? true,
-      requireWaiterApproval: s?.require_waiter_approval ?? true,
-      allowCallWaiter: s?.allow_call_waiter ?? true,
-      allowBillRequest: s?.allow_bill_request ?? true,
-      allowSpecialInstructions: s?.allow_special_instructions ?? true,
-      requireCancelApproval: s?.require_cancel_approval ?? true,
-      defaultPrepMinutes: s?.default_prep_minutes ?? 15,
-    });
+    setOrderForm(normalizeOrderingSettings(s?.ordering_settings, s));
     setNotifForm({
       notifyNewOrder: s?.notify_new_order ?? true,
       notifyWaiterRequest: s?.notify_waiter_request ?? true,
@@ -347,7 +332,8 @@ export function SettingsStudioPage() {
         const parsed = invoiceSettingsSchema.parse(invoiceForm);
         await m.saveInvoice.mutateAsync(parsed);
       } else if (section === 'orders') {
-        await m.saveOrders.mutateAsync(orderForm);
+        const parsed = orderingPolicySettingsSchema.parse(orderForm);
+        await m.saveOrders.mutateAsync(parsed);
       } else if (section === 'notifications') {
         await m.saveNotifications.mutateAsync(notifForm);
       } else if (section === 'customer-menu') {
@@ -772,16 +758,243 @@ export function SettingsStudioPage() {
         ) : null}
 
         {section === 'orders' ? (
-          <SettingsSection title="Order Preferences" description="Configuration for upcoming Day 8+ ordering workflows.">
-            <div className="space-y-3">
-              <PreferenceToggle label="Dine-In Service" checked={orderForm.dineInEnabled} disabled={!canEdit} onChange={(v) => { setOrderForm({ ...orderForm, dineInEnabled: v }); setDirty(true); }} />
-              <PreferenceToggle label="Customer QR Ordering" description="Requires active dining session or waiter approval." checked={orderForm.allowCustomerSelfOrder} disabled={!canEdit} onChange={(v) => { setOrderForm({ ...orderForm, allowCustomerSelfOrder: v }); setDirty(true); }} />
-              <PreferenceToggle label="Require Waiter Approval" checked={orderForm.requireWaiterApproval} disabled={!canEdit} onChange={(v) => { setOrderForm({ ...orderForm, requireWaiterApproval: v }); setDirty(true); }} />
-              <PreferenceToggle label="Allow Call Waiter Button" checked={orderForm.allowCallWaiter} disabled={!canEdit} onChange={(v) => { setOrderForm({ ...orderForm, allowCallWaiter: v }); setDirty(true); }} />
-              <PreferenceToggle label="Allow Request Bill Button" checked={orderForm.allowBillRequest} disabled={!canEdit} onChange={(v) => { setOrderForm({ ...orderForm, allowBillRequest: v }); setDirty(true); }} />
-              <div>
-                <label className="text-xs font-semibold">Default Preparation Time (Minutes)</label>
-                <input type="number" min={1} max={180} disabled={!canEdit} className="mt-1 h-9 w-32 rounded-md border bg-background px-3 text-sm" value={orderForm.defaultPrepMinutes} onChange={(e) => { setOrderForm({ ...orderForm, defaultPrepMinutes: Number(e.target.value) }); setDirty(true); }} />
+          <SettingsSection
+            title="Order & Dining Session Preferences"
+            description="Control QR ordering authorization, waiter approval, cancellation windows, quantity limits, prep estimates, and audio chimes."
+            action={
+              <Button size="sm" variant="secondary" onClick={() => navigate('/orders')}>
+                Open Live Orders
+              </Button>
+            }
+          >
+            <div className="space-y-5">
+              <div className="space-y-3">
+                <PreferenceToggle
+                  label="Dine-In Ordering Service"
+                  description="Required for both QR and waiter table ordering."
+                  checked={orderForm.dineInEnabled}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm({ ...orderForm, dineInEnabled: v });
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Enable Customer QR Ordering"
+                  description="Allows guests to submit self-orders when a valid dining session authorization policy is selected."
+                  checked={orderForm.qrOrderingEnabled}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm((p) => ({
+                      ...p,
+                      qrOrderingEnabled: v,
+                      diningAuthPolicy:
+                        v && p.diningAuthPolicy === 'DISABLED'
+                          ? 'STAFF_ACTIVATED_SESSION'
+                          : p.diningAuthPolicy,
+                    }));
+                    setDirty(true);
+                  }}
+                />
+              </div>
+
+              <div className="grid gap-4 rounded-xl border bg-muted/20 p-4 sm:grid-cols-2">
+                <div>
+                  <label className="text-xs font-semibold">Dining Session Authorization Policy</label>
+                  <select
+                    disabled={!canEdit}
+                    value={orderForm.diningAuthPolicy}
+                    onChange={(e) => {
+                      const policy = e.target.value as typeof orderForm.diningAuthPolicy;
+                      setOrderForm((p) => ({
+                        ...p,
+                        diningAuthPolicy: policy,
+                        qrOrderingEnabled: policy === 'DISABLED' ? false : p.qrOrderingEnabled,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    <option value="DISABLED">Disabled (QR Browse Only)</option>
+                    <option value="STAFF_ACTIVATED_SESSION">
+                      Staff Activated Session (Recommended)
+                    </option>
+                    <option value="SHORT_LIVED_QR_TOKEN">
+                      Short-Lived Expiring QR Token Credential
+                    </option>
+                  </select>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Prevents off-premise ordering from permanent QR URLs. Staff Activated requires an open table session first.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Session Credential Expiry (Minutes)</label>
+                  <input
+                    type="number"
+                    min={15}
+                    max={480}
+                    disabled={!canEdit}
+                    value={orderForm.sessionCredentialTtlMinutes}
+                    onChange={(e) => {
+                      setOrderForm({ ...orderForm, sessionCredentialTtlMinutes: Number(e.target.value) });
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <PreferenceToggle
+                  label="Require Staff Acceptance Before Kitchen Preparation"
+                  description="Customer QR orders start in Pending until Waiter/Manager accepts or rejects."
+                  checked={orderForm.requireWaiterApproval}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm({ ...orderForm, requireWaiterApproval: v });
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Require 4-Digit Table PIN on Session Join"
+                  description="When enabled, waiters share a session PIN so only seated guests can join the table."
+                  checked={orderForm.requireTablePinForSession}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm({ ...orderForm, requireTablePinForSession: v });
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Allow Additional Orders in Active Session"
+                  description="Guests can submit multiple rounds (Starters -> Mains -> Desserts) under one session."
+                  checked={orderForm.allowAdditionalOrders}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm({ ...orderForm, allowAdditionalOrders: v });
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Allow Customer Self-Cancel After Acceptance"
+                  description="Default off: guests may only cancel Pending orders inside the grace window."
+                  checked={orderForm.customerCanCancelAccepted}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm({ ...orderForm, customerCanCancelAccepted: v });
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Allow Special Cooking Instructions"
+                  checked={orderForm.allowSpecialInstructions}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm({ ...orderForm, allowSpecialInstructions: v });
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Allow Call Waiter Requests"
+                  checked={orderForm.allowCallWaiter}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm({ ...orderForm, allowCallWaiter: v });
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Allow Request Bill Alerts"
+                  description="Sends a live service alert to staff; invoices generate in Day 14."
+                  checked={orderForm.allowBillRequest}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm({ ...orderForm, allowBillRequest: v });
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Display Restaurant Dish Preparation Estimates"
+                  checked={orderForm.showPrepTimeEstimates}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm({ ...orderForm, showPrepTimeEstimates: v });
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Play Audio Chime on Incoming Orders"
+                  checked={orderForm.soundAlertNewOrder}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setOrderForm({ ...orderForm, soundAlertNewOrder: v });
+                    setDirty(true);
+                  }}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-4">
+                <div>
+                  <label className="text-xs font-semibold">Default Prep Time (Min)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={180}
+                    disabled={!canEdit}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                    value={orderForm.defaultPrepMinutes}
+                    onChange={(e) => {
+                      setOrderForm({ ...orderForm, defaultPrepMinutes: Number(e.target.value) });
+                      setDirty(true);
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold">Cancel Window (Min)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={30}
+                    disabled={!canEdit}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                    value={orderForm.customerCancelWindowMinutes}
+                    onChange={(e) => {
+                      setOrderForm({ ...orderForm, customerCancelWindowMinutes: Number(e.target.value) });
+                      setDirty(true);
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold">Max Qty / Dish</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={50}
+                    disabled={!canEdit}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                    value={orderForm.maxQuantityPerItem}
+                    onChange={(e) => {
+                      setOrderForm({ ...orderForm, maxQuantityPerItem: Number(e.target.value) });
+                      setDirty(true);
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold">Max Lines / Order</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    disabled={!canEdit}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                    value={orderForm.maxItemsPerOrder}
+                    onChange={(e) => {
+                      setOrderForm({ ...orderForm, maxItemsPerOrder: Number(e.target.value) });
+                      setDirty(true);
+                    }}
+                  />
+                </div>
               </div>
             </div>
           </SettingsSection>

@@ -63,17 +63,20 @@ export const SESSION_STATUSES = [
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
 
 export const ORDER_STATUSES = [
-  'NEW',
-  'CONFIRMED',
+  'PENDING',
+  'ACCEPTED',
   'PREPARING',
   'READY',
   'SERVED',
+  'REJECTED',
   'CANCELLED',
+  'NEW',
+  'CONFIRMED',
 ] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export const ORDER_SOURCES = ['CUSTOMER_QR', 'WAITER_MANUAL'] as const;
+export const ORDER_SOURCES = ['CUSTOMER_QR', 'WAITER', 'MANAGER', 'ADMIN', 'WAITER_MANUAL'] as const;
 
 export type OrderSource = (typeof ORDER_SOURCES)[number];
 
@@ -443,3 +446,4 @@ export interface MenuSelectionValidationResult {
 
 export * from './tables';
 export * from './customerMenu';
+export * from './ordering';

@@ -3,9 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PublicCustomerMenuPayload } from '@restropilot/types';
+import type { CustomerTrackedOrder, PublicCustomerMenuPayload } from '@restropilot/types';
 import { ThemeProvider } from '@restropilot/ui';
 import App from './App';
+import * as CustomerOrderingService from './services/customerOrderingService';
 import * as PublicMenuService from './services/publicMenuService';
 import { useCustomerCartStore } from './stores/useCustomerCartStore';
 
@@ -278,6 +279,10 @@ describe('customer-web Day 9 digital menu & cart system', () => {
       isStaleCache: false,
       isNetworkFailure: false,
     });
+    vi.spyOn(CustomerOrderingService.customerOrderingTransport, 'getOrderingState').mockResolvedValue({
+      status: 'ORDERING_DISABLED',
+      message: '',
+    });
 
     renderCustomerApp('/q/ValidOpaqueToken32CharactersLong_01');
 
@@ -322,10 +327,10 @@ describe('customer-web Day 9 digital menu & cart system', () => {
     expect(enabledAdd).not.toBeDisabled();
     fireEvent.click(enabledAdd!);
 
-    // 5. Open floating Cart Review sheet & verify Day 10 checkout readiness notice (zero fake submission)
+    // 5. Open floating Cart Review sheet & verify browse-only status when ordering disabled
     fireEvent.click(screen.getByRole('button', { name: /आपका कार्ट/i }));
     await waitFor(() => {
-      expect(screen.getByText(/ऑनलाइन ऑर्डरिंग Day 10 में शुरू होगी/i)).toBeInTheDocument();
+      expect(screen.getByText(/केवल मेन्यू देखने के लिए/i)).toBeInTheDocument();
     });
     expect(screen.getAllByText(/₹350\.00/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/₹367\.50/)).toBeInTheDocument(); // 5% GST estimated cleanly
@@ -381,5 +386,325 @@ describe('customer-web Day 9 digital menu & cart system', () => {
       expect(screen.getByRole('heading', { name: 'Updated QR Card Required' })).toBeInTheDocument();
     });
     expect(screen.getByText(/replaced with an updated card/i)).toBeInTheDocument();
+  });
+
+  it('authorizes dining PIN, submits idempotent QR order, clears cart after confirmation, and supports live tracking & assistance', async () => {
+    const base = buildValidMenuPayload();
+    vi.spyOn(PublicMenuService.publicMenuTransport, 'fetch').mockResolvedValue({
+      payload: buildValidMenuPayload({
+        restaurant: { ...base.restaurant!, showWelcomeScreen: false },
+      }),
+      isStaleCache: false,
+      isNetworkFailure: false,
+    });
+
+    let currentSessionAuthorized = false;
+    let currentOrders: CustomerTrackedOrder[] = [];
+
+    vi.spyOn(
+      CustomerOrderingService.customerOrderingTransport,
+      'getOrderingState'
+    ).mockImplementation(async () => {
+      if (!currentSessionAuthorized) {
+        return {
+          status: 'PIN_REQUIRED',
+          sessionCode: 'SES-000014',
+          message: 'Ask your server for the 4-digit table PIN.',
+        };
+      }
+      return {
+        status: 'AUTHORIZED',
+        sessionToken: 'cust_sess_token_001',
+        trackingChannelKey: 'track_chan_001',
+        sessionCode: 'SES-000014',
+        expiresAt: '2027-01-01T00:00:00Z',
+        message: 'Authorized',
+        sessionData: {
+          sessionStatus: 'ACTIVE',
+          sessionCode: 'SES-000014',
+          trackingChannelKey: 'track_chan_001',
+          orders: currentOrders,
+          serviceRequests: [],
+        },
+      };
+    });
+
+    const establishSpy = vi
+      .spyOn(CustomerOrderingService.customerOrderingTransport, 'establishDiningSession')
+      .mockImplementation(async (_qr, input) => {
+        if (input?.pin !== '4821') {
+          return { status: 'INVALID_PIN', message: 'Invalid table PIN.' };
+        }
+        currentSessionAuthorized = true;
+        return {
+          status: 'AUTHORIZED',
+          sessionToken: 'cust_sess_token_001',
+          trackingChannelKey: 'track_chan_001',
+          sessionCode: 'SES-000014',
+          expiresAt: '2027-01-01T00:00:00Z',
+          message: 'Authorized',
+          sessionData: {
+            sessionStatus: 'ACTIVE',
+            sessionCode: 'SES-000014',
+            trackingChannelKey: 'track_chan_001',
+            orders: [],
+            serviceRequests: [],
+          },
+        };
+      });
+
+    const submitSpy = vi
+      .spyOn(CustomerOrderingService.customerOrderingTransport, 'submitCustomerOrder')
+      .mockResolvedValue({
+        idempotentReplay: false,
+        order: {
+          id: 'ord-1',
+          order_number: 'ORD-000001',
+          status: 'PENDING',
+          subtotal_paise: 35000,
+          estimated_tax_paise: 1750,
+          total_paise: 36750,
+          estimated_prep_minutes: 18,
+          created_at: '2026-12-25T12:05:00Z',
+        },
+      });
+
+    renderCustomerApp('/q/Day10OrderToken32Characters_001');
+
+    // Add dish to cart
+    await waitFor(() => {
+      expect(screen.getAllByText('Paneer Tikka Masala').length).toBeGreaterThan(0);
+    });
+    const addButtons = screen.getAllByRole('button', { name: /Add to Cart/i });
+    fireEvent.click(addButtons[0]!);
+    await waitFor(() => {
+      expect(screen.getByText('Choose Spice Style')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Extra Butter Finish/i }));
+    const confirmAdd = screen
+      .getAllByRole('button', { name: /Add to Cart/i })
+      .find((b) => b.textContent?.includes('350.00'));
+    fireEvent.click(confirmAdd!);
+
+    // Open cart -> Start Table Session to Order (modal button) -> enter PIN
+    fireEvent.click(screen.getByRole('button', { name: /Your Cart/i }));
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole('button', { name: /Start Table Session to Order/i }).length
+      ).toBeGreaterThanOrEqual(2);
+    });
+    const cartAuthButtons = screen.getAllByRole('button', { name: /Start Table Session to Order/i });
+    fireEvent.click(cartAuthButtons[cartAuthButtons.length - 1]!);
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText('4-6 digit PIN')).toBeInTheDocument();
+    });
+    fireEvent.change(screen.getByPlaceholderText('4-6 digit PIN'), { target: { value: '4821' } });
+    fireEvent.click(screen.getByRole('button', { name: /Activate Dining Session/i }));
+
+    await waitFor(() => {
+      expect(establishSpy).toHaveBeenCalledWith(
+        'Day10OrderToken32Characters_001',
+        expect.objectContaining({ pin: '4821' })
+      );
+    });
+
+    // Update mocked orders after submission
+    currentOrders = [
+      {
+        id: 'ord-1',
+        orderNumber: 'ORD-000001',
+        status: 'PENDING',
+        source: 'CUSTOMER_QR',
+        currency: 'INR',
+        subtotalPaise: 35000,
+        estimatedTaxPaise: 1750,
+        totalPaise: 36750,
+        estimatedPrepMinutes: 18,
+        customerInstructions: 'Less spicy',
+        rejectionReason: null,
+        cancellationReason: null,
+        canCustomerCancel: true,
+        createdAt: '2026-12-25T12:05:00Z',
+        acceptedAt: null,
+        timeline: [
+          {
+            fromStatus: null,
+            toStatus: 'PENDING',
+            reason: null,
+            createdAt: '2026-12-25T12:05:00Z',
+          },
+        ],
+        items: [
+          {
+            id: 'oi-1',
+            menuItemId: 'item-paneer',
+            itemName: 'Paneer Tikka Masala',
+            variantName: 'Full',
+            quantity: 1,
+            unitBasePricePaise: 32000,
+            addonsUnitTotalPaise: 3000,
+            unitPricePaise: 35000,
+            lineTotalPaise: 35000,
+            specialInstructions: null,
+            addons: [
+              {
+                addonName: 'Extra Butter Finish',
+                groupName: 'Choose Spice Style',
+                pricePaise: 3000,
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    // Reopened cart allows placing order
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Place Order/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Place Order/i }));
+
+    await waitFor(() => {
+      expect(submitSpy).toHaveBeenCalledTimes(1);
+    });
+    expect(useCustomerCartStore.getState().lines).toHaveLength(0);
+
+    // Tracking modal automatically opens with ORD-000001 confirmation
+    await waitFor(() => {
+      expect(screen.getByText(/Order Placed! \(ORD-000001\)/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/1x Paneer Tikka Masala \(Full\)/i)).toBeInTheDocument();
+
+    // Test customer self-cancellation flow
+    const cancelSpy = vi
+      .spyOn(CustomerOrderingService.customerOrderingTransport, 'cancelCustomerOrder')
+      .mockResolvedValue({ cancelled: true, orderId: 'ord-1', orderNumber: 'ORD-000001' });
+
+    fireEvent.click(screen.getByRole('button', { name: /Cancel Order/i }));
+    await waitFor(() => {
+      expect(cancelSpy).toHaveBeenCalledWith(
+        'Day10OrderToken32Characters_001',
+        'cust_sess_token_001',
+        'ord-1',
+        expect.any(String)
+      );
+    });
+  });
+
+  it('requires customer confirmation when server reports menu price changes and supports assistance requests', async () => {
+    const base = buildValidMenuPayload();
+    vi.spyOn(PublicMenuService.publicMenuTransport, 'fetch').mockResolvedValue({
+      payload: buildValidMenuPayload({
+        restaurant: { ...base.restaurant!, showWelcomeScreen: false },
+      }),
+      isStaleCache: false,
+      isNetworkFailure: false,
+    });
+
+    vi.spyOn(CustomerOrderingService.customerOrderingTransport, 'getOrderingState').mockResolvedValue({
+      status: 'AUTHORIZED',
+      sessionToken: 'auto_sess_token_002',
+      trackingChannelKey: 'track_chan_002',
+      sessionCode: 'SES-000099',
+      expiresAt: '2027-01-01T00:00:00Z',
+      message: 'Authorized',
+      sessionData: {
+        sessionStatus: 'ACTIVE',
+        sessionCode: 'SES-000099',
+        trackingChannelKey: 'track_chan_002',
+        orders: [],
+        serviceRequests: [],
+      },
+    });
+
+    CustomerOrderingService.writeStoredDiningCredential('rest-key-a', 'tbl-key-04', {
+      sessionToken: 'auto_sess_token_002',
+      trackingChannelKey: 'track_chan_002',
+      sessionCode: 'SES-000099',
+      expiresAt: '2027-01-01T00:00:00Z',
+    });
+
+    // Trigger service request from menu action bar
+    const reqSpy = vi
+      .spyOn(CustomerOrderingService.customerOrderingTransport, 'sendCustomerServiceRequest')
+      .mockResolvedValue({
+        duplicate: false,
+        request: {
+          id: 'req-1',
+          request_type: 'CALL_WAITER',
+          status: 'PENDING',
+          created_at: '2026-12-25T12:10:00Z',
+        },
+      });
+
+    renderCustomerApp('/q/PriceChangeToken32Chars_002');
+
+    await waitFor(() => {
+      expect(screen.getByText(/Session SES-000099/i)).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Call Waiter/i }));
+    await waitFor(() => {
+      expect(reqSpy).toHaveBeenCalledWith(
+        'PriceChangeToken32Chars_002',
+        'auto_sess_token_002',
+        'CALL_WAITER'
+      );
+    });
+
+    // Add item and trigger PRICE_CHANGED rejection -> cart must NOT clear
+    const addButtons = screen.getAllByRole('button', { name: /Add to Cart/i });
+    fireEvent.click(addButtons[0]!);
+    await waitFor(() => {
+      expect(screen.getByText('Choose Spice Style')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Medium Masala/i }));
+    const confirmAdd = screen
+      .getAllByRole('button', { name: /Add to Cart/i })
+      .find((b) => b.textContent?.includes('320.00'));
+    fireEvent.click(confirmAdd!);
+
+    const submitSpy = vi
+      .spyOn(CustomerOrderingService.customerOrderingTransport, 'submitCustomerOrder')
+      .mockRejectedValueOnce(
+        new CustomerOrderingService.CustomerOrderApiError(
+          'PRICE_CHANGED',
+          'Prices updated on the server. Confirm before placing.',
+          409
+        )
+      )
+      .mockResolvedValueOnce({
+        idempotentReplay: false,
+        order: {
+          id: 'ord-2',
+          order_number: 'ORD-000002',
+          status: 'ACCEPTED',
+          subtotal_paise: 32000,
+          estimated_tax_paise: 1600,
+          total_paise: 33600,
+          estimated_prep_minutes: 15,
+          created_at: '2026-12-25T12:12:00Z',
+        },
+      });
+
+    fireEvent.click(screen.getByRole('button', { name: /Your Cart/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Place Order/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Place Order/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Prices updated on the server/i)).toBeInTheDocument();
+    });
+    expect(useCustomerCartStore.getState().lines).toHaveLength(1);
+
+    // Confirm updated prices -> retries with acceptPriceChange: true
+    fireEvent.click(screen.getByRole('button', { name: /Review & Confirm Updated Prices/i }));
+    await waitFor(() => {
+      expect(submitSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ acceptPriceChange: true })
+      );
+    });
+    expect(useCustomerCartStore.getState().lines).toHaveLength(0);
   });
 });

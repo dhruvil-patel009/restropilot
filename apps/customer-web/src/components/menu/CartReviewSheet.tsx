@@ -1,8 +1,10 @@
 import {
   AlertTriangle,
+  Check,
   Edit3,
   Minus,
   Plus,
+  ShieldCheck,
   ShoppingBag,
   Sparkles,
   Trash2,
@@ -12,6 +14,7 @@ import type {
   CartRevalidationNotice,
   CustomerCartItem,
   CustomerMenuLanguage,
+  CustomerOrderingStateResponse,
   PublicTaxEstimateConfig,
 } from '@restropilot/types';
 import { estimateCartTotals, formatCurrencyFromPaise } from '@restropilot/utils';
@@ -27,6 +30,16 @@ export interface CartReviewSheetProps {
   language: CustomerMenuLanguage;
   taxConfig?: PublicTaxEstimateConfig | null;
   isStaleCache: boolean;
+  allowSpecialInstructions?: boolean;
+  orderingStatus?: CustomerOrderingStateResponse['status'];
+  orderingMessage?: string;
+  orderInstructions?: string;
+  onChangeOrderInstructions?: (val: string) => void;
+  isSubmittingOrder?: boolean;
+  submitError?: string | null;
+  requiresPriceConfirm?: boolean;
+  onOpenSessionAuth?: () => void;
+  onSubmitOrder?: (acceptPriceChange: boolean) => void;
   onIncrement: (cartLineId: string) => void;
   onDecrement: (cartLineId: string) => void;
   onEditLine: (line: CustomerCartItem) => void;
@@ -44,6 +57,16 @@ export function CartReviewSheet({
   language,
   taxConfig,
   isStaleCache,
+  allowSpecialInstructions = true,
+  orderingStatus,
+  orderingMessage,
+  orderInstructions = '',
+  onChangeOrderInstructions,
+  isSubmittingOrder = false,
+  submitError = null,
+  requiresPriceConfirm = false,
+  onOpenSessionAuth,
+  onSubmitOrder,
   onIncrement,
   onDecrement,
   onEditLine,
@@ -53,6 +76,14 @@ export function CartReviewSheet({
 }: CartReviewSheetProps) {
   const t = getCustomerUiMessages(language);
   const totals = estimateCartTotals(lines, taxConfig);
+  const isAuthorized = orderingStatus === 'AUTHORIZED';
+  const needsSessionAuth =
+    orderingStatus === 'READY_TO_ACTIVATE' ||
+    orderingStatus === 'SESSION_REQUIRED' ||
+    orderingStatus === 'PIN_REQUIRED' ||
+    orderingStatus === 'INVALID_PIN';
+  const canPlaceNow =
+    isAuthorized && !isStaleCache && !totals.hasUnavailableItems && totals.activeItemCount > 0;
 
   return (
     <ResponsiveModal
@@ -218,6 +249,24 @@ export function CartReviewSheet({
             </div>
 
             {/* Pricing Totals & Optional GST Estimate */}
+            {/* Optional Kitchen Instructions */}
+            {allowSpecialInstructions && onChangeOrderInstructions ? (
+              <div>
+                <label className="text-xs font-semibold text-muted-foreground">
+                  {t.specialInstructions}
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={300}
+                  value={orderInstructions}
+                  onChange={(e) => onChangeOrderInstructions(e.target.value)}
+                  placeholder={t.orderInstructionsPlaceholder}
+                  className="mt-1 w-full rounded-xl border bg-background p-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              </div>
+            ) : null}
+
+            {/* Totals & Tax Summary */}
             <div className="space-y-2 rounded-2xl border bg-muted/25 p-4 text-sm">
               <div className="flex justify-between text-muted-foreground">
                 <span>{t.subtotal}</span>
@@ -242,22 +291,57 @@ export function CartReviewSheet({
               </div>
             </div>
 
-            {/* Honest Day 10 Unfinished Checkout Boundary */}
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200 space-y-1">
-              <p className="flex items-center gap-1.5 font-heading font-bold">
-                <Sparkles className="h-4 w-4 text-amber-600" aria-hidden="true" />
-                {t.checkoutPendingNoticeTitle}
-              </p>
-              <p className="leading-relaxed opacity-90">{t.checkoutPendingNoticeBody}</p>
-            </div>
+            {submitError ? (
+              <div className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 p-3 text-xs text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{submitError}</span>
+              </div>
+            ) : null}
+
+            {/* Contextual Checkout / Authorization / Browse-only Footer */}
+            {!isAuthorized && !needsSessionAuth ? (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200 space-y-1">
+                <p className="flex items-center gap-1.5 font-heading font-bold">
+                  <Sparkles className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                  {orderingMessage ? orderingMessage : t.checkoutPendingNoticeTitle}
+                </p>
+                <p className="leading-relaxed opacity-90">{t.checkoutPendingNoticeBody}</p>
+              </div>
+            ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <Button type="button" variant="ghost" onClick={onClearCart}>
+              <Button type="button" variant="ghost" onClick={onClearCart} disabled={isSubmittingOrder}>
                 {t.clearCart}
               </Button>
-              <Button type="button" onClick={onClose} className="bg-emeraldDeep text-white hover:bg-emerald-900">
-                {t.continueBrowsing}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" variant="outline" onClick={onClose} disabled={isSubmittingOrder}>
+                  {t.continueBrowsing}
+                </Button>
+                {needsSessionAuth && onOpenSessionAuth ? (
+                  <Button
+                    type="button"
+                    onClick={onOpenSessionAuth}
+                    className="bg-emeraldDeep text-white hover:bg-emerald-900"
+                  >
+                    <ShieldCheck className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                    {t.authorizeToOrder}
+                  </Button>
+                ) : isAuthorized && onSubmitOrder ? (
+                  <Button
+                    type="button"
+                    disabled={!canPlaceNow || isSubmittingOrder}
+                    onClick={() => onSubmitOrder(requiresPriceConfirm)}
+                    className="bg-emeraldDeep text-white hover:bg-emerald-900"
+                  >
+                    <Check className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                    {isSubmittingOrder
+                      ? t.placingOrder
+                      : requiresPriceConfirm
+                        ? t.confirmUpdatedPrices
+                        : `${t.placeOrder} · ${formatCurrencyFromPaise(totals.estimatedTotalPaise, currency)}`}
+                  </Button>
+                ) : null}
+              </div>
             </div>
           </>
         )}

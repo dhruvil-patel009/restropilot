@@ -131,3 +131,8 @@ export {
   QrCodeCardPreview,
   type QrCodeCardPreviewProps,
 } from './components/tables/QrCodeCardPreview';
+export {
+  ORDER_SOURCE_LABELS,
+  OrderStatusBadge,
+  ServiceRequestBadge,
+} from './components/orders/OrderStatusBadge';

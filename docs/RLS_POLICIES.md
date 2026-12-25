@@ -41,5 +41,10 @@ All helpers are `SECURITY DEFINER`, `SET search_path = public, pg_temp`, use `au
 | `qr_resolution_rate_limits` | *(none)* | All | Denied to all clients (`service_role` & `SECURITY DEFINER` only) |
 | `public_menu_sync_keys` | *(none)* | All | Denied to all clients (`service_role` & `SECURITY DEFINER` only) |
 | `public_menu_sync_signals` | `public_menu_sync_signals_select_public` | `SELECT` | `anon`, `authenticated` (opaque `channel_key` + `menu_revision` only; zero tenant/item columns) |
+| `dining_session_credentials` | *(none)* | All | Denied to all clients (`service_role` & `SECURITY DEFINER` only) |
+| `order_counters`, `order_rate_limits` | *(none)* | All | Denied to all clients (`service_role` & `SECURITY DEFINER` only) |
+| `order_item_addons`, `order_events` | `*_select_scoped` | `SELECT` | `order.read` or `kitchen.read` |
+| `service_requests` | `service_requests_select_scoped` | `SELECT` | `table.read` or `order.read` or `service_request.manage` |
+| `public_order_tracking_signals` | `public_order_tracking_signals_select` | `SELECT` | `anon`, `authenticated` (opaque `channel_key` + `order_revision` only; zero order/tenant columns) |
 
-Direct table `INSERT`, `UPDATE`, and `DELETE` remain denied by RLS; Day 6–9 settings, menu, translation, table, floor layout, status, and QR mutations execute exclusively inside audited `SECURITY DEFINER` RPCs. Public QR scans and customer menu fetches use the rate-limited `resolve-qr-token` and `public-menu` Edge Functions without granting anonymous access to private restaurant or menu tables.
+Direct table `INSERT`, `UPDATE`, and `DELETE` remain denied by RLS; Day 6–10 settings, menu, translation, table, QR, dining session, order, and service request mutations execute exclusively inside audited `SECURITY DEFINER` RPCs. Public QR scans, menus, and customer self-orders run through rate-limited Edge Functions (`resolve-qr-token`, `public-menu`, `customer-ordering`) without exposing private tenant tables or other guests' orders.
