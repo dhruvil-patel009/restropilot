@@ -303,6 +303,7 @@ export interface MenuCategory {
   createdAt: string;
   updatedAt: string;
   itemCount?: number;
+  translations?: Record<string, { name?: string; description?: string }>;
 }
 
 export interface MenuItemVariant {
@@ -315,6 +316,7 @@ export interface MenuItemVariant {
   sortOrder: number;
   isDefault: boolean;
   skuCode: string | null;
+  translations?: Record<string, { name?: string }>;
 }
 
 export interface MenuAddon {
@@ -327,6 +329,7 @@ export interface MenuAddon {
   isAvailable: boolean;
   sortOrder: number;
   deletedAt: string | null;
+  translations?: Record<string, { name?: string }>;
 }
 
 export interface MenuAddonGroup {
@@ -341,6 +344,7 @@ export interface MenuAddonGroup {
   isActive: boolean;
   deletedAt: string | null;
   addons: MenuAddon[];
+  translations?: Record<string, { name?: string; description?: string }>;
 }
 
 export interface MenuItemAddonGroupLink {
@@ -415,6 +419,7 @@ export interface MenuItem {
   addonGroupLinks: MenuItemAddonGroupLink[];
   images: MenuItemImage[];
   scheduleIds: string[];
+  translations?: Record<string, { name?: string; description?: string }>;
 }
 
 export interface MenuSelectionAddonSnapshot {
@@ -437,3 +442,4 @@ export interface MenuSelectionValidationResult {
 }
 
 export * from './tables';
+export * from './customerMenu';

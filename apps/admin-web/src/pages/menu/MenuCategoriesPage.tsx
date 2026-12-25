@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { usePermissions } from '@restropilot/auth';
 import { hasPermission } from '@restropilot/permissions';
-import type { MenuCategory } from '@restropilot/types';
+import type { MenuCategory, MenuTranslationMap } from '@restropilot/types';
 import { cn, slugify } from '@restropilot/utils';
 import { menuCategoryFormSchema } from '@restropilot/validation';
 import {
@@ -87,6 +87,8 @@ export function MenuCategoriesPage() {
     name: '',
     slug: '',
     description: '',
+    hiName: '',
+    guName: '',
     parentCategoryId: '' as string,
     imagePath: null as string | null,
     imageUrl: null as string | null,
@@ -164,6 +166,8 @@ export function MenuCategoriesPage() {
       name: '',
       slug: '',
       description: '',
+      hiName: '',
+      guName: '',
       parentCategoryId: parentId ?? '',
       imagePath: null,
       imageUrl: null,
@@ -180,6 +184,8 @@ export function MenuCategoriesPage() {
       name: cat.name,
       slug: cat.slug,
       description: cat.description ?? '',
+      hiName: cat.translations?.hi?.name ?? '',
+      guName: cat.translations?.gu?.name ?? '',
       parentCategoryId: cat.parentCategoryId ?? '',
       imagePath: cat.imagePath,
       imageUrl: cat.imageUrl ?? null,
@@ -225,10 +231,45 @@ export function MenuCategoriesPage() {
         isActive: form.isActive,
       });
 
-      await mutations.saveCategory.mutateAsync({
+      const savedCategoryId = await mutations.saveCategory.mutateAsync({
         values: parsed,
         previousImagePath: editingCat?.imagePath ?? null,
       });
+
+      const resolvedCategoryId =
+        typeof savedCategoryId === 'string' && savedCategoryId ? savedCategoryId : editingCat?.id;
+      const translationsPayload: MenuTranslationMap = {};
+      if (form.hiName.trim()) {
+        translationsPayload.hi = {
+          ...(editingCat?.translations?.hi ?? {}),
+          name: form.hiName.trim(),
+        };
+      } else if (editingCat?.translations?.hi?.description) {
+        translationsPayload.hi = { description: editingCat.translations.hi.description };
+      }
+      if (form.guName.trim()) {
+        translationsPayload.gu = {
+          ...(editingCat?.translations?.gu ?? {}),
+          name: form.guName.trim(),
+        };
+      } else if (editingCat?.translations?.gu?.description) {
+        translationsPayload.gu = { description: editingCat.translations.gu.description };
+      }
+      const hadExistingNames =
+        Boolean(editingCat?.translations?.hi?.name) || Boolean(editingCat?.translations?.gu?.name);
+      const hasNewNames = Boolean(form.hiName.trim()) || Boolean(form.guName.trim());
+
+      if (
+        resolvedCategoryId &&
+        mutations.saveCategoryTranslations &&
+        (hasNewNames || hadExistingNames)
+      ) {
+        await mutations.saveCategoryTranslations.mutateAsync({
+          categoryId: resolvedCategoryId,
+          translations: translationsPayload,
+        });
+      }
+
       setModalOpen(false);
       setToast({
         title: editingCat ? 'Category updated' : 'Category created',
@@ -575,6 +616,27 @@ export function MenuCategoriesPage() {
               placeholder="Short menu subtitle shown to guests..."
               className="mt-1 w-full rounded-md border bg-background p-2.5 text-sm"
             />
+          </div>
+
+          <div className="grid gap-3 rounded-xl border bg-muted/20 p-3 sm:grid-cols-2">
+            <div>
+              <label className="text-xs font-semibold">Hindi Name (हिन्दी — Optional)</label>
+              <input
+                value={form.hiName}
+                onChange={(e) => setForm((p) => ({ ...p, hiName: e.target.value }))}
+                placeholder="e.g. गुजराती थाली"
+                className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold">Gujarati Name (ગુજરાતી — Optional)</label>
+              <input
+                value={form.guName}
+                onChange={(e) => setForm((p) => ({ ...p, guName: e.target.value }))}
+                placeholder="e.g. ગુજરાતી થાળી"
+                className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+              />
+            </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">

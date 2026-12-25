@@ -40,3 +40,10 @@ See [RLS_POLICIES.md](RLS_POLICIES.md), [RBAC.md](RBAC.md), [EDGE_FUNCTIONS.md](
 - Production QR link generation (`buildPublicTableQrUrl`) rejects empty, `http://`, and `localhost` `VITE_CUSTOMER_APP_URL` configurations when `VITE_APP_ENV=production`.
 - Granular permissions split live floor status operations (`table.status.update` including `WAITER`) from destructive spatial/QR controls (`table.layout.manage` and `table.qr.manage` restricted to `RESTAURANT_ADMIN` and `MANAGER`).
 - `resolve_public_table_qr` + `resolve-qr-token` enforce IP and token rate limits (`qr_resolution_rate_limits`), confirm restaurant `ACTIVE`, table active, and QR active statuses, never expose table operational status/capacity/staff data publicly, and sign `logo_path` server-side only on valid scans.
+
+## Day 9: Customer Digital Menu Public Data Security
+
+- `get_public_customer_menu_by_token` and `GET /functions/v1/public-menu` resolve customer menus solely from an active opaque QR token while filtering out archived/hidden categories, unavailable hidden dishes, private internal notes, `gstin`, bank/UPI payment settings, inventory, staff memberships, and audit logs.
+- Private `menu_*`, `restaurants`, and `restaurant_settings` tables remain strictly inaccessible to `anon`; live updates propagate via `public_menu_sync_signals` mapped internally by `public_menu_sync_keys` (no client RLS policies).
+- Image URLs are batch-signed server-side inside the `public-menu` Edge Function using `service_role`, and internal storage bucket paths (`logoPath`, `coverPath`, `imagePath`, `storagePath`) are stripped before serializing the public JSON payload.
+- Client-side carts are scoped per `(publicRestaurantKey, publicTableKey)` and revalidated against live server menu payloads on load and revision bumps without silently substituting altered items or prices; actual order submission stays disabled until Day 10 server validation.

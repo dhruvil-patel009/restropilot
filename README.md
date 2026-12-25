@@ -10,7 +10,7 @@ RestroPilot is a modern multi-tenant restaurant management system featuring QR-b
 
 Designed for restaurants, cafés, fast-food shops and dining halls, RestroPilot connects the entire dining experience through a single restaurant-scoped backend.
 
-> **Project status:** Day 8 complete (Table Management, Interactive Floor Studio, Multilingual Branded QR Card Designer, and Rate-Limited Opaque Public QR Resolution in `apps/admin-web` and `apps/customer-web`). Builds atop Day 7 Menu Studio and earlier RBAC/Settings foundations. Next operational modules (customer digital menu browsing, live customer/waiter ordering, KDS transitions, invoicing, payments, inventory) arrive starting Day 9. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md), [docs/MENU_MANAGEMENT.md](docs/MENU_MANAGEMENT.md), [docs/TABLE_AND_FLOOR_STUDIO.md](docs/TABLE_AND_FLOOR_STUDIO.md), and [docs/QR_SYSTEM.md](docs/QR_SYSTEM.md).
+> **Project status:** Day 9 complete (Mobile-first Customer Digital Menu, EN/HI/GU Multilingual Support, Table-Scoped Persistent Cart with Price/Availability Revalidation, Scoped Public Realtime Projection, and Admin Customer Menu Customization). Builds atop Day 8 Table/Floor/QR Studio and Day 7 Menu Studio foundations. Live customer/waiter ordering, KDS transitions, invoicing, and payment settlement begin in Day 10+. See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md), [docs/CUSTOMER_DIGITAL_MENU.md](docs/CUSTOMER_DIGITAL_MENU.md), [docs/MENU_MANAGEMENT.md](docs/MENU_MANAGEMENT.md), [docs/TABLE_AND_FLOOR_STUDIO.md](docs/TABLE_AND_FLOOR_STUDIO.md), and [docs/QR_SYSTEM.md](docs/QR_SYSTEM.md).
 
 ## Contents
 

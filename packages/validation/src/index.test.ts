@@ -3,12 +3,15 @@ import {
   bulkCreateTablesFormSchema,
   businessProfileSchema,
   createRestaurantInputSchema,
+  customerMenuSettingsSchema,
+  customerSpecialInstructionSchema,
   invoiceSettingsSchema,
   manageRestaurantStatusSchema,
   menuAddonGroupFormSchema,
   menuCategoryFormSchema,
   menuItemFormSchema,
   menuScheduleFormSchema,
+  menuTranslationsMapSchema,
   orderStatusSchema,
   paymentMethodSchema,
   qrCardSettingsSchema,
@@ -339,5 +342,31 @@ describe('@restropilot/validation', () => {
         showTableCode: true,
       })
     ).toThrow();
+  });
+
+  it('validates Day 9 customer menu settings, translation maps, and instructions', () => {
+    const valid = customerMenuSettingsSchema.parse({
+      isPublicMenuEnabled: true,
+      showWelcomeScreen: true,
+      welcomeMessage: 'Warm welcome to our kitchen',
+      defaultLanguage: 'gu',
+      supportedLanguages: ['en', 'gu'],
+      displayStyle: 'LIST',
+      promotionalBannerEnabled: true,
+      promotionalBannerText: 'Special Gujarati Thali Lunch',
+    });
+    expect(valid.defaultLanguage).toBe('gu');
+    expect(valid.displayStyle).toBe('LIST');
+
+    expect(() =>
+      customerMenuSettingsSchema.parse({ supportedLanguages: [] })
+    ).toThrow();
+
+    const trans = menuTranslationsMapSchema.parse({
+      hi: { name: 'दाल मखनी', description: 'धीमी आंच पर पकी दाल' },
+    });
+    expect(trans.hi?.name).toBe('दाल मखनी');
+
+    expect(() => customerSpecialInstructionSchema.parse('a'.repeat(250))).toThrow();
   });
 });

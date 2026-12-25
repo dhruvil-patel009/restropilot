@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth, useTenant } from '@restropilot/auth';
-import type { MenuItemAvailabilityStatus } from '@restropilot/types';
+import type { MenuItemAvailabilityStatus, MenuTranslationMap } from '@restropilot/types';
 import {
   archiveMenuAddonGroup,
   archiveMenuCategory,
@@ -13,7 +13,9 @@ import {
   restoreMenuCategory,
   saveMenuAddonGroup,
   saveMenuCategory,
+  saveMenuCategoryTranslations,
   saveMenuItemFull,
+  saveMenuItemTranslations,
   saveMenuSchedule,
   seedStarterCategoriesForRestaurant,
   toggleMenuSchedule,
@@ -112,6 +114,16 @@ export function useMenuMutations() {
     }),
     seedStarterCategories: useMutation({
       mutationFn: () => seedStarterCategoriesForRestaurant(activeRestaurantId!),
+      onSuccess: invalidate,
+    }),
+    saveItemTranslations: useMutation({
+      mutationFn: (args: { itemId: string; translations: MenuTranslationMap }) =>
+        saveMenuItemTranslations(activeRestaurantId!, args.itemId, args.translations),
+      onSuccess: invalidate,
+    }),
+    saveCategoryTranslations: useMutation({
+      mutationFn: (args: { categoryId: string; translations: MenuTranslationMap }) =>
+        saveMenuCategoryTranslations(activeRestaurantId!, args.categoryId, args.translations),
       onSuccess: invalidate,
     }),
   };

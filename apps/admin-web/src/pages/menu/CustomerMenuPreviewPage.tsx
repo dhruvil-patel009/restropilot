@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { Clock } from 'lucide-react';
+import { Clock, Settings, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { isRestaurantOpenAt } from '@restropilot/utils';
 import {
   Card,
@@ -12,6 +13,7 @@ import { MenuStudioHeader } from '../../components/menu/MenuStudioHeader';
 import { useMenuStudioBundle } from '../../hooks/useMenuData';
 
 export function CustomerMenuPreviewPage() {
+  const navigate = useNavigate();
   const { data, isLoading, error, refetch } = useMenuStudioBundle();
   const [simulatedIso, setSimulatedIso] = React.useState<string>('');
 
@@ -53,6 +55,14 @@ export function CustomerMenuPreviewPage() {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate('/settings/customer-menu')}
+              className="inline-flex items-center gap-1 rounded-md border bg-background px-2.5 py-1 text-xs font-semibold hover:border-primary"
+            >
+              <Settings className="h-3.5 w-3.5 text-primary" />
+              Customer Menu Settings
+            </button>
             <input
               type="datetime-local"
               aria-label="Simulate preview date and time"
@@ -72,6 +82,17 @@ export function CustomerMenuPreviewPage() {
           </div>
         </CardContent>
       </Card>
+
+      {data.customerMenuConfig?.promotionalBannerEnabled &&
+      data.customerMenuConfig?.promotionalBannerText ? (
+        <div
+          className="flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-sm"
+          style={{ backgroundColor: data.branding.accentColor }}
+        >
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Promotional Banner: {data.customerMenuConfig.promotionalBannerText}</span>
+        </div>
+      ) : null}
 
       <CustomerMenuPreviewSurface
         restaurantName={data.restaurant.name}

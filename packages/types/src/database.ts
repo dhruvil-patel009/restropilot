@@ -276,6 +276,7 @@ export interface Database {
         onboarding_step: number;
         onboarding_completed_at: string | null;
         qr_card_settings: Json;
+        customer_menu_settings: Json;
         version: number;
         created_at: string;
         updated_at: string;
@@ -322,6 +323,7 @@ export interface Database {
         icon_name: string | null;
         sort_order: number;
         is_active: boolean;
+        translations: Json;
         version: number;
         deleted_at: string | null;
         created_at: string;
@@ -353,6 +355,7 @@ export interface Database {
         tax_category_name: string | null;
         tax_rate_bps_override: number | null;
         image_path: string | null;
+        translations: Json;
         version: number;
         deleted_at: string | null;
         created_at: string;
@@ -368,6 +371,7 @@ export interface Database {
         sort_order: number;
         is_default: boolean;
         sku_code: string | null;
+        translations: Json;
         created_at: string;
         updated_at: string;
       }>;
@@ -381,6 +385,7 @@ export interface Database {
         max_selections: number;
         sort_order: number;
         is_active: boolean;
+        translations: Json;
         deleted_at: string | null;
         created_at: string;
         updated_at: string;
@@ -394,6 +399,7 @@ export interface Database {
         is_veg: boolean;
         is_available: boolean;
         sort_order: number;
+        translations: Json;
         deleted_at: string | null;
         created_at: string;
         updated_at: string;
@@ -768,6 +774,15 @@ export interface Database {
         permission: string;
         created_at: string;
       }>;
+      public_menu_sync_keys: TableDef<{
+        restaurant_id: string;
+        channel_key: string;
+      }>;
+      public_menu_sync_signals: TableDef<{
+        channel_key: string;
+        menu_revision: number;
+        updated_at: string;
+      }>;
     };
     Views: Record<string, never>;
     Functions: {
@@ -1136,6 +1151,37 @@ export interface Database {
         Returns: Json;
       };
       resolve_public_table_qr: {
+        Args: {
+          p_token: string;
+          p_client_ip_hash?: string | null;
+        };
+        Returns: Json;
+      };
+      update_customer_menu_settings: {
+        Args: {
+          p_restaurant_id: string;
+          p_settings: Json;
+        };
+        Returns: Json;
+      };
+      update_menu_category_translations: {
+        Args: {
+          p_restaurant_id: string;
+          p_category_id: string;
+          p_translations?: Json;
+        };
+        Returns: Json;
+      };
+      update_menu_item_translations: {
+        Args: {
+          p_restaurant_id: string;
+          p_item_id: string;
+          p_translations?: Json;
+          p_variant_translations?: Json;
+        };
+        Returns: Json;
+      };
+      get_public_customer_menu_by_token: {
         Args: {
           p_token: string;
           p_client_ip_hash?: string | null;

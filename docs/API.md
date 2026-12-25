@@ -52,3 +52,8 @@ All Day 7 menu mutations enforce `public.has_permission(p_restaurant_id, 'menu.m
 - Table & Layout RPCs: `save_restaurant_table`, `bulk_create_restaurant_tables`, `duplicate_restaurant_table`, `archive_restaurant_table`, `restore_restaurant_table`, `save_floor_layout` (optimistic locking on `restaurant_floors.version`), `update_table_status` & `bulk_update_table_status` (`table.status.update`)
 - QR Lifecycle & Card Studio RPCs (`table.qr.manage`): `regenerate_table_qr`, `set_table_qr_active`, `bulk_generate_table_qrs`, `update_qr_card_settings`
 - Public Scoped Token Resolution: `GET /functions/v1/resolve-qr-token?token=...` (calls `resolve_public_table_qr`, applies IP/token rate limiting, signs restaurant logo URL only for `VALID` responses)
+
+## Day 9 Customer Digital Menu RPCs & Edge Function
+
+- Admin Configuration & Translation RPCs (`restaurant.update` / `menu.manage`): `update_customer_menu_settings`, `update_menu_category_translations`, `update_menu_item_translations`
+- Public Menu Resolution RPC & Edge Function: `GET /functions/v1/public-menu?token=...` invokes `get_public_customer_menu_by_token(p_token, p_client_ip_hash)`, checks active restaurant/table/QR/menu status, returns localized public menu JSON + opaque `syncChannelKey` + `menuRevision`, and batch-signs `restaurant-assets` URLs server-side while stripping raw storage paths.

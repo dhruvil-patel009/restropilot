@@ -143,6 +143,12 @@ export function MenuItemEditorPage() {
   const [addonLinks, setAddonLinks] = React.useState<AddonLinkDraft[]>([]);
   const [images, setImages] = React.useState<MenuImageDraft[]>([]);
   const [scheduleIds, setScheduleIds] = React.useState<string[]>([]);
+  const [translations, setTranslations] = React.useState({
+    hiName: '',
+    hiDescription: '',
+    guName: '',
+    guDescription: '',
+  });
 
   const [toast, setToast] = React.useState<{
     title: string;
@@ -243,6 +249,12 @@ export function MenuItemEditorPage() {
       }))
     );
     setScheduleIds(existingItem.scheduleIds);
+    setTranslations({
+      hiName: existingItem.translations?.hi?.name ?? '',
+      hiDescription: existingItem.translations?.hi?.description ?? '',
+      guName: existingItem.translations?.gu?.name ?? '',
+      guDescription: existingItem.translations?.gu?.description ?? '',
+    });
     setSlugTouched(true);
     setDirty(false);
   }, [data, isNew, existingItem, topCategories, activeCategories]);
@@ -397,6 +409,36 @@ export function MenuItemEditorPage() {
         values: parsed,
         removedImagePaths,
       });
+
+      const targetItemId = existingItem?.id ?? saved?.id;
+      const hasTranslations =
+        translations.hiName.trim() ||
+        translations.hiDescription.trim() ||
+        translations.guName.trim() ||
+        translations.guDescription.trim();
+      if (targetItemId && hasTranslations && 'saveItemTranslations' in mutations && mutations.saveItemTranslations) {
+        await mutations.saveItemTranslations.mutateAsync({
+          itemId: targetItemId,
+          translations: {
+            ...(translations.hiName.trim() || translations.hiDescription.trim()
+              ? {
+                  hi: {
+                    name: translations.hiName.trim(),
+                    description: translations.hiDescription.trim(),
+                  },
+                }
+              : {}),
+            ...(translations.guName.trim() || translations.guDescription.trim()
+              ? {
+                  gu: {
+                    name: translations.guName.trim(),
+                    description: translations.guDescription.trim(),
+                  },
+                }
+              : {}),
+          },
+        });
+      }
 
       setDirty(false);
       setRemovedImagePaths([]);
@@ -1237,6 +1279,64 @@ export function MenuItemEditorPage() {
                     })}
                   </div>
                 )}
+              </div>
+            </div>
+          </SettingsSection>
+
+          {/* Section 8: Multilingual Customer Menu Translations */}
+          <SettingsSection
+            title="8. Hindi & Gujarati Translations (Optional)"
+            description="Customer Digital Menu displays localized dish names & descriptions when selected, falling back to English when left blank."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
+                <p className="text-xs font-bold text-foreground">हिन्दी (Hindi)</p>
+                <input
+                  disabled={!canManage}
+                  value={translations.hiName}
+                  onChange={(e) => {
+                    setTranslations((p) => ({ ...p, hiName: e.target.value }));
+                    setDirty(true);
+                  }}
+                  placeholder="डिश का नाम (उदा. पनीर टिक्का मसाला)"
+                  className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                />
+                <textarea
+                  disabled={!canManage}
+                  rows={2}
+                  value={translations.hiDescription}
+                  onChange={(e) => {
+                    setTranslations((p) => ({ ...p, hiDescription: e.target.value }));
+                    setDirty(true);
+                  }}
+                  placeholder="डिश का विवरण (वैकल्पिक)"
+                  className="w-full rounded-md border bg-background p-2 text-xs"
+                />
+              </div>
+
+              <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
+                <p className="text-xs font-bold text-foreground">ગુજરાતી (Gujarati)</p>
+                <input
+                  disabled={!canManage}
+                  value={translations.guName}
+                  onChange={(e) => {
+                    setTranslations((p) => ({ ...p, guName: e.target.value }));
+                    setDirty(true);
+                  }}
+                  placeholder="વાનગીનું નામ (દા.ત. પનીર ટિક્કા મસાલા)"
+                  className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                />
+                <textarea
+                  disabled={!canManage}
+                  rows={2}
+                  value={translations.guDescription}
+                  onChange={(e) => {
+                    setTranslations((p) => ({ ...p, guDescription: e.target.value }));
+                    setDirty(true);
+                  }}
+                  placeholder="વાનગીની વિગત (વૈકલ્પિક)"
+                  className="w-full rounded-md border bg-background p-2 text-xs"
+                />
               </div>
             </div>
           </SettingsSection>

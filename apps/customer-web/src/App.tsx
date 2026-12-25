@@ -300,7 +300,7 @@ function CustomerMenuPreview() {
 export default function App() {
   return (
     <Routes>
-      <Route path="/q/:token" element={<CustomerQrLandingPage />} />
+      <Route path="/q/:token/*" element={<CustomerQrLandingPage />} />
       <Route path="*" element={<CustomerMenuPreview />} />
     </Routes>
   );

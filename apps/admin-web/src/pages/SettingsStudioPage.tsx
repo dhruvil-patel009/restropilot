@@ -10,17 +10,30 @@ import {
   QrCode,
   Receipt,
   ShoppingBag,
+  Smartphone,
   Sparkles,
   Trash2,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { usePermissions } from '@restropilot/auth';
 import { hasPermission } from '@restropilot/permissions';
-import type { OperatingDaySchedule } from '@restropilot/types';
-import { formatCurrencyFromPaise, isRestaurantOpenAt } from '@restropilot/utils';
+import {
+  CUSTOMER_MENU_DISPLAY_STYLES,
+  CUSTOMER_MENU_LANGUAGES,
+  type CustomerMenuDisplayStyle,
+  type CustomerMenuLanguage,
+  type OperatingDaySchedule,
+} from '@restropilot/types';
+import {
+  DEFAULT_CUSTOMER_MENU_SETTINGS,
+  formatCurrencyFromPaise,
+  isRestaurantOpenAt,
+  normalizeCustomerMenuSettings,
+} from '@restropilot/utils';
 import {
   brandingSettingsSchema,
   businessProfileSchema,
+  customerMenuSettingsSchema,
   invoiceSettingsSchema,
   operatingDaySchema,
   regionalSettingsSchema,
@@ -62,6 +75,7 @@ const SETTINGS_NAV: SettingsNavItem[] = [
   { id: 'overview', label: 'Business Studio', icon: <Sparkles className="h-4 w-4" /> },
   { id: 'profile', label: 'Business Profile', icon: <Building2 className="h-4 w-4" /> },
   { id: 'branding', label: 'Branding Studio', icon: <Palette className="h-4 w-4" /> },
+  { id: 'customer-menu', label: 'Customer Menu', icon: <Smartphone className="h-4 w-4" /> },
   { id: 'operating-hours', label: 'Operating Hours', icon: <Clock className="h-4 w-4" /> },
   { id: 'regional', label: 'Regional', icon: <Globe className="h-4 w-4" /> },
   { id: 'tax', label: 'GST & Tax', icon: <Percent className="h-4 w-4" /> },
@@ -168,6 +182,9 @@ export function SettingsStudioPage() {
     notifySubscriptionExpiry: true,
     soundEnabled: true,
   });
+  const [customerMenuForm, setCustomerMenuForm] = React.useState({
+    ...DEFAULT_CUSTOMER_MENU_SETTINGS,
+  });
   const [dirty, setDirty] = React.useState(false);
 
   React.useEffect(() => {
@@ -253,6 +270,7 @@ export function SettingsStudioPage() {
       notifySubscriptionExpiry: s?.notify_subscription_expiry ?? true,
       soundEnabled: s?.sound_enabled ?? true,
     });
+    setCustomerMenuForm(normalizeCustomerMenuSettings(s?.customer_menu_settings, s));
     setDirty(false);
   }, [data]);
 
@@ -332,6 +350,9 @@ export function SettingsStudioPage() {
         await m.saveOrders.mutateAsync(orderForm);
       } else if (section === 'notifications') {
         await m.saveNotifications.mutateAsync(notifForm);
+      } else if (section === 'customer-menu') {
+        const parsed = customerMenuSettingsSchema.parse(customerMenuForm);
+        await m.saveCustomerMenu.mutateAsync(parsed);
       }
       setDirty(false);
       setToast({ title: 'Settings saved', desc: 'Configuration updated and audited.', tone: 'success' });
@@ -779,6 +800,279 @@ export function SettingsStudioPage() {
           </SettingsSection>
         ) : null}
 
+        {section === 'customer-menu' ? (
+          <SettingsSection
+            title="Customer Digital Menu Experience"
+            description="Control public QR menu visibility, welcome banner, multilingual support, display layout, and table assistance options."
+            action={
+              <Button size="sm" variant="secondary" onClick={() => navigate('/menu/preview')}>
+                Open Live Menu Preview
+              </Button>
+            }
+          >
+            <div className="space-y-4">
+              <div className="space-y-3">
+                <PreferenceToggle
+                  label="Enable Public QR Digital Menu"
+                  description="When disabled, scanning table QRs informs guests the digital menu is paused."
+                  checked={customerMenuForm.isPublicMenuEnabled}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setCustomerMenuForm((p) => ({ ...p, isPublicMenuEnabled: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Show Welcome Screen Before Menu"
+                  description="Displays branded restaurant hero, table badge, and language picker before browsing."
+                  checked={customerMenuForm.showWelcomeScreen}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setCustomerMenuForm((p) => ({ ...p, showWelcomeScreen: v }));
+                    setDirty(true);
+                  }}
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold">Custom Welcome Message</label>
+                <textarea
+                  disabled={!canEdit}
+                  rows={2}
+                  maxLength={240}
+                  value={customerMenuForm.welcomeMessage}
+                  onChange={(e) => {
+                    setCustomerMenuForm((p) => ({ ...p, welcomeMessage: e.target.value }));
+                    setDirty(true);
+                  }}
+                  placeholder="Welcome to our dining hall! Scan, customize, and explore fresh dishes."
+                  className="mt-1 w-full rounded-md border bg-background p-2.5 text-sm"
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="text-xs font-semibold">Default Customer Language</label>
+                  <select
+                    disabled={!canEdit}
+                    value={customerMenuForm.defaultLanguage}
+                    onChange={(e) => {
+                      const nextLang = e.target.value as CustomerMenuLanguage;
+                      setCustomerMenuForm((p) => ({
+                        ...p,
+                        defaultLanguage: nextLang,
+                        supportedLanguages: p.supportedLanguages.includes(nextLang)
+                          ? p.supportedLanguages
+                          : [...p.supportedLanguages, nextLang],
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    <option value="en">English (en)</option>
+                    <option value="hi">Hindi (hi)</option>
+                    <option value="gu">Gujarati (gu)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Menu Card Display Style</label>
+                  <select
+                    disabled={!canEdit}
+                    value={customerMenuForm.displayStyle}
+                    onChange={(e) => {
+                      setCustomerMenuForm((p) => ({
+                        ...p,
+                        displayStyle: e.target.value as CustomerMenuDisplayStyle,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    {CUSTOMER_MENU_DISPLAY_STYLES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="text-xs font-semibold">Supported Customer Languages</span>
+                <div className="flex flex-wrap gap-3">
+                  {CUSTOMER_MENU_LANGUAGES.map((lang) => {
+                    const checked = customerMenuForm.supportedLanguages.includes(lang);
+                    return (
+                      <label key={lang} className="inline-flex items-center gap-2 text-xs font-medium">
+                        <input
+                          type="checkbox"
+                          disabled={!canEdit}
+                          checked={checked}
+                          onChange={(e) => {
+                            setCustomerMenuForm((p) => {
+                              const next = e.target.checked
+                                ? Array.from(new Set([...p.supportedLanguages, lang]))
+                                : p.supportedLanguages.filter((x) => x !== lang);
+                              return {
+                                ...p,
+                                supportedLanguages: next.length > 0 ? next : [p.defaultLanguage],
+                              };
+                            });
+                            setDirty(true);
+                          }}
+                        />
+                        {lang === 'en' ? 'English' : lang === 'hi' ? 'Hindi (हिन्दी)' : 'Gujarati (ગુજરાતી)'}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <PreferenceToggle
+                  label="Show Featured Specials Section"
+                  checked={customerMenuForm.showFeaturedSection}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setCustomerMenuForm((p) => ({ ...p, showFeaturedSection: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Show Bestsellers Section"
+                  checked={customerMenuForm.showBestsellersSection}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setCustomerMenuForm((p) => ({ ...p, showBestsellersSection: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Show Chef Recommendations"
+                  checked={customerMenuForm.showChefRecommendedSection}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setCustomerMenuForm((p) => ({ ...p, showChefRecommendedSection: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Show Public Contact Details"
+                  checked={customerMenuForm.showPublicContact}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setCustomerMenuForm((p) => ({ ...p, showPublicContact: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Show Public Restaurant Address"
+                  checked={customerMenuForm.showPublicAddress}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setCustomerMenuForm((p) => ({ ...p, showPublicAddress: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Allow Special Kitchen Instructions"
+                  checked={customerMenuForm.allowSpecialInstructions}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setCustomerMenuForm((p) => ({ ...p, allowSpecialInstructions: v }));
+                    setDirty(true);
+                  }}
+                />
+              </div>
+
+              <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
+                <PreferenceToggle
+                  label="Enable Promotional Banner"
+                  description="Display a restaurant-configured announcement bar above the digital menu."
+                  checked={customerMenuForm.promotionalBannerEnabled}
+                  disabled={!canEdit}
+                  onChange={(v) => {
+                    setCustomerMenuForm((p) => ({ ...p, promotionalBannerEnabled: v }));
+                    setDirty(true);
+                  }}
+                />
+                {customerMenuForm.promotionalBannerEnabled ? (
+                  <input
+                    disabled={!canEdit}
+                    maxLength={180}
+                    value={customerMenuForm.promotionalBannerText}
+                    onChange={(e) => {
+                      setCustomerMenuForm((p) => ({ ...p, promotionalBannerText: e.target.value }));
+                      setDirty(true);
+                    }}
+                    placeholder="e.g. Fresh Wood-Fired Pizzas served nightly 6 PM – 11 PM"
+                    className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                ) : null}
+              </div>
+
+              <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
+                <p className="text-xs font-semibold text-foreground">Customer Assistance Controls (Day 10 Ready)</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <PreferenceToggle
+                    label="Show Call Waiter"
+                    checked={customerMenuForm.allowCallWaiter}
+                    disabled={!canEdit}
+                    onChange={(v) => {
+                      setCustomerMenuForm((p) => ({ ...p, allowCallWaiter: v }));
+                      setDirty(true);
+                    }}
+                  />
+                  <PreferenceToggle
+                    label="Show Request Water"
+                    checked={customerMenuForm.allowRequestWater}
+                    disabled={!canEdit}
+                    onChange={(v) => {
+                      setCustomerMenuForm((p) => ({ ...p, allowRequestWater: v }));
+                      setDirty(true);
+                    }}
+                  />
+                  <PreferenceToggle
+                    label="Show Request Assistance"
+                    checked={customerMenuForm.allowRequestAssistance}
+                    disabled={!canEdit}
+                    onChange={(v) => {
+                      setCustomerMenuForm((p) => ({ ...p, allowRequestAssistance: v }));
+                      setDirty(true);
+                    }}
+                  />
+                  <PreferenceToggle
+                    label="Show Request Bill"
+                    checked={customerMenuForm.allowBillRequest}
+                    disabled={!canEdit}
+                    onChange={(v) => {
+                      setCustomerMenuForm((p) => ({ ...p, allowBillRequest: v }));
+                      setDirty(true);
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold">Public House Policies (Optional)</label>
+                <textarea
+                  disabled={!canEdit}
+                  rows={2}
+                  maxLength={500}
+                  value={customerMenuForm.publicPolicies}
+                  onChange={(e) => {
+                    setCustomerMenuForm((p) => ({ ...p, publicPolicies: e.target.value }));
+                    setDirty(true);
+                  }}
+                  placeholder="e.g. Outside food prohibited. Allergies? Please inform staff before ordering."
+                  className="mt-1 w-full rounded-md border bg-background p-2.5 text-sm"
+                />
+              </div>
+            </div>
+          </SettingsSection>
+        ) : null}
+
         {section === 'payments' ? (
           <SettingsSection title="Payment Settings Foundation" description="Direct merchant UPI QR configuration belongs to Day 21; manual verification belongs to Day 22.">
             <div className="space-y-3 text-sm">
@@ -849,7 +1143,8 @@ export function SettingsStudioPage() {
               m.saveTax.isPending ||
               m.saveInvoice.isPending ||
               m.saveOrders.isPending ||
-              m.saveNotifications.isPending
+              m.saveNotifications.isPending ||
+              m.saveCustomerMenu.isPending
             }
             onSave={() => void handleSaveSection()}
             onReset={() => {

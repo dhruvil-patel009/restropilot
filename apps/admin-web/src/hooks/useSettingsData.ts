@@ -5,6 +5,7 @@ import {
   removeSpecialHours,
   saveBrandingSettings,
   saveBusinessProfile,
+  saveCustomerMenuSettings,
   saveInvoiceSettings,
   saveNotificationSettings,
   saveOnboardingProgress,
@@ -92,6 +93,11 @@ export function useSettingsMutations() {
     saveOnboardingProgress: useMutation({
       mutationFn: (args: { step: number; completed?: boolean }) =>
         saveOnboardingProgress(activeRestaurantId!, args.step, args.completed ?? false),
+      onSuccess: invalidate,
+    }),
+    saveCustomerMenu: useMutation({
+      mutationFn: (payload: Parameters<typeof saveCustomerMenuSettings>[1]) =>
+        saveCustomerMenuSettings(activeRestaurantId!, payload),
       onSuccess: invalidate,
     }),
   };

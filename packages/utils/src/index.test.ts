@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   cn,
+  buildCartCustomizationSignature,
   detectMenuScheduleOverlaps,
+  estimateCartTotals,
   formatCurrencyFromPaise,
   generateBulkTableCodes,
   getQrCardDimensionsInches,
@@ -9,8 +11,11 @@ import {
   isMenuScheduleActiveAt,
   isRestaurantOpenAt,
   majorUnitsToPaise,
+  normalizeCustomerMenuSettings,
   normalizeQrCardSettings,
   paiseToMajorInput,
+  resolveLocalizedMenuText,
+  revalidateCustomerCart,
   slugify,
   snapToGrid,
   validateAndComputeMenuSelectionPrice,
@@ -175,5 +180,132 @@ describe('@restropilot/utils', () => {
     expect(hiCard.language).toBe('hi');
     expect(hiCard.heading).toContain('स्कैन');
     expect(hiCard.backgroundColor).toBe('#18181B');
+  });
+
+  it('resolves localized menu fields, revalidates carts for price/availability shifts, and estimates GST cleanly', () => {
+    expect(
+      resolveLocalizedMenuText(
+        'Paneer Tikka',
+        { hi: { name: 'पनीर टिक्का' }, gu: { name: '' } },
+        'hi',
+        'name'
+      )
+    ).toBe('पनीर टिक्का');
+    // Blank Gujarati translation falls back cleanly to restaurant English text
+    expect(
+      resolveLocalizedMenuText(
+        'Paneer Tikka',
+        { hi: { name: 'पनीर टिक्का' }, gu: { name: '' } },
+        'gu',
+        'name'
+      )
+    ).toBe('Paneer Tikka');
+
+    const cfg = normalizeCustomerMenuSettings({ displayStyle: 'LIST', showWelcomeScreen: false });
+    expect(cfg.displayStyle).toBe('LIST');
+    expect(cfg.showWelcomeScreen).toBe(false);
+
+    const sigA = buildCartCustomizationSignature({
+      menuItemId: 'item-1',
+      variantId: 'var-half',
+      addonIds: ['ad-2', 'ad-1'],
+      instructions: 'Extra crispy',
+    });
+    const sigB = buildCartCustomizationSignature({
+      menuItemId: 'item-1',
+      variantId: 'var-half',
+      addonIds: ['ad-1', 'ad-2'],
+      instructions: ' extra crispy ',
+    });
+    const sigC = buildCartCustomizationSignature({
+      menuItemId: 'item-1',
+      variantId: 'var-full',
+      addonIds: ['ad-1', 'ad-2'],
+      instructions: 'extra crispy',
+    });
+    expect(sigA).toBe(sigB);
+    expect(sigA).not.toBe(sigC);
+
+    const reval = revalidateCustomerCart({
+      timezone: 'Asia/Kolkata',
+      lines: [
+        {
+          cartLineId: 'line-price',
+          menuItemId: 'item-1',
+          itemName: 'Masala Dosa',
+          imageUrl: null,
+          variantId: null,
+          variantName: null,
+          addons: [],
+          instructions: '',
+          quantity: 2,
+          unitPricePaise: 15000,
+          addonsTotalPaise: 0,
+          lineUnitTotalPaise: 15000,
+          taxRateBpsOverride: null,
+          statusFlag: 'OK',
+        },
+        {
+          cartLineId: 'line-sold',
+          menuItemId: 'item-2',
+          itemName: 'Kesar Lassi',
+          imageUrl: null,
+          variantId: null,
+          variantName: null,
+          addons: [],
+          instructions: '',
+          quantity: 1,
+          unitPricePaise: 9000,
+          addonsTotalPaise: 0,
+          lineUnitTotalPaise: 9000,
+          taxRateBpsOverride: null,
+          statusFlag: 'OK',
+        },
+      ],
+      items: [
+        {
+          id: 'item-1',
+          name: 'Masala Dosa',
+          basePricePaise: 18000,
+          promoPricePaise: null,
+          availabilityStatus: 'AVAILABLE',
+          taxRateBpsOverride: null,
+          scheduleIds: [],
+          images: [],
+          variants: [],
+          addonGroupLinks: [],
+        },
+        {
+          id: 'item-2',
+          name: 'Kesar Lassi',
+          basePricePaise: 9000,
+          promoPricePaise: null,
+          availabilityStatus: 'SOLD_OUT',
+          taxRateBpsOverride: null,
+          scheduleIds: [],
+          images: [],
+          variants: [],
+          addonGroupLinks: [],
+        },
+      ],
+      addonGroups: [],
+      schedules: [],
+    });
+
+    expect(reval.notices).toHaveLength(2);
+    expect(reval.lines[0]?.statusFlag).toBe('PRICE_CHANGED');
+    expect(reval.lines[0]?.lineUnitTotalPaise).toBe(18000);
+    expect(reval.lines[1]?.statusFlag).toBe('UNAVAILABLE');
+
+    const totals = estimateCartTotals(reval.lines, {
+      gstEnabled: true,
+      taxRateBps: 500,
+      taxInclusive: false,
+    });
+    expect(totals.activeItemCount).toBe(2);
+    expect(totals.subtotalPaise).toBe(36000);
+    expect(totals.estimatedTaxPaise).toBe(1800);
+    expect(totals.estimatedTotalPaise).toBe(37800);
+    expect(totals.hasUnavailableItems).toBe(true);
   });
 });

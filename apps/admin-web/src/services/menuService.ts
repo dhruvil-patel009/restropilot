@@ -1,5 +1,6 @@
 import { createRestroPilotSupabaseClient } from '@restropilot/api-client';
 import { getSupabaseEnv } from '@restropilot/config';
+import type { Json } from '@restropilot/types/database';
 import type {
   MenuAddon,
   MenuAddonGroup,
@@ -10,12 +11,17 @@ import type {
   MenuItemImage,
   MenuItemVariant,
   MenuSchedule,
+  MenuTranslationMap,
   OperatingDaySchedule,
   SpecialHoursEntry,
   TaxCategoryConfig,
   TimeInterval,
 } from '@restropilot/types';
-import { slugify } from '@restropilot/utils';
+import {
+  normalizeCustomerMenuSettings,
+  slugify,
+  type CustomerMenuSettingsShape,
+} from '@restropilot/utils';
 import {
   MENU_CATEGORY_IMAGE_MAX_BYTES,
   MENU_ITEM_IMAGE_MAX_BYTES,
@@ -58,6 +64,7 @@ export interface MenuStudioBundle {
   };
   weeklyHours: OperatingDaySchedule[];
   specialHours: SpecialHoursEntry[];
+  customerMenuConfig?: CustomerMenuSettingsShape;
   categories: MenuCategory[];
   items: MenuItem[];
   addonGroups: MenuAddonGroup[];
@@ -240,7 +247,7 @@ export async function fetchMenuStudioBundle(restaurantId: string): Promise<MenuS
     client
       .from('restaurant_settings')
       .select(
-        'logo_path, cover_path, primary_color, accent_color, menu_theme, gst_enabled, tax_rate_bps, tax_inclusive, tax_categories'
+        'logo_path, cover_path, primary_color, accent_color, menu_theme, default_language, allow_call_waiter, allow_bill_request, allow_special_instructions, gst_enabled, tax_rate_bps, tax_inclusive, tax_categories, customer_menu_settings'
       )
       .eq('restaurant_id', restaurantId)
       .maybeSingle(),
@@ -345,6 +352,7 @@ export async function fetchMenuStudioBundle(restaurantId: string): Promise<MenuS
       sortOrder: v.sort_order,
       isDefault: v.is_default,
       skuCode: v.sku_code,
+      translations: (v.translations as MenuTranslationMap | null) ?? {},
     });
     variantsByItem.set(v.menu_item_id, list);
   }
@@ -462,6 +470,7 @@ export async function fetchMenuStudioBundle(restaurantId: string): Promise<MenuS
     addonGroupLinks: linksByItem.get(it.id) ?? [],
     images: imagesByItem.get(it.id) ?? [],
     scheduleIds: schedulesByItem.get(it.id) ?? [],
+    translations: (it.translations as MenuTranslationMap | null) ?? {},
   }));
 
   // Compute active item counts per category (including direct & subcategory links)
@@ -491,6 +500,7 @@ export async function fetchMenuStudioBundle(restaurantId: string): Promise<MenuS
     createdAt: c.created_at,
     updatedAt: c.updated_at,
     itemCount: itemCounts.get(c.id) ?? 0,
+    translations: (c.translations as MenuTranslationMap | null) ?? {},
   }));
 
   const schedules: MenuSchedule[] = (scheduleRes.data ?? []).map((s) => ({
@@ -555,6 +565,7 @@ export async function fetchMenuStudioBundle(restaurantId: string): Promise<MenuS
     },
     weeklyHours,
     specialHours,
+    customerMenuConfig: normalizeCustomerMenuSettings(settings?.customer_menu_settings, settings),
     categories,
     items,
     addonGroups,
@@ -797,4 +808,34 @@ export async function seedStarterCategoriesForRestaurant(restaurantId: string): 
     created += 1;
   }
   return created;
+}
+
+export async function saveMenuItemTranslations(
+  restaurantId: string,
+  itemId: string,
+  translations: MenuTranslationMap
+) {
+  const client = getClient();
+  const { data, error } = await client.rpc('update_menu_item_translations', {
+    p_restaurant_id: restaurantId,
+    p_item_id: itemId,
+    p_translations: translations as unknown as Json,
+  });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function saveMenuCategoryTranslations(
+  restaurantId: string,
+  categoryId: string,
+  translations: MenuTranslationMap
+) {
+  const client = getClient();
+  const { data, error } = await client.rpc('update_menu_category_translations', {
+    p_restaurant_id: restaurantId,
+    p_category_id: categoryId,
+    p_translations: translations as unknown as Json,
+  });
+  if (error) throw new Error(error.message);
+  return data;
 }

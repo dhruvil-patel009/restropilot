@@ -1,178 +1,284 @@
 import * as React from 'react';
-import {
-  AlertTriangle,
-  Clock,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-  UtensilsCrossed,
-} from 'lucide-react';
 import { useParams } from 'react-router-dom';
-import type { PublicQrResolutionResult } from '@restropilot/types';
-import { Card, CardContent, SkeletonLoader, ThemeToggle } from '@restropilot/ui';
-import { resolvePublicQrToken } from '../services/qrResolutionService';
+import type {
+  CustomerCartItem,
+  CustomerMenuLanguage,
+  MenuDietaryTag,
+  PublicMenuItem,
+} from '@restropilot/types';
+import { estimateCartTotals, isRestaurantOpenAt } from '@restropilot/utils';
+import {
+  DietaryFilterSheet,
+  LanguageSelectorSheet,
+  type MenuSortOrder,
+  RestaurantInfoSheet,
+} from '../components/menu/InfoAndLanguageSheets';
+import { CustomerMenuHome } from '../components/menu/CustomerMenuHome';
+import {
+  PublicMenuStatusScreen,
+  QrLoadingScreen,
+} from '../components/menu/MenuStateScreens';
+import { DishDetailBottomSheet } from '../components/menu/DishDetailBottomSheet';
+import { CartReviewSheet } from '../components/menu/CartReviewSheet';
+import { WelcomeExperienceView } from '../components/menu/WelcomeExperienceView';
+import { usePublicCustomerMenu } from '../services/publicMenuService';
+import {
+  type AddCartSelectionInput,
+  useCustomerCartStore,
+} from '../stores/useCustomerCartStore';
+
+const LANG_PREF_PREFIX = 'restropilot_customer_lang_v1:';
+
+function readStoredLanguage(
+  publicSlug: string,
+  supported: readonly CustomerMenuLanguage[],
+  fallback: CustomerMenuLanguage
+): CustomerMenuLanguage {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const stored = window.localStorage.getItem(`${LANG_PREF_PREFIX}${publicSlug}`);
+    if (stored === 'en' || stored === 'hi' || stored === 'gu') {
+      if (supported.includes(stored)) return stored;
+    }
+  } catch {
+    // Ignore storage read failures
+  }
+  return fallback;
+}
 
 export function CustomerQrLandingPage() {
   const { token = '' } = useParams<{ token?: string }>();
-  const [state, setState] = React.useState<{
-    loading: boolean;
-    result: PublicQrResolutionResult | null;
-  }>({ loading: true, result: null });
+  const { data, isLoading, isError, refetch } = usePublicCustomerMenu(token);
 
-  const load = React.useCallback(async () => {
-    setState({ loading: true, result: null });
-    const resolved = await resolvePublicQrToken(token);
-    setState({ loading: false, result: resolved });
-  }, [token]);
+  const [welcomeDismissed, setWelcomeDismissed] = React.useState(false);
+  const [language, setLanguage] = React.useState<CustomerMenuLanguage>('en');
+  const [languageInitializedForSlug, setLanguageInitializedForSlug] = React.useState('');
 
+  const [selectedDish, setSelectedDish] = React.useState<PublicMenuItem | null>(null);
+  const [editingCartLine, setEditingCartLine] = React.useState<CustomerCartItem | null>(null);
+  const [cartOpen, setCartOpen] = React.useState(false);
+  const [infoOpen, setInfoOpen] = React.useState(false);
+  const [languageModalOpen, setLanguageModalOpen] = React.useState(false);
+  const [filterOpen, setFilterOpen] = React.useState(false);
+
+  const [selectedDietaryTags, setSelectedDietaryTags] = React.useState<MenuDietaryTag[]>([]);
+  const [availableOnly, setAvailableOnly] = React.useState(false);
+  const [sortOrder, setSortOrder] = React.useState<MenuSortOrder>('default');
+
+  const cartLines = useCustomerCartStore((s) => s.lines);
+  const cartNotices = useCustomerCartStore((s) => s.notices);
+  const setCartContext = useCustomerCartStore((s) => s.setContext);
+  const addOrMergeItem = useCustomerCartStore((s) => s.addOrMergeItem);
+  const updateLineCustomization = useCustomerCartStore((s) => s.updateLineCustomization);
+  const incrementQuantity = useCustomerCartStore((s) => s.incrementQuantity);
+  const decrementQuantity = useCustomerCartStore((s) => s.decrementQuantity);
+  const removeItem = useCustomerCartStore((s) => s.removeItem);
+  const clearCart = useCustomerCartStore((s) => s.clearCart);
+  const dismissNotice = useCustomerCartStore((s) => s.dismissNotice);
+  const revalidateWithMenu = useCustomerCartStore((s) => s.revalidateWithMenu);
+
+  const payload = data?.payload;
+  const restaurant = payload?.restaurant;
+  const table = payload?.table;
+
+  // Bind persisted language preference per restaurant cleanly
   React.useEffect(() => {
-    void load();
-  }, [load]);
+    if (!restaurant || languageInitializedForSlug === restaurant.publicSlug) return;
+    const preferred = readStoredLanguage(
+      restaurant.publicSlug,
+      restaurant.supportedLanguages,
+      restaurant.defaultLanguage
+    );
+    setLanguage(preferred);
+    setLanguageInitializedForSlug(restaurant.publicSlug);
+  }, [restaurant, languageInitializedForSlug]);
 
-  if (state.loading) {
+  const handleLanguageChange = (nextLang: CustomerMenuLanguage) => {
+    setLanguage(nextLang);
+    if (restaurant && typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(`${LANG_PREF_PREFIX}${restaurant.publicSlug}`, nextLang);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  };
+
+  // Isolate and revalidate client cart whenever restaurant/table/menu payload updates
+  React.useEffect(() => {
+    if (payload?.status === 'VALID' && restaurant && table) {
+      setCartContext(restaurant.publicKey, table.publicTableKey);
+      revalidateWithMenu(payload);
+    }
+  }, [payload, restaurant, table, setCartContext, revalidateWithMenu]);
+
+  if (isLoading) {
+    return <QrLoadingScreen />;
+  }
+
+  if (isError || !data || !payload) {
     return (
-      <main className="min-h-screen bg-background px-4 py-12">
-        <div className="mx-auto max-w-md space-y-4">
-          <SkeletonLoader className="h-44 rounded-2xl" />
-          <SkeletonLoader className="h-32 rounded-2xl" />
-        </div>
-      </main>
+      <PublicMenuStatusScreen
+        status="INVALID"
+        message="Unable to load restaurant menu right now. Please check your connection and try again."
+        isNetworkFailure
+        onRetry={() => void refetch()}
+      />
     );
   }
 
-  const result = state.result;
-  if (!result || result.status !== 'VALID' || !result.restaurant || !result.table) {
-    const isRateLimited = result?.status === 'RATE_LIMITED';
-    const isRegenerated = result?.status === 'REGENERATED';
+  if (payload.status !== 'VALID' || !restaurant || !table) {
     return (
-      <main className="min-h-screen bg-background px-4 py-10 text-foreground">
-        <div className="mx-auto max-w-md space-y-5">
-          <div className="flex justify-end">
-            <ThemeToggle />
-          </div>
-
-          <Card className="border-amber-200 dark:border-amber-900/60">
-            <CardContent className="pt-8 pb-8 text-center space-y-4">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
-                {isRateLimited ? (
-                  <Clock className="h-7 w-7" aria-hidden="true" />
-                ) : isRegenerated ? (
-                  <RefreshCw className="h-7 w-7" aria-hidden="true" />
-                ) : (
-                  <AlertTriangle className="h-7 w-7" aria-hidden="true" />
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <h1 className="font-heading text-xl font-bold">
-                  {isRateLimited
-                    ? 'Please Wait a Moment'
-                    : isRegenerated
-                      ? 'Updated QR Card Required'
-                      : 'Table QR Not Active'}
-                </h1>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {result?.message ??
-                    'We could not verify this table QR code. Please request assistance from staff.'}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => void load()}
-                className="inline-flex items-center gap-2 rounded-xl border bg-background px-4 py-2 text-xs font-semibold hover:border-primary"
-              >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                Try Again
-              </button>
-            </CardContent>
-          </Card>
-        </div>
-      </main>
+      <PublicMenuStatusScreen
+        status={payload.status}
+        message={payload.message}
+        language={language}
+        isNetworkFailure={data.isNetworkFailure}
+        onRetry={() => void refetch()}
+      />
     );
   }
 
-  const { restaurant, table } = result;
+  const isRestaurantOpen = isRestaurantOpenAt(
+    payload.weeklyHours ?? [],
+    payload.specialHours ?? [],
+    restaurant.timezone
+  );
+
+  const totals = estimateCartTotals(cartLines, restaurant.taxEstimateConfig);
+
+  const handleConfirmDish = (selection: AddCartSelectionInput, editingId?: string) => {
+    if (editingId) {
+      updateLineCustomization(editingId, selection);
+    } else {
+      addOrMergeItem(selection);
+    }
+    setEditingCartLine(null);
+  };
+
+  const handleToggleDietaryTag = (tag: MenuDietaryTag) => {
+    setSelectedDietaryTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  };
+
+  const handleEditCartLine = (line: CustomerCartItem) => {
+    const found = (payload.items ?? []).find((i) => i.id === line.menuItemId) ?? null;
+    if (!found) return;
+    setCartOpen(false);
+    setEditingCartLine(line);
+    setSelectedDish(found);
+  };
+
+  const showWelcome = restaurant.showWelcomeScreen && !welcomeDismissed;
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8 text-foreground">
-      <div className="mx-auto max-w-lg space-y-6">
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-            Verified Table Check-In
-          </span>
-          <ThemeToggle />
-        </div>
-
-        {/* Branded Hero Welcome Card */}
-        <section
-          className="relative overflow-hidden rounded-3xl p-6 text-white shadow-elevated"
-          style={{
-            background: `linear-gradient(135deg, ${restaurant.primaryColor}, ${restaurant.accentColor})`,
+    <>
+      {showWelcome ? (
+        <WelcomeExperienceView
+          menuData={payload}
+          isRestaurantOpen={isRestaurantOpen}
+          language={language}
+          onSelectLanguage={handleLanguageChange}
+          onExploreMenu={() => setWelcomeDismissed(true)}
+          onOpenRestaurantInfo={() => setInfoOpen(true)}
+        />
+      ) : (
+        <CustomerMenuHome
+          menuData={payload}
+          isRestaurantOpen={isRestaurantOpen}
+          isStaleCache={data.isStaleCache}
+          language={language}
+          cartLines={cartLines}
+          cartNotices={cartNotices}
+          cartSubtotalPaise={totals.subtotalPaise}
+          cartItemCount={totals.activeItemCount}
+          onRefreshMenu={() => void refetch()}
+          onOpenLanguageModal={() => setLanguageModalOpen(true)}
+          onOpenInfoModal={() => setInfoOpen(true)}
+          onOpenFilterModal={() => setFilterOpen(true)}
+          onOpenCart={() => setCartOpen(true)}
+          onSelectDish={(item) => {
+            setEditingCartLine(null);
+            setSelectedDish(item);
           }}
-        >
-          <div className="flex flex-col items-center text-center space-y-3">
-            {restaurant.logoUrl ? (
-              <img
-                src={restaurant.logoUrl}
-                alt={`${restaurant.publicName} logo`}
-                className="h-16 w-16 rounded-2xl border-2 border-white/40 bg-white object-cover shadow"
-              />
-            ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/30 bg-white/15 font-heading text-xl font-bold backdrop-blur-sm">
-                {restaurant.publicName.slice(0, 2).toUpperCase()}
-              </div>
-            )}
+          selectedDietaryTags={selectedDietaryTags}
+          availableOnly={availableOnly}
+          sortOrder={sortOrder}
+          onClearAllFilters={() => {
+            setSelectedDietaryTags([]);
+            setAvailableOnly(false);
+            setSortOrder('default');
+          }}
+        />
+      )}
 
-            <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-widest text-white/80">
-                Welcome to
-              </p>
-              <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-                {restaurant.publicName}
-              </h1>
-              {restaurant.tagline ? (
-                <p className="text-sm text-white/90">{restaurant.tagline}</p>
-              ) : null}
-            </div>
-          </div>
-        </section>
+      <DishDetailBottomSheet
+        open={Boolean(selectedDish)}
+        onClose={() => {
+          setSelectedDish(null);
+          setEditingCartLine(null);
+        }}
+        item={selectedDish}
+        editingLine={editingCartLine}
+        addonGroups={payload.addonGroups ?? []}
+        schedules={payload.schedules ?? []}
+        currency={restaurant.currency}
+        timezone={restaurant.timezone}
+        language={language}
+        allowSpecialInstructions={restaurant.allowSpecialInstructions}
+        onConfirmSelection={handleConfirmDish}
+      />
 
-        {/* Verified Table Identification Card (public display metadata only) */}
-        <Card>
-          <CardContent className="pt-6 space-y-4 text-center">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Seated At Your Table
-            </div>
+      <CartReviewSheet
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        lines={cartLines}
+        notices={cartNotices}
+        currency={restaurant.currency}
+        language={language}
+        taxConfig={restaurant.taxEstimateConfig}
+        isStaleCache={data.isStaleCache}
+        onIncrement={incrementQuantity}
+        onDecrement={decrementQuantity}
+        onEditLine={handleEditCartLine}
+        onRemoveLine={removeItem}
+        onClearCart={clearCart}
+        onDismissNotice={dismissNotice}
+      />
 
-            <div>
-              <h2 className="font-heading text-xl font-bold text-foreground">
-                {table.displayName}
-              </h2>
-              {(table.floorName || table.sectionName) ? (
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {[table.floorName, table.sectionName].filter(Boolean).join(' · ')}
-                </p>
-              ) : null}
-            </div>
+      <RestaurantInfoSheet
+        open={infoOpen}
+        onClose={() => setInfoOpen(false)}
+        menuData={payload}
+        isRestaurantOpen={isRestaurantOpen}
+        language={language}
+      />
 
-            <div className="rounded-2xl border border-dashed bg-muted/40 p-4 space-y-2">
-              <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <p className="font-heading text-sm font-bold text-foreground">
-                Customer Digital Menu Ready for Day 9
-              </p>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                Your table QR token has been authenticated safely. Interactive menu browsing,
-                variant customization, and self-ordering activate cleanly in the upcoming release.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+      <LanguageSelectorSheet
+        open={languageModalOpen}
+        onClose={() => setLanguageModalOpen(false)}
+        supportedLanguages={restaurant.supportedLanguages}
+        currentLanguage={language}
+        onSelectLanguage={handleLanguageChange}
+      />
+
+      <DietaryFilterSheet
+        open={filterOpen}
+        onClose={() => setFilterOpen(false)}
+        language={language}
+        selectedDietaryTags={selectedDietaryTags}
+        onToggleDietaryTag={handleToggleDietaryTag}
+        availableOnly={availableOnly}
+        onChangeAvailableOnly={setAvailableOnly}
+        sortOrder={sortOrder}
+        onChangeSortOrder={setSortOrder}
+        onReset={() => {
+          setSelectedDietaryTags([]);
+          setAvailableOnly(false);
+          setSortOrder('default');
+        }}
+      />
+    </>
   );
 }

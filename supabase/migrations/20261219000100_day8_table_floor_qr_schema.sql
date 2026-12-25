@@ -151,6 +151,7 @@ CREATE TRIGGER trg_restaurant_sections_immutable_tenant
 
 -- 8. Extend existing public.restaurant_tables cleanly
 ALTER TABLE public.restaurant_tables
+  ADD COLUMN IF NOT EXISTS floor_name TEXT,
   ADD COLUMN IF NOT EXISTS floor_id UUID,
   ADD COLUMN IF NOT EXISTS section_id UUID,
   ADD COLUMN IF NOT EXISTS shape public.table_shape NOT NULL DEFAULT 'SQUARE',

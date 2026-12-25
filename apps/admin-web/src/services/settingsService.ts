@@ -5,7 +5,11 @@ import type {
   SpecialHoursEntry,
   TimeInterval,
 } from '@restropilot/types';
-import type { BusinessProfileFormValues } from '@restropilot/validation';
+import type { Json } from '@restropilot/types/database';
+import type {
+  BusinessProfileFormValues,
+  CustomerMenuSettingsFormValues,
+} from '@restropilot/validation';
 
 function getClient() {
   const client = createRestroPilotSupabaseClient(getSupabaseEnv(import.meta.env));
@@ -395,6 +399,18 @@ export async function saveOnboardingProgress(
     p_restaurant_id: restaurantId,
     p_step: step,
     p_completed: completed,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function saveCustomerMenuSettings(
+  restaurantId: string,
+  payload: CustomerMenuSettingsFormValues
+) {
+  const client = getClient();
+  const { error } = await client.rpc('update_customer_menu_settings', {
+    p_restaurant_id: restaurantId,
+    p_settings: payload as unknown as Json,
   });
   if (error) throw new Error(error.message);
 }

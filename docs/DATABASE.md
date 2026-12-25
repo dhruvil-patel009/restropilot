@@ -50,3 +50,9 @@ See [DATABASE_ERD.md](DATABASE_ERD.md) for the Mermaid ER diagram and [MIGRATION
 - `table_qr_codes`: stores 32-char CSPRNG base64url opaque tokens, single-active-per-table partial unique index, version history, deactivation tracking (`REGENERATED`, `MANUAL_DEACTIVATION`, `TABLE_ARCHIVED`), and scan telemetry.
 - `table_status_history`: append-only table operational status audit log protected against UPDATE/DELETE.
 - `qr_resolution_rate_limits` & `restaurant_settings.qr_card_settings`: public QR resolution rate-limit buckets and JSONB card template config.
+
+## Day 9: Customer Digital Menu, Translations & Public Sync Projection
+
+- `menu_categories`, `menu_items`, `menu_item_variants`, `menu_addon_groups`, and `menu_addons`: extended with optional `translations` JSONB maps (`hi`, `gu` name and description overrides) defaulting to `{}`.
+- `restaurant_settings`: extended with `customer_menu_settings` JSONB storing public menu enablement, welcome screen toggle/copy, supported languages, display layout (`GRID | LIST | COMPACT`), showcase section toggles, promo banner, public contact/address visibility, assistance visibility flags, and public policies.
+- `public_menu_sync_keys` & `public_menu_sync_signals`: strict internal-to-opaque sync channel bridge (`channel_key` + `menu_revision` + `updated_at`) published to `supabase_realtime` and updated via triggers across menu, schedule, settings, operating hours, and restaurant status changes without exposing private tenant UUIDs or menu rows to `anon`.

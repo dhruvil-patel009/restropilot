@@ -38,7 +38,15 @@
 - [x] `apps/customer-web`: Public `/q/:token` table check-in landing page handling valid, invalid, paused, regenerated, inactive, and rate-limited tokens without leaking private restaurant operational data
 - [x] Documentation & Tests: `docs/TABLE_AND_FLOOR_STUDIO.md`, `docs/QR_SYSTEM.md`, unit/UI tests across packages and apps, and `tests/security/day8.integration.test.ts`
 
-## Scheduled Next (Day 9+)
+## Day 9: Premium Customer Digital Menu Experience (Completed)
 
-- [ ] Customer digital menu browsing & dining session lifecycle (Day 9)
-- [ ] Customer & waiter live ordering, KDS transitions, transactional invoicing, direct UPI QR, and manual payment verification
+- [x] `20261220000100_day9_customer_digital_menu.sql`: added `translations` JSONB columns (`menu_categories`, `menu_items`, `menu_item_variants`, `menu_addon_groups`, `menu_addons`), `restaurant_settings.customer_menu_settings`, isolated public Realtime projection (`public_menu_sync_keys` + `public_menu_sync_signals`), mutation triggers, audited admin RPCs (`update_customer_menu_settings`, `update_menu_category_translations`, `update_menu_item_translations`), and `get_public_customer_menu_by_token`
+- [x] `supabase/functions/public-menu/index.ts`: rate-limited GET endpoint validating opaque QR tokens, calling `get_public_customer_menu_by_token`, batch-signing `restaurant-assets` images via `service_role`, and stripping private storage paths
+- [x] `@restropilot/types`, `@restropilot/utils`, and `@restropilot/validation`: added `customerMenu` contracts (`PublicCustomerMenuPayload`, `CustomerMenuSettings`, `Day10OrderDraftPayload`), localization fallback, deterministic cart key generation, cart revalidation (`PRICE_CHANGED`, `UNAVAILABLE`, `INVALID_CUSTOMIZATION`), tax estimation helpers, and Zod schemas
+- [x] `apps/customer-web`: zero-login `/q/:token` experience with Welcome Screen, sticky category & nested subcategory navigation, debounced search highlights, dietary filters, dish customization bottom sheet (variants, min/max/required add-ons, schedules), scoped persistent cart (`restropilot_cart_v2:${restaurantKey}:${tableKey}`), multilingual EN/HI/GU switcher, Restaurant Info & Day 10-gated Assistance UI, scoped Realtime refresh, offline stale cache guard, and PWA manifest (`VITE_CUSTOMER_APP_URL` aligned to port `3001`)
+- [x] `apps/admin-web`: Business Studio `/settings/customer-menu` controls, Hindi/Gujarati category & item translation editors, and Customer Menu Preview integration
+- [x] Documentation & Tests: `docs/CUSTOMER_DIGITAL_MENU.md`, unit/UI tests across `@restropilot/utils`, `@restropilot/validation`, `@restropilot/customer-web`, `@restropilot/admin-web`, and `tests/security/day9.integration.test.ts`
+
+## Scheduled Next (Day 10+)
+
+- [ ] Customer & waiter live ordering, dining session lifecycle, KDS transitions, transactional invoicing, direct UPI QR, and manual payment verification

@@ -56,3 +56,11 @@ After pushing `20261219000100_day8_table_floor_qr_schema.sql` and `2026121900020
 1. Deploy `resolve-qr-token`: `pnpm exec supabase functions deploy resolve-qr-token --project-ref YOUR_PROJECT_REF`
 2. Set `VITE_CUSTOMER_APP_URL` to your public HTTPS Customer App domain (e.g. `https://menu.yourdomain.com`) before building production bundles so printed QR codes never reference `localhost`.
 
+### Day 9 Customer Digital Menu Migration & Edge Function
+
+After pushing `20261219000100_day8_table_floor_qr_schema.sql`, `20261219000200_day8_table_floor_qr_rls_rpcs.sql`, and `20261220000100_day9_customer_digital_menu.sql`:
+
+1. Ensure `supabase db push --remote` completes successfully **before** generating remote database types. On Windows PowerShell 5.1, write generated types to a temporary UTF-8 file (`pnpm exec supabase gen types typescript --remote | Set-Content -Encoding utf8 supabase/types.generated.tmp.ts`) and diff/merge new tables and RPCs into `packages/types/src/database.ts` rather than overwriting `packages/types/src/database.ts` with `>` (which writes UTF-16LE and removes curated `Db*` / `TableDef` aliases).
+2. Deploy `public-menu`: `pnpm exec supabase functions deploy public-menu --project-ref YOUR_PROJECT_REF`
+3. Confirm `VITE_CUSTOMER_APP_URL` matches your deployed `apps/customer-web` URL (local dev port is `3001` as configured in `.env.example` and `apps/customer-web/vite.config.ts`).
+

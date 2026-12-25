@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { SupabaseEnvConfig } from '@restropilot/config';
 import type { Database } from '@restropilot/types/database';
 
+export { createClient };
 export type RestroPilotSupabaseClient = SupabaseClient<Database>;
 
 let cachedClient: RestroPilotSupabaseClient | null = null;
