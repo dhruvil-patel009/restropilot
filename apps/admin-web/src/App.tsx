@@ -8,7 +8,6 @@ import {
   ForgotPasswordPage,
   LoginPage,
   NoWorkspacePage,
-  PermissionGuard,
   ProtectedRoute,
   PublicOnlyRoute,
   ResetPasswordPage,
@@ -22,16 +21,23 @@ import {
 } from '@restropilot/auth';
 import { hasPermission, type Permission } from '@restropilot/permissions';
 import {
+  Activity,
   BarChart3,
+  BellRing,
   Boxes,
   ChefHat,
-  CreditCard,
+  Clock,
+  Eye,
   LayoutDashboard,
-  Plus,
+  Moon,
+  Palette,
+  PlusCircle,
   QrCode,
   Receipt,
   Settings,
   ShoppingBag,
+  Sparkles,
+  Sun,
   Table2,
   Truck,
   UserCheck,
@@ -40,22 +46,25 @@ import {
   Wallet,
 } from 'lucide-react';
 import { getSupabaseEnv } from '@restropilot/config';
-import { formatCurrencyFromPaise, formatOrderAgeLabel } from '@restropilot/utils';
+import {
+  calculateSessionOrderTotals,
+  formatCurrencyFromPaise,
+  formatOrderAgeLabel,
+} from '@restropilot/utils';
 import {
   AppShell,
+  BentoCard,
+  BentoGrid,
   Breadcrumb,
   Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  ChartCard,
   CommandPalette,
   DataTable,
   DateRangeFilter,
   EmptyState,
   NotificationDrawer,
+  OrbitAreaChart,
+  OrbitBarChart,
+  OrbitDonutChart,
   PageHeader,
   RestaurantSwitcher,
   StatCard,
@@ -63,6 +72,7 @@ import {
   TableFloorCard,
   Toast,
   UserMenu,
+  useTheme,
   type CommandItem,
   type DateRangePreset,
   type NavItem,
@@ -104,20 +114,118 @@ interface AdminNavItem extends NavItem {
 }
 
 const NAV_ITEMS: AdminNavItem[] = [
-  { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" />, requiredPermission: 'restaurant.read' },
-  { id: 'live-orders', label: 'Live Orders', icon: <ShoppingBag className="h-4 w-4" />, requiredPermission: 'order.read' },
-  { id: 'table-floor', label: 'Table Floor', icon: <Table2 className="h-4 w-4" />, requiredPermission: 'table.read' },
-  { id: 'menu-studio', label: 'Menu Studio', icon: <UtensilsCrossed className="h-4 w-4" />, requiredPermission: 'menu.read' },
-  { id: 'kitchen', label: 'Kitchen', icon: <ChefHat className="h-4 w-4" />, requiredPermission: 'kitchen.read' },
-  { id: 'billing', label: 'Billing and Invoices', icon: <Receipt className="h-4 w-4" />, requiredPermission: 'invoice.read' },
-  { id: 'inventory', label: 'Inventory', icon: <Boxes className="h-4 w-4" />, requiredPermission: 'inventory.read' },
-  { id: 'suppliers', label: 'Suppliers', icon: <Truck className="h-4 w-4" />, requiredPermission: 'inventory.read' },
-  { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" />, requiredPermission: 'expense.manage' },
-  { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" />, requiredPermission: 'invoice.read' },
-  { id: 'staff', label: 'Staff', icon: <UserCheck className="h-4 w-4" />, requiredPermission: 'staff.read' },
-  { id: 'reports', label: 'Reports', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'report.read' },
-  { id: 'settings', label: 'Settings', icon: <Settings className="h-4 w-4" />, requiredPermission: 'restaurant.update' },
+  { id: 'overview', label: 'Command Center', icon: <LayoutDashboard className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Command & Live Ops' },
+  { id: 'live-orders', label: 'Live Orders', icon: <ShoppingBag className="h-4 w-4" />, requiredPermission: 'order.read', group: 'Command & Live Ops' },
+  { id: 'table-floor', label: 'Table & Floor Studio', icon: <Table2 className="h-4 w-4" />, requiredPermission: 'table.read', group: 'Command & Live Ops' },
+  { id: 'menu-studio', label: 'Menu Studio', icon: <UtensilsCrossed className="h-4 w-4" />, requiredPermission: 'menu.read', group: 'Catalog & Guest Experience' },
+  { id: 'kitchen', label: 'Kitchen Display', icon: <ChefHat className="h-4 w-4" />, requiredPermission: 'kitchen.read', badge: 'Day 11', group: 'Upcoming Modules' },
+  { id: 'billing', label: 'Billing & UPI', icon: <Receipt className="h-4 w-4" />, requiredPermission: 'invoice.read', badge: 'Day 14', group: 'Upcoming Modules' },
+  { id: 'inventory', label: 'Inventory', icon: <Boxes className="h-4 w-4" />, requiredPermission: 'inventory.read', badge: 'Day 13', group: 'Upcoming Modules' },
+  { id: 'suppliers', label: 'Suppliers', icon: <Truck className="h-4 w-4" />, requiredPermission: 'inventory.read', badge: 'Day 13', group: 'Upcoming Modules' },
+  { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" />, requiredPermission: 'expense.manage', badge: 'Day 15', group: 'Upcoming Modules' },
+  { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" />, requiredPermission: 'invoice.read', badge: 'Day 15', group: 'Upcoming Modules' },
+  { id: 'staff', label: 'Staff & Shifts', icon: <UserCheck className="h-4 w-4" />, requiredPermission: 'staff.read', badge: 'Day 12', group: 'Upcoming Modules' },
+  { id: 'reports', label: 'Reports', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'report.read', badge: 'Day 15', group: 'Upcoming Modules' },
+  { id: 'settings', label: 'Business Studio', icon: <Settings className="h-4 w-4" />, requiredPermission: 'restaurant.update', group: 'Configuration' },
+  { id: 'appearance', label: 'Orbit Appearance', icon: <Palette className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Configuration' },
 ];
+
+function useOrbitCommands(
+  visibleNavItems: AdminNavItem[],
+  handleSelectNav: (id: string) => void
+): CommandItem[] {
+  const navigate = useNavigate();
+  const permissions = usePermissions();
+  const { resolvedTheme, setTheme } = useTheme();
+
+  return React.useMemo(() => {
+    const navCommands: CommandItem[] = visibleNavItems.map((item) => ({
+      id: item.id,
+      label: item.label,
+      group: item.group ?? 'Navigation',
+      icon: item.icon,
+      onSelect: () => handleSelectNav(item.id),
+    }));
+
+    const quickCommands: CommandItem[] = [
+      ...(hasPermission(permissions, 'order.create')
+        ? [
+            {
+              id: 'quick-manual-pos',
+              label: 'New Manual POS Order',
+              group: 'Quick Actions',
+              icon: <PlusCircle className="h-4 w-4" />,
+              shortcut: 'POS',
+              onSelect: () => navigate('/orders/manual'),
+            },
+          ]
+        : []),
+      ...(hasPermission(permissions, 'order.read')
+        ? [
+            {
+              id: 'quick-sessions',
+              label: 'Manage Active Table Sessions',
+              group: 'Quick Actions',
+              icon: <Users className="h-4 w-4" />,
+              onSelect: () => navigate('/orders/sessions'),
+            },
+            {
+              id: 'quick-service-req',
+              label: 'Open Service Request Center',
+              group: 'Quick Actions',
+              icon: <BellRing className="h-4 w-4" />,
+              onSelect: () => navigate('/orders/requests'),
+            },
+          ]
+        : []),
+      ...(hasPermission(permissions, 'table.read')
+        ? [
+            {
+              id: 'quick-floor',
+              label: 'Open Interactive Floor Studio',
+              group: 'Quick Actions',
+              icon: <Table2 className="h-4 w-4" />,
+              onSelect: () => navigate('/tables/floor-studio'),
+            },
+            {
+              id: 'quick-qr',
+              label: 'Print & Export Table QRs',
+              group: 'Quick Actions',
+              icon: <QrCode className="h-4 w-4" />,
+              onSelect: () => navigate('/tables/qr'),
+            },
+          ]
+        : []),
+      ...(hasPermission(permissions, 'menu.read')
+        ? [
+            {
+              id: 'quick-menu-preview',
+              label: 'Preview Customer Digital Menu',
+              group: 'Quick Actions',
+              icon: <Eye className="h-4 w-4" />,
+              onSelect: () => navigate('/menu/preview'),
+            },
+          ]
+        : []),
+      {
+        id: 'quick-theme',
+        label: resolvedTheme === 'dark' ? 'Switch to Ivory Luxe (Light)' : 'Switch to Orbit Dark',
+        group: 'Appearance',
+        icon: resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />,
+        onSelect: () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark'),
+      },
+      {
+        id: 'quick-appearance-studio',
+        label: 'Open Appearance & Theme Studio',
+        group: 'Appearance',
+        icon: <Palette className="h-4 w-4" />,
+        onSelect: () => navigate('/settings/appearance'),
+      },
+    ];
+
+    return [...quickCommands, ...navCommands];
+  }, [visibleNavItems, handleSelectNav, permissions, navigate, resolvedTheme, setTheme]);
+}
 
 function AdminDashboard() {
   const navigate = useNavigate();
@@ -153,10 +261,103 @@ function AdminDashboard() {
   const { data: liveOrderData } = useOrderStudioBundle();
   const orderMutations = useOrderMutations();
   const kpi = PREVIEW_KPI_BY_RANGE[dateRange];
-  const activeNavItem = visibleNavItems.find((n) => n.id === activeNav) ?? visibleNavItems[0] ?? NAV_ITEMS[0]!;
-  const maxRevenue = Math.max(...PREVIEW_WEEKLY_REVENUE.map((d) => d.amountPaise));
+  const activeNavItem =
+    visibleNavItems.find((n) => n.id === activeNav) ?? visibleNavItems[0] ?? NAV_ITEMS[0]!;
+
+  const hasLiveData = Boolean(supabaseEnv.isConfigured && liveOrderData);
+  const currency = liveOrderData?.restaurant.currency ?? 'INR';
+
+  // Aggregate real Day 7-10 operational telemetry when authenticated with live DB
+  const liveTelemetry = React.useMemo(() => {
+    if (!liveOrderData) return null;
+    const nowMs = Date.now();
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const cutoffMs =
+      dateRange === 'today'
+        ? startOfToday.getTime()
+        : dateRange === '7d'
+          ? nowMs - 7 * 86_400_000
+          : nowMs - 30 * 86_400_000;
+
+    const rangeOrders = liveOrderData.orders.filter(
+      (o) => new Date(o.createdAt).getTime() >= cutoffMs
+    );
+    const eligibleTotals = calculateSessionOrderTotals(rangeOrders);
+    const pendingCount = liveOrderData.orders.filter(
+      (o) => o.status === 'PENDING' || o.status === 'NEW'
+    ).length;
+    const preparingCount = liveOrderData.orders.filter(
+      (o) => o.status === 'ACCEPTED' || o.status === 'CONFIRMED' || o.status === 'PREPARING'
+    ).length;
+    const readyCount = liveOrderData.orders.filter((o) => o.status === 'READY').length;
+    const activeSessions = liveOrderData.sessions.filter(
+      (s) => s.status === 'ACTIVE' || s.status === 'BILL_REQUESTED'
+    );
+    const openRequests = liveOrderData.serviceRequests.filter(
+      (r) => r.status === 'PENDING' || r.status === 'ACKNOWLEDGED'
+    );
+
+    const occupiedTables = liveOrderData.tables.filter((t) => t.status === 'OCCUPIED').length;
+    const reservedTables = liveOrderData.tables.filter((t) => t.status === 'RESERVED').length;
+    const cleaningTables = liveOrderData.tables.filter((t) => t.status === 'CLEANING').length;
+    const availableTables = liveOrderData.tables.filter((t) => t.status === 'AVAILABLE').length;
+
+    // Popular menu items ranked cleanly from real order_items snapshots
+    const itemTallies = new Map<string, { name: string; qty: number; revenuePaise: number }>();
+    for (const ord of rangeOrders) {
+      if (ord.status === 'REJECTED' || ord.status === 'CANCELLED') continue;
+      for (const item of ord.items) {
+        const cur = itemTallies.get(item.itemNameSnapshot) ?? {
+          name: item.itemNameSnapshot,
+          qty: 0,
+          revenuePaise: 0,
+        };
+        cur.qty += item.quantity;
+        cur.revenuePaise += item.lineTotalPaise;
+        itemTallies.set(item.itemNameSnapshot, cur);
+      }
+    }
+    const popularItems = Array.from(itemTallies.values())
+      .sort((a, b) => b.qty - a.qty)
+      .slice(0, 5);
+
+    // Order volume grouped cleanly into 6 time buckets (today: 4h slots, multi-day: day labels)
+    const buckets = new Map<string, { label: string; orders: number; amountPaise: number }>();
+    for (const ord of rangeOrders) {
+      if (ord.status === 'REJECTED' || ord.status === 'CANCELLED') continue;
+      const dt = new Date(ord.createdAt);
+      const label =
+        dateRange === 'today'
+          ? `${String(Math.floor(dt.getHours() / 4) * 4).padStart(2, '0')}:00`
+          : dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      const b = buckets.get(label) ?? { label, orders: 0, amountPaise: 0 };
+      b.orders += 1;
+      b.amountPaise += ord.totalPaise;
+      buckets.set(label, b);
+    }
+    const trendPoints = Array.from(buckets.values()).slice(-7);
+
+    return {
+      rangeOrders,
+      eligibleTotals,
+      pendingCount,
+      preparingCount,
+      readyCount,
+      activeSessions,
+      openRequests,
+      occupiedTables,
+      reservedTables,
+      cleaningTables,
+      availableTables,
+      totalTables: liveOrderData.tables.length,
+      popularItems,
+      trendPoints,
+    };
+  }, [liveOrderData, dateRange]);
+
   const resolvedNotifications =
-    supabaseEnv.isConfigured && liveOrderData
+    hasLiveData && liveOrderData
       ? liveOrderData.notifications.map((n) => ({
           id: n.id,
           title: n.title,
@@ -178,46 +379,60 @@ function AdminDashboard() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleSelectNav = (id: string) => {
-    if (id === 'settings') {
-      navigate('/settings');
-      return;
-    }
-    if (id === 'menu-studio') {
-      navigate('/menu');
-      return;
-    }
-    if (id === 'table-floor') {
-      navigate('/tables');
-      return;
-    }
-    if (id === 'live-orders') {
-      navigate('/orders');
-      return;
-    }
-    setActiveNav(id);
-  };
+  const handleSelectNav = React.useCallback(
+    (id: string) => {
+      if (id === 'settings') {
+        navigate('/settings');
+        return;
+      }
+      if (id === 'appearance') {
+        navigate('/settings/appearance');
+        return;
+      }
+      if (id === 'menu-studio') {
+        navigate('/menu');
+        return;
+      }
+      if (id === 'table-floor') {
+        navigate('/tables');
+        return;
+      }
+      if (id === 'live-orders') {
+        navigate('/orders');
+        return;
+      }
+      setActiveNav(id);
+    },
+    [navigate]
+  );
 
-  const commandItems: CommandItem[] = visibleNavItems.map((item) => ({
-    id: item.id,
-    label: item.label,
-    group: 'Navigation',
-    onSelect: () => handleSelectNav(item.id),
-  }));
-
-  const triggerModuleNotice = (actionName: string) => {
-    setNoticeToast(`${actionName} is disabled in Day 4 Preview. Business RPCs arrive in Day 8+.`);
-  };
+  const commandItems = useOrbitCommands(visibleNavItems, handleSelectNav);
 
   return (
     <AppShell
       navItems={visibleNavItems}
       activeNavId={activeNav}
       onSelectNav={handleSelectNav}
-      sidebarSubtitle="Emerald Command"
+      sidebarSubtitle="Restaurant Orbit OS"
       onOpenCommandPalette={() => setCommandOpen(true)}
       onOpenNotifications={() => setNotificationsOpen(true)}
       unreadNotifications={unreadCount}
+      quickActionsSlot={
+        <>
+          {hasPermission(permissions, 'order.create') ? (
+            <Button size="sm" variant="glow" onClick={() => navigate('/orders/manual')}>
+              <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Manual POS</span>
+            </Button>
+          ) : null}
+          {hasPermission(permissions, 'order.read') ? (
+            <Button size="sm" variant="outline" onClick={() => navigate('/orders')}>
+              <ShoppingBag className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>Orders</span>
+            </Button>
+          ) : null}
+        </>
+      }
       topbarLeft={
         <RestaurantSwitcher
           restaurants={eligibleMemberships.map((m) => ({
@@ -233,246 +448,477 @@ function AdminDashboard() {
           name={displayName}
           email={user?.email}
           roleLabel={verifiedRoleLabel}
+          onOpenSettings={() => navigate('/settings/appearance')}
           onSignOut={() => void signOut()}
         />
       }
       sidebarFooter={
-        <div className="space-y-1.5 text-xs text-emerald-100/80">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-white">{activeMembership?.restaurantName ?? 'Workspace'}</span>
+        <div className="space-y-1.5 text-xs text-slate-300/85">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate font-semibold text-white">
+              {activeMembership?.restaurantName ?? 'Orbit Workspace'}
+            </span>
             <StatusBadge
               label={supabaseEnv.isConfigured ? verifiedRoleLabel : 'Preview'}
               tone={supabaseEnv.isConfigured ? 'success' : 'warning'}
               className="px-2 py-0 text-[10px]"
             />
           </div>
-          <p className="text-[11px] text-emerald-200/70">
-            Tenant-scoped RBAC & RLS active. Operational writes arrive Day 8+.
+          <p className="text-[11px] text-slate-400">
+            Tenant-scoped RBAC · Orbit OS active
           </p>
         </div>
       }
     >
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="mx-auto max-w-[1440px] space-y-6">
         <Breadcrumb
           items={[
-            { label: 'RestroPilot', onClick: () => setActiveNav('overview') },
+            { label: 'Orbit OS', onClick: () => setActiveNav('overview') },
             { label: activeNavItem.label },
           ]}
         />
 
         {activeNav === 'overview' ? (
           <>
-            {/* Welcome Banner */}
-            <div className="rounded-xl border border-emerald-900/20 bg-gradient-to-r from-emeraldDeep to-emerald-900 p-5 text-white shadow-subtle">
-              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-                <div className="space-y-1">
+            {/* Editorial Command Center Header */}
+            <div className="relative overflow-hidden rounded-2xl border border-primary/25 bg-sidebar p-5 text-white shadow-elevated sm:p-6">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full opacity-30 blur-3xl"
+                style={{ background: 'radial-gradient(circle, hsl(var(--primary)), transparent 70%)' }}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-20 left-1/3 h-52 w-52 rounded-full opacity-20 blur-3xl"
+                style={{ background: 'radial-gradient(circle, hsl(var(--orbit-ember)), transparent 70%)' }}
+              />
+
+              <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-primary-accent/20 px-2.5 py-0.5 text-xs font-semibold text-primary-accent">
-                      Development Preview Fixtures
+                    <StatusBadge
+                      label={hasLiveData ? 'Live DB Synced' : 'Offline Preview Fixtures'}
+                      tone={hasLiveData ? 'success' : 'warning'}
+                      pulse={hasLiveData}
+                    />
+                    <span className="font-mono text-[11px] text-slate-300/80">
+                      {activeMembership?.restaurantName ?? 'RestroPilot Workspace'}
                     </span>
-                    <span className="text-xs text-emerald-200/80">Port 3000 · Day 2</span>
                   </div>
-                  <h1 className="font-heading text-xl font-bold sm:text-2xl">
-                    Emerald Command Center
+                  <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    {activeMembership?.restaurantName ?? 'Restaurant'} Command Center
                   </h1>
-                  <p className="text-xs text-emerald-100/85 sm:text-sm">
-                    Preview layout for multi-tenant restaurant operations. Figures shown below are static development fixtures, not live database metrics.
+                  <p className="max-w-2xl text-xs leading-relaxed text-slate-300/85 sm:text-sm">
+                    {hasLiveData
+                      ? 'Live orders, active dining sessions, table occupancy, and guest service requests synchronized in real time.'
+                      : 'Running in offline preview mode without live Supabase credentials. Connect your workspace to view live orders and sessions.'}
                   </p>
                 </div>
-                <DateRangeFilter value={dateRange} onChange={setDateRange} className="self-start md:self-auto" />
+
+                <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+                  <DateRangeFilter value={dateRange} onChange={setDateRange} />
+                  {hasPermission(permissions, 'order.create') ? (
+                    <Button variant="ember" size="sm" onClick={() => navigate('/orders/manual')}>
+                      <PlusCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>Manual POS</span>
+                    </Button>
+                  ) : null}
+                </div>
               </div>
             </div>
 
-            {/* 5 KPI Cards */}
-            <section aria-label="Key performance indicators (preview)" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            {/* 5 Orbit KPI Metrics */}
+            <section aria-label="Operational metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
               <StatCard
-                title="Billed Sales (Preview)"
-                value={formatCurrencyFromPaise(kpi.billedSalesPaise)}
-                delta="Fixture"
+                title={hasLiveData ? `Order Value (${dateRange.toUpperCase()})` : 'Billed Sales (Preview)'}
+                value={formatCurrencyFromPaise(
+                  liveTelemetry ? liveTelemetry.eligibleTotals.totalPaise : kpi.billedSalesPaise,
+                  currency
+                )}
+                delta={hasLiveData ? `${liveTelemetry?.eligibleTotals.activeOrderCount ?? 0} orders` : 'Preview'}
                 deltaTone="positive"
-                hint={`Range: ${dateRange.toUpperCase()}`}
+                hint={hasLiveData ? 'Incl. est. tax' : 'Static fixture'}
+                accent="primary"
+                onClick={() => navigate('/orders')}
                 icon={<Receipt className="h-5 w-5" />}
               />
               <StatCard
-                title="Collected Payments"
-                value={formatCurrencyFromPaise(kpi.collectedPaymentsPaise)}
-                delta="Verified"
-                deltaTone="positive"
-                hint="Direct UPI / Cash / Card"
-                icon={<CreditCard className="h-5 w-5" />}
+                title="Pending / Preparing"
+                value={
+                  liveTelemetry
+                    ? `${liveTelemetry.pendingCount} / ${liveTelemetry.preparingCount}`
+                    : `${kpi.activeOrders}`
+                }
+                delta={
+                  liveTelemetry && liveTelemetry.pendingCount > 0
+                    ? `${liveTelemetry.pendingCount} awaiting accept`
+                    : 'Queue clear'
+                }
+                deltaTone={liveTelemetry && liveTelemetry.pendingCount > 0 ? 'warning' : 'positive'}
+                hint={liveTelemetry ? `${liveTelemetry.readyCount} ready to serve` : 'Sample queue'}
+                accent="ember"
+                onClick={() => navigate('/orders')}
+                icon={<Clock className="h-5 w-5" />}
               />
               <StatCard
-                title="Active Orders"
-                value={String(kpi.activeOrders)}
-                delta="Sample"
-                deltaTone="neutral"
-                hint="Across dine-in tables"
+                title="Active Sessions"
+                value={liveTelemetry ? String(liveTelemetry.activeSessions.length) : '6'}
+                delta="Multi-order ready"
+                deltaTone="positive"
+                hint="1 session per table"
+                accent="available"
+                onClick={() => navigate('/orders/sessions')}
                 icon={<ShoppingBag className="h-5 w-5" />}
               />
               <StatCard
                 title="Occupied Tables"
-                value={kpi.occupiedTables}
-                delta="Floor"
+                value={
+                  liveTelemetry
+                    ? `${liveTelemetry.occupiedTables} / ${Math.max(liveTelemetry.totalTables, 1)}`
+                    : kpi.occupiedTables
+                }
+                delta={liveTelemetry ? `${liveTelemetry.availableTables} free` : 'Floor'}
                 deltaTone="neutral"
-                hint="1 active session/table"
+                hint="Tap to open floor"
+                accent="info"
+                onClick={() => navigate('/tables/floor-studio')}
                 icon={<Table2 className="h-5 w-5" />}
               />
               <StatCard
-                title="Pending Payments"
-                value={formatCurrencyFromPaise(kpi.pendingPaymentsPaise)}
-                delta="Awaiting verify"
-                deltaTone="warning"
-                hint="Manual verification"
-                icon={<Wallet className="h-5 w-5" />}
+                title="Service Requests"
+                value={liveTelemetry ? String(liveTelemetry.openRequests.length) : '—'}
+                delta={
+                  liveTelemetry && liveTelemetry.openRequests.length > 0
+                    ? 'Needs attention'
+                    : 'Day 14 UPI Soon'
+                }
+                deltaTone={liveTelemetry && liveTelemetry.openRequests.length > 0 ? 'warning' : 'neutral'}
+                hint={hasLiveData ? 'Waiter / Water / Bill calls' : 'Preview fixture'}
+                accent="ember"
+                onClick={() => navigate('/orders/requests')}
+                icon={<BellRing className="h-5 w-5" />}
               />
             </section>
 
             {/* Asymmetric Bento Grid */}
-            <div className="grid gap-6 lg:grid-cols-12">
-              {/* Weekly Revenue Chart */}
-              <ChartCard
-                title="Weekly Revenue Trend (Preview)"
-                description="Illustrative 7-day billed volume in INR"
-                className="lg:col-span-8"
-              >
-                <div className="flex h-52 items-end justify-between gap-2 pt-4">
-                  {PREVIEW_WEEKLY_REVENUE.map((point) => {
-                    const heightPct = Math.max(12, Math.round((point.amountPaise / maxRevenue) * 100));
-                    return (
-                      <div key={point.day} className="flex flex-1 flex-col items-center gap-2">
-                        <span className="hidden text-[11px] font-medium text-muted-foreground sm:block">
-                          ₹{Math.round(point.amountPaise / 100000)}k
-                        </span>
-                        <div className="flex h-36 w-full items-end rounded-md bg-muted/40 p-1">
-                          <div
-                            className="w-full rounded bg-primary transition-all"
-                            style={{ height: `${heightPct}%` }}
-                            title={`${point.day}: ${formatCurrencyFromPaise(point.amountPaise)}`}
-                          />
-                        </div>
-                        <span className="text-xs font-semibold text-foreground">{point.day}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </ChartCard>
-
-              {/* Payment Method Breakdown */}
-              <ChartCard
-                title="Payment Breakdown (Preview)"
-                description="Direct merchant settlement mix"
-                className="lg:col-span-4"
-              >
-                <div className="space-y-4 pt-2">
-                  {PREVIEW_PAYMENT_BREAKDOWN.map((item) => (
-                    <div key={item.method} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-foreground">{item.method}</span>
-                        <span className="text-muted-foreground">
-                          {item.sharePct}% · {formatCurrencyFromPaise(item.amountPaise)}
-                        </span>
-                      </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-primary" style={{ width: `${item.sharePct}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                  <p className="rounded-lg border bg-muted/40 p-2.5 text-[11px] text-muted-foreground">
-                    Direct merchant UPI QR only. Staff must verify actual receipt before marking PAID.
-                  </p>
-                </div>
-              </ChartCard>
-
-              {/* Live Table Floor Preview */}
-              <Card className="shadow-subtle lg:col-span-7">
-                <CardHeader className="flex flex-row items-center justify-between pb-3">
-                  <div>
-                    <CardTitle className="font-heading text-base">Live Table Floor (Preview)</CardTitle>
-                    <CardDescription>One active dining session enforced per table</CardDescription>
-                  </div>
-                  <Button variant="outline" size="sm" onClick={() => setActiveNav('table-floor')}>
-                    View Floor
+            <BentoGrid columns={12}>
+              {/* Revenue & Order Velocity Chart */}
+              <BentoCard
+                title={hasLiveData ? 'Order Volume & Flow' : 'Weekly Order Trend (Preview)'}
+                description={
+                  hasLiveData
+                    ? `Eligible non-cancelled orders in ${dateRange.toUpperCase()} (${currency})`
+                    : 'Static preview trend when Supabase credentials are unset'
+                }
+                highlight="primary"
+                action={
+                  <Button variant="outline" size="sm" onClick={() => navigate('/orders/history')}>
+                    Order History
                   </Button>
-                </CardHeader>
-                <CardContent className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-                  {PREVIEW_TABLES.map((t) => (
-                    <TableFloorCard
-                      key={t.code}
-                      tableCode={t.code}
-                      displayName={t.name}
-                      capacity={t.capacity}
-                      status={t.status}
-                      guestCount={t.guestCount}
-                      activeAmount={t.amountPaise ? formatCurrencyFromPaise(t.amountPaise) : undefined}
-                      onClick={() => triggerModuleNotice(`Table ${t.code} session action`)}
+                }
+                className="lg:col-span-7"
+              >
+                {hasLiveData && liveTelemetry ? (
+                  liveTelemetry.trendPoints.length > 0 ? (
+                    <OrbitAreaChart
+                      data={liveTelemetry.trendPoints.map((pt) => ({
+                        label: pt.label,
+                        value: pt.amountPaise,
+                        formattedValue: `${formatCurrencyFromPaise(pt.amountPaise, currency)} (${pt.orders})`,
+                      }))}
                     />
-                  ))}
-                </CardContent>
-              </Card>
-
-              {/* Kitchen & Low Stock + Quick Actions */}
-              <div className="space-y-6 lg:col-span-5">
-                <Card className="shadow-subtle">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="font-heading text-base">Kitchen & Quick Actions</CardTitle>
-                    <CardDescription>Module actions activate once Day 3+ APIs are wired</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="grid grid-cols-2 gap-2">
-                      <PermissionGuard permission="table.manage">
-                        <Button variant="outline" size="sm" onClick={() => triggerModuleNotice('New Table Session')}>
-                          <Plus className="h-3.5 w-3.5" />
-                          <span>Open Session</span>
+                  ) : (
+                    <EmptyState
+                      title="No orders recorded in this range"
+                      description="New customer QR or waiter POS orders appear here automatically."
+                      action={
+                        <Button size="sm" onClick={() => navigate('/orders/manual')}>
+                          Place Manual Order
                         </Button>
-                      </PermissionGuard>
-                      <PermissionGuard permission="table.manage">
-                        <Button variant="outline" size="sm" onClick={() => triggerModuleNotice('Generate Table QR')}>
-                          <QrCode className="h-3.5 w-3.5" />
-                          <span>Print Table QR</span>
-                        </Button>
-                      </PermissionGuard>
-                    </div>
-                    <div className="rounded-lg border p-3 text-xs">
-                      <p className="font-semibold text-foreground">Kitchen Queue (Preview)</p>
-                      <p className="mt-1 text-muted-foreground">
-                        3 tickets in preparation · 2 tickets ready for waiter pickup.
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                      }
+                    />
+                  )
+                ) : (
+                  <OrbitBarChart
+                    data={PREVIEW_WEEKLY_REVENUE.map((d) => ({
+                      label: d.day,
+                      value: d.amountPaise,
+                      formattedValue: formatCurrencyFromPaise(d.amountPaise, currency),
+                    }))}
+                  />
+                )}
+              </BentoCard>
 
-                <Card className="shadow-subtle">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="font-heading text-base">Low Stock Alerts (Preview)</CardTitle>
-                    <CardDescription>Threshold monitoring preview</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-2.5 text-xs">
-                    {PREVIEW_LOW_STOCK.map((item) => (
-                      <div key={item.sku} className="flex items-center justify-between rounded-md border p-2.5">
-                        <div>
-                          <p className="font-semibold text-foreground">{item.name}</p>
-                          <p className="text-muted-foreground">{item.sku}</p>
+              {/* Table Occupancy Donut & Live Service Queue */}
+              <BentoCard
+                title="Floor Occupancy & Queue Pulse"
+                description="Real-time operational capacity distribution"
+                highlight="available"
+                action={
+                  <Button variant="outline" size="sm" onClick={() => navigate('/tables/floor-studio')}>
+                    Floor Studio
+                  </Button>
+                }
+                className="lg:col-span-5"
+              >
+                {liveTelemetry ? (
+                  <div className="space-y-4">
+                    <OrbitDonutChart
+                      segments={[
+                        { label: 'Available', value: liveTelemetry.availableTables, color: '#24A874' },
+                        { label: 'Occupied', value: liveTelemetry.occupiedTables, color: '#EF4444' },
+                        { label: 'Reserved', value: liveTelemetry.reservedTables, color: '#F59E0B' },
+                        { label: 'Cleaning', value: liveTelemetry.cleaningTables, color: '#3B82F6' },
+                      ]}
+                      centerValue={`${liveTelemetry.occupiedTables}/${liveTelemetry.totalTables}`}
+                      centerLabel="Occupied"
+                    />
+                    <div className="grid grid-cols-3 gap-2 border-t border-border/60 pt-3 text-center text-xs">
+                      <div className="rounded-xl bg-amber-500/10 p-2">
+                        <p className="font-mono text-base font-extrabold text-amber-600 dark:text-amber-400">
+                          {liveTelemetry.pendingCount}
+                        </p>
+                        <p className="text-[11px] font-semibold text-muted-foreground">Pending</p>
+                      </div>
+                      <div className="rounded-xl bg-primary/10 p-2">
+                        <p className="font-mono text-base font-extrabold text-primary">
+                          {liveTelemetry.preparingCount}
+                        </p>
+                        <p className="text-[11px] font-semibold text-muted-foreground">In Prep</p>
+                      </div>
+                      <div className="rounded-xl bg-emerald-500/10 p-2">
+                        <p className="font-mono text-base font-extrabold text-emerald-600 dark:text-emerald-400">
+                          {liveTelemetry.readyCount}
+                        </p>
+                        <p className="text-[11px] font-semibold text-muted-foreground">Ready</p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {PREVIEW_PAYMENT_BREAKDOWN.map((item) => (
+                      <div key={item.method} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-foreground">{item.method} (Preview)</span>
+                          <span className="font-mono text-muted-foreground">
+                            {item.sharePct}% · {formatCurrencyFromPaise(item.amountPaise)}
+                          </span>
                         </div>
-                        <StatusBadge label={`${item.remaining} / ${item.threshold}`} tone="warning" />
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+                          <div className="h-full rounded-full bg-primary" style={{ width: `${item.sharePct}%` }} />
+                        </div>
                       </div>
                     ))}
-                  </CardContent>
-                </Card>
+                  </div>
+                )}
+              </BentoCard>
+
+              {/* Live Table Floor Snapshot */}
+              <BentoCard
+                title={hasLiveData ? 'Live Floor Snapshot' : 'Floor Snapshot (Preview)'}
+                description="Tap any table card to open sessions or inspect floor studio"
+                className="lg:col-span-7"
+                action={
+                  <Button variant="outline" size="sm" onClick={() => navigate('/tables')}>
+                    All Tables
+                  </Button>
+                }
+              >
+                {liveOrderData ? (
+                  liveOrderData.tables.length === 0 ? (
+                    <EmptyState
+                      title="No tables created yet"
+                      description="Add floors and tables in Table Studio to start QR dining sessions."
+                      action={
+                        <Button size="sm" onClick={() => navigate('/tables')}>
+                          Open Table Studio
+                        </Button>
+                      }
+                    />
+                  ) : (
+                    <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+                      {liveOrderData.tables.slice(0, 6).map((t) => {
+                        const sess = liveOrderData.sessions.find(
+                          (s) => s.tableId === t.id && (s.status === 'ACTIVE' || s.status === 'BILL_REQUESTED')
+                        );
+                        return (
+                          <TableFloorCard
+                            key={t.id}
+                            tableCode={t.tableCode}
+                            displayName={t.displayName}
+                            capacity={t.capacity}
+                            status={t.status as Parameters<typeof TableFloorCard>[0]['status']}
+                            guestCount={sess?.guestCount}
+                            onClick={() => navigate('/orders/sessions')}
+                          />
+                        );
+                      })}
+                    </div>
+                  )
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+                    {PREVIEW_TABLES.map((t) => (
+                      <TableFloorCard
+                        key={t.code}
+                        tableCode={t.code}
+                        displayName={t.name}
+                        capacity={t.capacity}
+                        status={t.status}
+                        guestCount={t.guestCount}
+                        activeAmount={t.amountPaise ? formatCurrencyFromPaise(t.amountPaise) : undefined}
+                        onClick={() => navigate('/tables')}
+                      />
+                    ))}
+                  </div>
+                )}
+              </BentoCard>
+
+              {/* Popular Items, Quick Actions & Future Readiness */}
+              <div className="space-y-5 lg:col-span-5">
+                <BentoCard
+                  title="Quick Studio Actions"
+                  description="Jump directly into core live restaurant workflows"
+                >
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Button variant="outline" size="sm" className="justify-start" onClick={() => navigate('/orders/sessions')}>
+                      <Users className="h-3.5 w-3.5 text-primary" />
+                      <span>Table Sessions</span>
+                    </Button>
+                    <Button variant="outline" size="sm" className="justify-start" onClick={() => navigate('/tables/qr')}>
+                      <QrCode className="h-3.5 w-3.5 text-primary" />
+                      <span>Export Table QRs</span>
+                    </Button>
+                    <Button variant="outline" size="sm" className="justify-start" onClick={() => navigate('/menu')}>
+                      <UtensilsCrossed className="h-3.5 w-3.5 text-primary" />
+                      <span>Menu Catalog</span>
+                    </Button>
+                    <Button variant="outline" size="sm" className="justify-start" onClick={() => navigate('/menu/preview')}>
+                      <Eye className="h-3.5 w-3.5 text-orbit-ember" />
+                      <span>Guest Preview</span>
+                    </Button>
+                  </div>
+                </BentoCard>
+
+                <BentoCard
+                  title={hasLiveData ? 'Popular Menu Items' : 'Future Analytics Preview'}
+                  description={
+                    hasLiveData
+                      ? 'Top dishes by ordered quantity in selected date range'
+                      : 'Inventory COGS & billing analytics unlock in Day 13–15'
+                  }
+                  badge={
+                    !hasLiveData ? (
+                      <StatusBadge label="Day 13+ Analytics" tone="info" dot={false} />
+                    ) : undefined
+                  }
+                >
+                  {liveTelemetry ? (
+                    liveTelemetry.popularItems.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">
+                        Top ordered dishes will appear automatically once orders are placed.
+                      </p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {liveTelemetry.popularItems.map((dish, idx) => (
+                          <div
+                            key={dish.name}
+                            className="flex items-center justify-between rounded-xl border bg-background/60 px-3 py-2 text-xs"
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary/12 font-mono text-[11px] font-bold text-primary">
+                                {idx + 1}
+                              </span>
+                              <span className="truncate font-semibold text-foreground">{dish.name}</span>
+                            </div>
+                            <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
+                              {dish.qty} sold · {formatCurrencyFromPaise(dish.revenuePaise, currency)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  ) : (
+                    <div className="space-y-2 text-xs">
+                      {PREVIEW_LOW_STOCK.map((item) => (
+                        <div key={item.sku} className="flex items-center justify-between rounded-xl border p-2.5">
+                          <div>
+                            <p className="font-semibold text-foreground">{item.name}</p>
+                            <p className="font-mono text-[11px] text-muted-foreground">{item.sku}</p>
+                          </div>
+                          <StatusBadge label={`${item.remaining} / ${item.threshold}`} tone="warning" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </BentoCard>
               </div>
 
-              {/* Recent Orders Table */}
+              {/* Recent Orders Activity Stream */}
               <div className="lg:col-span-12">
-                <Card className="shadow-subtle">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="font-heading text-base">Recent Orders (Preview)</CardTitle>
-                    <CardDescription>Sample QR and Waiter manual orders</CardDescription>
-                  </CardHeader>
-                  <CardContent>
+                <BentoCard
+                  title={hasLiveData ? 'Recent Restaurant Orders' : 'Recent Orders (Preview Fixtures)'}
+                  description="Tap any order number in Live Command Center to accept, prepare, or inspect snapshots"
+                  action={
+                    <Button variant="outline" size="sm" onClick={() => navigate('/orders')}>
+                      Live Order Command Center
+                    </Button>
+                  }
+                >
+                  {hasLiveData && liveTelemetry ? (
+                    <DataTable
+                      rows={liveTelemetry.rangeOrders.slice(0, 8)}
+                      rowKey={(row) => row.id}
+                      emptyMessage="No recent orders yet in this date range."
+                      columns={[
+                        {
+                          key: 'order',
+                          header: 'Order #',
+                          render: (r) => (
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/orders/${r.id}`)}
+                              className="font-mono text-xs font-bold text-primary hover:underline"
+                            >
+                              {r.orderNumber}
+                            </button>
+                          ),
+                        },
+                        { key: 'table', header: 'Table', render: (r) => r.tableDisplayName ?? r.tableCode ?? '—' },
+                        { key: 'source', header: 'Source', render: (r) => <StatusBadge label={r.source} tone="info" dot={false} /> },
+                        {
+                          key: 'status',
+                          header: 'Status',
+                          render: (r) => (
+                            <StatusBadge
+                              label={r.status}
+                              tone={
+                                r.status === 'READY' || r.status === 'SERVED'
+                                  ? 'success'
+                                  : r.status === 'REJECTED' || r.status === 'CANCELLED'
+                                    ? 'error'
+                                    : 'warning'
+                              }
+                            />
+                          ),
+                        },
+                        {
+                          key: 'total',
+                          header: 'Total',
+                          align: 'right',
+                          render: (r) => (
+                            <span className="font-mono font-bold tabular-nums">
+                              {formatCurrencyFromPaise(r.totalPaise, r.currency)}
+                            </span>
+                          ),
+                        },
+                      ]}
+                    />
+                  ) : (
                     <DataTable<PreviewOrderRow>
                       rows={PREVIEW_RECENT_ORDERS}
                       rowKey={(row) => row.id}
                       columns={[
-                        { key: 'order', header: 'Order', render: (r) => <span className="font-semibold">{r.orderNumber}</span> },
+                        { key: 'order', header: 'Order', render: (r) => <span className="font-mono font-bold">{r.orderNumber}</span> },
                         { key: 'table', header: 'Table', render: (r) => r.tableName },
                         { key: 'source', header: 'Source', render: (r) => <StatusBadge label={r.source} tone="info" dot={false} /> },
                         {
@@ -489,30 +935,35 @@ function AdminDashboard() {
                           key: 'total',
                           header: 'Amount',
                           align: 'right',
-                          render: (r) => <span className="font-semibold">{formatCurrencyFromPaise(r.totalPaise)}</span>,
+                          render: (r) => (
+                            <span className="font-mono font-semibold tabular-nums">
+                              {formatCurrencyFromPaise(r.totalPaise)}
+                            </span>
+                          ),
                         },
                       ]}
                     />
-                  </CardContent>
-                </Card>
+                  )}
+                </BentoCard>
               </div>
-            </div>
+            </BentoGrid>
           </>
         ) : (
           <div className="space-y-6">
             <PageHeader
               title={activeNavItem.label}
-              description="Module UI shell prepared. Database queries and mutations will be enabled in Day 3+."
-              badge={<StatusBadge label="Not Yet Implemented" tone="warning" />}
+              description="Planned future module UI shell ready for upcoming sprint milestones."
+              badge={<StatusBadge label={activeNavItem.badge ?? 'Upcoming Module'} tone="info" />}
               actions={
                 <Button variant="outline" size="sm" onClick={() => setActiveNav('overview')}>
-                  Back to Overview
+                  Back to Command Center
                 </Button>
               }
             />
             <EmptyState
-              title={`${activeNavItem.label} module is in development`}
-              description="The PostgreSQL schema and RLS security foundation are ready in supabase/migrations/. Authentication and module APIs are scheduled for Day 3+."
+              icon={<Sparkles className="h-6 w-6" />}
+              title={`${activeNavItem.label} activates in a future phase`}
+              description="No fake data or placeholder transactions are executed here. Orbit OS preserves clean architectural hooks in packages/types and supabase/migrations."
             />
           </div>
         )}
@@ -537,7 +988,7 @@ function AdminDashboard() {
       {noticeToast ? (
         <div className="fixed bottom-4 right-4 z-50">
           <Toast
-            title="Module In Development"
+            title="Orbit OS"
             description={noticeToast}
             tone="info"
             onClose={() => setNoticeToast(null)}
@@ -550,9 +1001,9 @@ function AdminDashboard() {
 
 const ADMIN_PORTAL: AuthPortalConfig = {
   variant: 'admin',
-  portalLabel: 'Restaurant Management Workspace',
+  portalLabel: 'Restaurant Orbit OS',
   welcomeHeading: 'Sign in to Restaurant Admin',
-  welcomeDescription: 'Manage tables, menus, live orders, billing, and staff operations.',
+  welcomeDescription: 'Manage dining floors, live menus, orders, and restaurant operations.',
 };
 
 function AdminSubpageShell({ children }: { children: React.ReactNode }) {
@@ -566,8 +1017,20 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
   const verifiedRoleLabel = role ? ROLE_LABELS[role] : 'Authenticated';
   const supabaseEnv = getSupabaseEnv(import.meta.env);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
+  const [commandOpen, setCommandOpen] = React.useState(false);
   const { data: liveOrderData } = useOrderStudioBundle();
   const orderMutations = useOrderMutations();
+
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const liveNotifications = React.useMemo(
     () =>
@@ -596,28 +1059,56 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
       ? 'table-floor'
       : location.pathname.startsWith('/orders')
         ? 'live-orders'
-        : 'settings';
+        : location.pathname === '/settings/appearance'
+          ? 'appearance'
+          : 'settings';
+
+  const handleSelectNav = React.useCallback(
+    (id: string) => {
+      if (id === 'settings') {
+        navigate('/settings');
+      } else if (id === 'appearance') {
+        navigate('/settings/appearance');
+      } else if (id === 'menu-studio') {
+        navigate('/menu');
+      } else if (id === 'table-floor') {
+        navigate('/tables');
+      } else if (id === 'live-orders') {
+        navigate('/orders');
+      } else {
+        navigate('/dashboard');
+      }
+    },
+    [navigate]
+  );
+
+  const commandItems = useOrbitCommands(visibleNavItems, handleSelectNav);
 
   return (
     <AppShell
       navItems={visibleNavItems}
       activeNavId={activeNavId}
-      onSelectNav={(id) => {
-        if (id === 'settings') {
-          navigate('/settings');
-        } else if (id === 'menu-studio') {
-          navigate('/menu');
-        } else if (id === 'table-floor') {
-          navigate('/tables');
-        } else if (id === 'live-orders') {
-          navigate('/orders');
-        } else {
-          navigate('/dashboard');
-        }
-      }}
-      sidebarSubtitle="Emerald Command"
+      onSelectNav={handleSelectNav}
+      sidebarSubtitle="Restaurant Orbit OS"
+      onOpenCommandPalette={() => setCommandOpen(true)}
       onOpenNotifications={() => setNotificationsOpen(true)}
       unreadNotifications={unreadCount}
+      quickActionsSlot={
+        <>
+          {hasPermission(permissions, 'order.create') ? (
+            <Button size="sm" variant="glow" onClick={() => navigate('/orders/manual')}>
+              <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Manual POS</span>
+            </Button>
+          ) : null}
+          {hasPermission(permissions, 'order.read') ? (
+            <Button size="sm" variant="outline" onClick={() => navigate('/orders')}>
+              <Activity className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>Live Orders</span>
+            </Button>
+          ) : null}
+        </>
+      }
       topbarLeft={
         <RestaurantSwitcher
           restaurants={eligibleMemberships.map((m) => ({
@@ -633,26 +1124,30 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
           name={displayName}
           email={user?.email}
           roleLabel={verifiedRoleLabel}
+          onOpenSettings={() => navigate('/settings/appearance')}
           onSignOut={() => void signOut()}
         />
       }
       sidebarFooter={
-        <div className="space-y-1.5 text-xs text-emerald-100/80">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-white">{activeMembership?.restaurantName ?? 'Workspace'}</span>
+        <div className="space-y-1.5 text-xs text-slate-300/85">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate font-semibold text-white">
+              {activeMembership?.restaurantName ?? 'Workspace'}
+            </span>
             <StatusBadge
               label={supabaseEnv.isConfigured ? verifiedRoleLabel : 'Preview'}
               tone={supabaseEnv.isConfigured ? 'success' : 'warning'}
               className="px-2 py-0 text-[10px]"
             />
           </div>
-          <p className="text-[11px] text-emerald-200/70">
-            Business Studio &amp; Menu Management active.
+          <p className="text-[11px] text-slate-400">
+            Menu, Table, QR &amp; Live Order Studios active.
           </p>
         </div>
       }
     >
-      <div className="mx-auto max-w-7xl">{children}</div>
+      <div className="mx-auto max-w-[1440px]">{children}</div>
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} items={commandItems} />
       <NotificationDrawer
         open={notificationsOpen}
         onClose={() => setNotificationsOpen(false)}

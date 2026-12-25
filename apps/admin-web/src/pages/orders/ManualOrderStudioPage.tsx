@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Check, Minus, Plus, Search, ShoppingBag, Trash2 } from 'lucide-react';
+import { Check, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { usePermissions } from '@restropilot/auth';
 import { hasPermission } from '@restropilot/permissions';
@@ -21,6 +21,7 @@ import {
   EmptyState,
   ErrorState,
   ResponsiveModal,
+  SearchInput,
   SkeletonLoader,
   StatusBadge,
   Toast,
@@ -77,6 +78,26 @@ export function ManualOrderStudioPage() {
 
   const orderData = orderBundle.data;
   const menuData = menuBundle.data;
+
+  const searchRef = React.useRef<HTMLInputElement>(null);
+  const submitHandlerRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        searchRef.current?.focus();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        submitHandlerRef.current?.();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  if (!selectedTableId && orderData?.tables.length) {
+    // fallback handled via effect
+  }
 
   React.useEffect(() => {
     if (!selectedTableId && orderData?.tables.length) {
@@ -317,17 +338,58 @@ export function ManualOrderStudioPage() {
     }
   };
 
+  submitHandlerRef.current =
+    draftLines.length > 0 && selectedTableId && !mutations.submitManualOrder.isPending
+      ? () => void handleSubmitOrder()
+      : null;
+
   return (
     <div className="space-y-5">
       <OrdersStudioHeader
         restaurantName={orderData.restaurant.name}
         title="Manual Order Studio (POS)"
-        description="Staff-assisted ordering using the exact same backend pricing, schedule, and snapshot engine as QR orders."
+        description="Desktop & touch POS terminal powered by the exact same server pricing, schedules, and snapshot engine as customer QR."
       />
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        {/* Left: Table Picker + Menu Catalog */}
-        <div className="space-y-4 lg:col-span-7">
+      <div className="grid gap-5 xl:grid-cols-12">
+        {/* Left Rail: Category Quick Jump & Floor Filter (Desktop POS) */}
+        <aside className="xl:col-span-2">
+          <div className="sticky top-20 rounded-2xl border border-border/80 bg-card p-2.5 shadow-subtle">
+            <p className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              POS Categories
+            </p>
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto xl:flex-col">
+              <button
+                type="button"
+                onClick={() => setSelectedCategoryId('ALL')}
+                className={`shrink-0 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                  selectedCategoryId === 'ALL'
+                    ? 'bg-primary text-primary-foreground shadow-subtle'
+                    : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                }`}
+              >
+                All Dishes ({(menuData.items ?? []).filter((i) => !i.deletedAt && i.availabilityStatus !== 'HIDDEN' && i.availabilityStatus !== 'ARCHIVED').length})
+              </button>
+              {topCategories.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setSelectedCategoryId(c.id)}
+                  className={`shrink-0 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                    selectedCategoryId === c.id
+                      ? 'bg-primary text-primary-foreground shadow-subtle'
+                      : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                  }`}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        {/* Center: Table Picker + Search + Touch Dish Grid */}
+        <div className="space-y-4 xl:col-span-6">
           <Card>
             <CardContent className="grid gap-3 pt-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
@@ -390,19 +452,18 @@ export function ManualOrderStudioPage() {
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <input
-                    value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
-                    placeholder="Search dishes..."
-                    className="h-9 w-full rounded-md border bg-background pl-8 pr-3 text-sm"
-                  />
-                </div>
+                <SearchInput
+                  ref={searchRef}
+                  value={searchInput}
+                  onChange={setSearchInput}
+                  placeholder="Search dishes..."
+                  shortcutHint="F2"
+                  className="flex-1"
+                />
                 <select
                   value={selectedCategoryId}
                   onChange={(e) => setSelectedCategoryId(e.target.value)}
-                  className="h-9 rounded-md border bg-background px-3 text-sm"
+                  className="h-10 rounded-xl border bg-background px-3 text-sm xl:hidden"
                 >
                   <option value="ALL">All Categories</option>
                   {topCategories.map((c) => (
@@ -434,9 +495,9 @@ export function ManualOrderStudioPage() {
                     type="button"
                     disabled={!availNow}
                     onClick={() => handleQuickAddItem(item)}
-                    className={`flex items-center gap-3 rounded-xl border p-2.5 text-left transition-colors ${
+                    className={`flex min-h-[72px] items-center gap-3 rounded-xl border p-3 text-left transition-all duration-150 ${
                       availNow
-                        ? 'bg-card hover:border-emerald-600'
+                        ? 'orbit-card-interactive bg-card hover:border-primary/45'
                         : 'cursor-not-allowed bg-muted/40 opacity-60'
                     }`}
                   >
@@ -466,8 +527,8 @@ export function ManualOrderStudioPage() {
         </div>
 
         {/* Right: POS Order Ticket */}
-        <div className="lg:col-span-5">
-          <Card className="sticky top-4">
+        <div className="xl:col-span-4">
+          <Card className="sticky top-20 rounded-2xl shadow-elevated">
             <CardHeader className="border-b">
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2 font-heading text-base">
@@ -592,7 +653,8 @@ export function ManualOrderStudioPage() {
               </div>
 
               <Button
-                className="w-full bg-emeraldDeep text-white hover:bg-emerald-900"
+                variant="glow"
+                className="w-full py-5"
                 disabled={
                   draftLines.length === 0 ||
                   !selectedTableId ||
@@ -602,6 +664,9 @@ export function ManualOrderStudioPage() {
               >
                 <Check className="mr-1.5 h-4 w-4" />
                 {mutations.submitManualOrder.isPending ? 'Submitting Order...' : 'Submit Accepted Order'}
+                <kbd className="ml-auto hidden rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+                  Ctrl+↵
+                </kbd>
               </Button>
             </CardContent>
           </Card>

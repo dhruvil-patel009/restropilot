@@ -1,8 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LayoutDashboard } from 'lucide-react';
 import {
   AppShell,
+  BentoCard,
+  BentoGrid,
+  BottomSheet,
   BrandLogo,
   Breadcrumb,
   CommandPalette,
@@ -18,10 +21,17 @@ import {
   MenuHighlightBadges,
   MenuImageGalleryUploader,
   NotificationDrawer,
+  OrbitAreaChart,
+  OrbitBarChart,
+  OrbitDonutChart,
+  OrbitTabs,
   OrderTicket,
   PageHeader,
   QrCodeCardPreview,
   ResponsiveModal,
+  SearchInput,
+  SegmentedControl,
+  SideDrawer,
   SkeletonLoader,
   SpiceLevelBadge,
   StatCard,
@@ -29,12 +39,17 @@ import {
   TableFloorCard,
   TableShapeVisual,
   TableStatusBadge,
+  ThemePresetSwitcher,
   ThemeProvider,
   ThemeToggle,
   Toast,
 } from './index';
 
 describe('@restropilot/ui Emerald Command Center components', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   it('renders BrandLogo, StatCard, StatusBadge, and Breadcrumb', () => {
     render(
       <div>
@@ -308,5 +323,77 @@ describe('@restropilot/ui Emerald Command Center components', () => {
     expect(screen.getByText('Saffron Haveli')).toBeInTheDocument();
     expect(screen.getByText('Garden Booth 4')).toBeInTheDocument();
     expect(screen.getByText('મેનૂ જોવા માટે સ્કેન કરો')).toBeInTheDocument();
+  });
+
+  it('supports Orbit OS themes, BentoGrid, interactive charts, drawers, bottom sheets, and command navigation', () => {
+    const onSegChange = vi.fn();
+    const onCommand = vi.fn();
+    const onDrawerClose = vi.fn();
+
+    render(
+      <ThemeProvider defaultTheme="light" defaultPreset="ivory-luxe" storageKey="orbit-ui-test">
+        <div>
+          <ThemePresetSwitcher />
+          <SegmentedControl
+            options={[
+              { value: 'kanban', label: 'Kanban' },
+              { value: 'list', label: 'List' },
+            ]}
+            value="kanban"
+            onChange={onSegChange}
+          />
+          <OrbitTabs
+            tabs={[
+              { id: 'overview', label: 'Overview', badge: 2 },
+              { id: 'orders', label: 'Orders' },
+            ]}
+            activeId="overview"
+            onSelect={vi.fn()}
+          />
+          <SearchInput value="" onChange={vi.fn()} placeholder="Search Orbit" shortcutHint="F2" />
+          <BentoGrid columns={2}>
+            <BentoCard title="Hourly Volume" highlight="primary">
+              <OrbitBarChart data={[{ label: '12 PM', value: 14, formattedValue: '14' }]} />
+              <OrbitAreaChart data={[{ label: 'Mon', value: 120 }, { label: 'Tue', value: 180 }]} />
+            </BentoCard>
+            <BentoCard title="Occupancy" highlight="ember">
+              <OrbitDonutChart
+                segments={[{ label: 'Occupied', value: 6, color: '#8B5CF6' }]}
+                centerValue="6/10"
+                centerLabel="Tables"
+              />
+            </BentoCard>
+          </BentoGrid>
+          <SideDrawer open={true} onClose={onDrawerClose} title="Order Details Drawer">
+            <p>ORD-000015</p>
+          </SideDrawer>
+          <BottomSheet open={true} onClose={vi.fn()} title="Dish Sheet">
+            <p>Select portion</p>
+          </BottomSheet>
+          <CommandPalette
+            open={true}
+            onClose={vi.fn()}
+            items={[
+              { id: 'pos', label: 'Open Manual POS', group: 'Actions', onSelect: onCommand },
+            ]}
+          />
+        </div>
+      </ThemeProvider>
+    );
+
+    // Theme preset switcher sets Midnight Ocean CSS attribute
+    fireEvent.click(screen.getByRole('button', { name: /open theme studio switcher/i }));
+    fireEvent.click(screen.getByText('Midnight Ocean'));
+    expect(document.documentElement.getAttribute('data-orbit-theme')).toBe('midnight-ocean');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'List' }));
+    expect(onSegChange).toHaveBeenCalledWith('list');
+
+    expect(screen.getByText('ORD-000015')).toBeInTheDocument();
+    expect(screen.getByText('Select portion')).toBeInTheDocument();
+    expect(screen.getByText('6/10')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(onCommand).toHaveBeenCalledTimes(1);
   });
 });

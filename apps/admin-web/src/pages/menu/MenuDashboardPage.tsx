@@ -596,8 +596,8 @@ export function MenuDashboardPage() {
               <Card
                 key={item.id}
                 className={cn(
-                  'flex flex-col overflow-hidden shadow-subtle transition-colors',
-                  selected && 'ring-2 ring-primary'
+                  'orbit-card-interactive group flex flex-col overflow-hidden rounded-2xl shadow-subtle',
+                  selected && 'ring-2 ring-primary shadow-glow'
                 )}
               >
                 <div className="relative flex gap-3.5 p-4">
@@ -636,12 +636,12 @@ export function MenuDashboardPage() {
                     ) : null}
                   </div>
 
-                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border bg-[#FDFBF7] dark:bg-muted">
+                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border bg-muted/40">
                     {item.primaryImageUrl ? (
                       <img
                         src={item.primaryImageUrl}
                         alt={item.name}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-muted-foreground">

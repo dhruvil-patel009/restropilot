@@ -6,6 +6,7 @@ const preset: Partial<Config> = {
     extend: {
       fontFamily: {
         sans: [
+          'Plus Jakarta Sans',
           'Inter',
           'Noto Sans Gujarati',
           'Noto Sans Devanagari',
@@ -14,6 +15,7 @@ const preset: Partial<Config> = {
           'sans-serif',
         ],
         heading: [
+          'Outfit',
           'Manrope',
           'Inter',
           'Noto Sans Gujarati',
@@ -21,6 +23,7 @@ const preset: Partial<Config> = {
           'system-ui',
           'sans-serif',
         ],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
         border: 'hsl(var(--border))',
@@ -31,10 +34,10 @@ const preset: Partial<Config> = {
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
-          dark: '#14532D',
-          accent: '#4ADE80',
+          dark: 'hsl(var(--primary-dark))',
+          accent: 'hsl(var(--primary-glow))',
         },
-        emeraldDeep: '#082C24',
+        emeraldDeep: 'hsl(var(--sidebar))',
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',
@@ -62,21 +65,32 @@ const preset: Partial<Config> = {
         card: {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
+          elevated: 'hsl(var(--card-elevated))',
         },
         sidebar: {
-          DEFAULT: '#082C24',
-          foreground: '#F3F6F4',
-          muted: '#104438',
+          DEFAULT: 'hsl(var(--sidebar))',
+          foreground: 'hsl(var(--sidebar-foreground))',
+          muted: 'hsl(var(--sidebar-muted))',
+        },
+        orbit: {
+          ember: 'hsl(var(--orbit-ember))',
+          available: 'hsl(var(--status-available))',
+          occupied: 'hsl(var(--status-occupied))',
+          reserved: 'hsl(var(--status-reserved))',
+          cleaning: 'hsl(var(--status-cleaning))',
+          preparing: 'hsl(var(--status-preparing))',
         },
       },
       borderRadius: {
+        xl: 'calc(var(--radius) + 4px)',
         lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        md: 'calc(var(--radius) - 3px)',
+        sm: 'calc(var(--radius) - 6px)',
       },
       boxShadow: {
-        subtle: '0 1px 2px 0 rgba(8, 44, 36, 0.05)',
-        elevated: '0 8px 24px -6px rgba(8, 44, 36, 0.12)',
+        subtle: '0 1px 2px 0 rgba(9, 14, 26, 0.06), 0 1px 3px 0 rgba(9, 14, 26, 0.04)',
+        elevated: '0 12px 32px -8px rgba(9, 14, 26, 0.22), 0 4px 12px -4px rgba(9, 14, 26, 0.1)',
+        glow: '0 0 0 1px hsl(var(--primary) / 0.24), 0 10px 28px -8px hsl(var(--primary) / 0.28)',
       },
     },
   },

@@ -9,6 +9,8 @@ import {
   ErrorState,
   PageHeader,
   ResponsiveModal,
+  SearchInput,
+  SelectControl,
   SkeletonLoader,
   StatusBadge,
   Toast,
@@ -102,51 +104,51 @@ export function RestaurantDirectoryPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3.5 shadow-subtle">
-        <input
-          type="search"
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/80 bg-card p-3.5 shadow-subtle">
+        <SearchInput
           value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
+          onChange={(val) => {
+            setSearch(val);
             setPage(1);
           }}
           placeholder="Search name, slug, or city..."
           aria-label="Search restaurants"
-          className="h-9 flex-1 min-w-[200px] rounded-lg border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-w-[220px] flex-1"
         />
-        <select
+        <SelectControl
           aria-label="Filter by restaurant status"
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);
             setPage(1);
           }}
-          className="h-9 rounded-lg border bg-background px-3 text-xs font-semibold"
-        >
-          <option value="ALL">All Statuses</option>
-          <option value="PENDING">PENDING</option>
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="SUSPENDED">SUSPENDED</option>
-          <option value="ARCHIVED">ARCHIVED</option>
-        </select>
-        <select
+          options={[
+            { value: 'ALL', label: 'All Statuses' },
+            { value: 'PENDING', label: 'PENDING' },
+            { value: 'ACTIVE', label: 'ACTIVE' },
+            { value: 'SUSPENDED', label: 'SUSPENDED' },
+            { value: 'ARCHIVED', label: 'ARCHIVED' },
+          ]}
+        />
+        <SelectControl
           aria-label="Filter by plan"
           value={planCode}
           onChange={(e) => {
             setPlanCode(e.target.value);
             setPage(1);
           }}
-          className="h-9 rounded-lg border bg-background px-3 text-xs font-semibold"
-        >
-          <option value="ALL">All Plans</option>
-          <option value="STARTER">STARTER</option>
-          <option value="PROFESSIONAL">PROFESSIONAL</option>
-          <option value="ENTERPRISE">ENTERPRISE</option>
-        </select>
+          options={[
+            { value: 'ALL', label: 'All Plans' },
+            { value: 'STARTER', label: 'STARTER' },
+            { value: 'PROFESSIONAL', label: 'PROFESSIONAL' },
+            { value: 'ENTERPRISE', label: 'ENTERPRISE' },
+          ]}
+        />
         <Button
           variant="outline"
           size="sm"
           onClick={() => setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
+          className="h-10 rounded-xl"
         >
           <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Date ({sortDir.toUpperCase()})</span>

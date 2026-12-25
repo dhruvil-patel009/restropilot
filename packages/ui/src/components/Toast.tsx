@@ -12,10 +12,10 @@ export interface ToastProps {
 }
 
 const TONE_MAP: Record<ToastTone, { border: string; icon: typeof Info; iconColor: string }> = {
-  info: { border: 'border-info/30', icon: Info, iconColor: 'text-info' },
-  success: { border: 'border-primary/30', icon: CheckCircle2, iconColor: 'text-primary' },
-  warning: { border: 'border-warning/30', icon: AlertTriangle, iconColor: 'text-warning' },
-  error: { border: 'border-destructive/30', icon: AlertTriangle, iconColor: 'text-destructive' },
+  info: { border: 'border-info/35', icon: Info, iconColor: 'text-info' },
+  success: { border: 'border-primary/35', icon: CheckCircle2, iconColor: 'text-primary' },
+  warning: { border: 'border-warning/35', icon: AlertTriangle, iconColor: 'text-warning' },
+  error: { border: 'border-destructive/35', icon: AlertTriangle, iconColor: 'text-destructive' },
 };
 
 export function Toast({ title, description, tone = 'info', onClose, className }: ToastProps) {
@@ -26,7 +26,7 @@ export function Toast({ title, description, tone = 'info', onClose, className }:
       role="status"
       aria-live="polite"
       className={cn(
-        'flex w-full max-w-sm items-start gap-3 rounded-lg border bg-card p-3.5 text-card-foreground shadow-elevated',
+        'animate-orbit-enter flex w-full max-w-sm items-start gap-3 rounded-xl border bg-card/95 p-3.5 text-card-foreground shadow-elevated backdrop-blur-md',
         border,
         className
       )}
@@ -41,7 +41,7 @@ export function Toast({ title, description, tone = 'info', onClose, className }:
           type="button"
           onClick={onClose}
           aria-label="Dismiss notification"
-          className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

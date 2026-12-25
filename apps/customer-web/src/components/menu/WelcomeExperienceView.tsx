@@ -38,7 +38,7 @@ export function WelcomeExperienceView({
   const t = getCustomerUiMessages(language);
 
   return (
-    <main className="min-h-screen bg-[#FAF8F5] text-slate-900 dark:bg-background dark:text-foreground">
+    <main className="orbit-surface min-h-screen bg-background text-foreground">
       {/* Cover Hero */}
       <div
         className="relative h-56 w-full overflow-hidden sm:h-72"
@@ -50,7 +50,7 @@ export function WelcomeExperienceView({
                 backgroundPosition: 'center',
               }
             : {
-                background: `linear-gradient(145deg, #082C24 0%, ${restaurant.primaryColor} 65%, ${restaurant.accentColor} 100%)`,
+                background: `linear-gradient(145deg, #090E1A 0%, ${restaurant.primaryColor} 65%, ${restaurant.accentColor} 100%)`,
               }
         }
       >

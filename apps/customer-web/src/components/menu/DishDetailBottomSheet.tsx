@@ -22,10 +22,10 @@ import {
   validateAndComputeMenuSelectionPrice,
 } from '@restropilot/utils';
 import {
+  BottomSheet,
   Button,
   DietaryBadgeGroup,
   DietaryMark,
-  ResponsiveModal,
   SpiceLevelBadge,
   StatusBadge,
 } from '@restropilot/ui';
@@ -230,7 +230,7 @@ export function DishDetailBottomSheet({
   };
 
   return (
-    <ResponsiveModal
+    <BottomSheet
       open={open}
       onClose={onClose}
       title={localizedItemName}
@@ -504,9 +504,10 @@ export function DishDetailBottomSheet({
 
           <Button
             type="button"
+            variant="glow"
             disabled={!canSubmit}
             onClick={handleConfirm}
-            className="min-h-[44px] flex-1 bg-emeraldDeep text-white hover:bg-emerald-900"
+            className="min-h-[44px] flex-1"
           >
             <Sparkles className="mr-1.5 h-4 w-4" aria-hidden="true" />
             {editingLine ? t.updateItem : t.addToCart} ·{' '}
@@ -514,6 +515,6 @@ export function DishDetailBottomSheet({
           </Button>
         </div>
       </div>
-    </ResponsiveModal>
+    </BottomSheet>
   );
 }

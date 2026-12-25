@@ -12,6 +12,7 @@ import {
   CardTitle,
   EmptyState,
   ErrorState,
+  OrbitTabs,
   PageHeader,
   SkeletonLoader,
   StatusBadge,
@@ -70,31 +71,19 @@ export function RestaurantDetailsPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-1.5 border-b pb-3" role="tablist" aria-label="Restaurant detail tabs">
-        {(
-          [
-            ['overview', 'Overview'],
-            ['business', 'Business details'],
-            ['admin', 'Administrator'],
-            ['subscription', 'Subscription'],
-            ['invitations', 'Invitations'],
-            ['activity', 'Activity logs'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-              tab === id ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground hover:bg-muted'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <OrbitTabs
+        tabs={[
+          { id: 'overview', label: 'Overview' },
+          { id: 'business', label: 'Business details' },
+          { id: 'admin', label: 'Administrator' },
+          { id: 'subscription', label: 'Subscription' },
+          { id: 'invitations', label: 'Invitations', badge: invitations.length },
+          { id: 'activity', label: 'Activity logs', badge: auditLogs.length },
+        ]}
+        activeId={tab}
+        onSelect={(id) => setTab(id as TabId)}
+        ariaLabel="Restaurant detail tabs"
+      />
 
       {tab === 'overview' ? (
         <div className="grid gap-4 sm:grid-cols-3">

@@ -751,9 +751,9 @@ export function FloorStudioPage() {
       {/* Main Split Workspace: Interactive Canvas + Inspector */}
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Interactive Floor Canvas */}
-        <Card className="lg:col-span-8 xl:col-span-9 overflow-hidden">
+        <Card className="lg:col-span-8 xl:col-span-9 overflow-hidden rounded-2xl shadow-elevated">
           <div
-            className="relative h-[540px] w-full overflow-hidden bg-slate-50 dark:bg-zinc-950 select-none cursor-grab active:cursor-grabbing"
+            className="relative h-[540px] w-full overflow-hidden bg-muted/40 dark:bg-background select-none cursor-grab active:cursor-grabbing"
             onPointerDown={(e) => {
               if (e.target === e.currentTarget) {
                 setSelected(null);

@@ -13,13 +13,13 @@ import { getCustomerUiMessages } from '../../i18n/messages';
 export function QrLoadingScreen() {
   return (
     <main
-      className="min-h-screen bg-[#FAF8F5] px-4 py-10 dark:bg-background"
+      className="orbit-surface min-h-screen bg-background px-4 py-10 text-foreground"
       aria-label="Validating table QR code"
     >
       <div className="mx-auto max-w-lg space-y-5">
         <div className="flex items-center justify-between">
-          <div className="h-7 w-40 animate-pulse rounded-full bg-emerald-950/10 dark:bg-muted" />
-          <div className="h-8 w-8 animate-pulse rounded-full bg-emerald-950/10 dark:bg-muted" />
+          <div className="h-7 w-40 animate-pulse rounded-full bg-primary/15" />
+          <div className="h-8 w-8 animate-pulse rounded-full bg-primary/15" />
         </div>
         <SkeletonLoader className="h-44 rounded-3xl" lines={4} />
         <SkeletonLoader className="h-12 rounded-2xl" lines={1} />
@@ -78,7 +78,7 @@ export function PublicMenuStatusScreen({
               };
 
   return (
-    <main className="min-h-screen bg-[#FAF8F5] px-4 py-10 text-foreground dark:bg-background">
+    <main className="orbit-surface min-h-screen bg-background px-4 py-10 text-foreground">
       <div className="mx-auto max-w-md space-y-5">
         <div className="flex justify-end">
           <ThemeToggle />

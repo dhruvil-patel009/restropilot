@@ -210,7 +210,7 @@ export function CustomerOrderTrackingSheet({
                             <span
                               className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                                 completed
-                                  ? 'bg-emeraldDeep text-white'
+                                  ? 'bg-primary text-primary-foreground shadow-sm'
                                   : 'border bg-background text-muted-foreground'
                               }`}
                             >

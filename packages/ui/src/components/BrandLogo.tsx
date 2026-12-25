@@ -8,12 +8,12 @@ export interface BrandLogoProps {
 }
 
 /**
- * Original RestroPilot SVG mark combining a restaurant serving cloche
- * with a digital navigation/control compass motif.
+ * RestroPilot Orbit OS monogram: orbital ring + culinary cloche dome.
+ * Driven strictly by theme CSS custom properties.
  */
 export function BrandLogo({
   compact = false,
-  subtitle = 'Scan. Order. Serve. Pay.',
+  subtitle = 'Orbit OS',
   inverted = false,
   className,
 }: BrandLogoProps) {
@@ -21,10 +21,10 @@ export function BrandLogo({
     <div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
       <div
         className={cn(
-          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border shadow-subtle',
+          'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-subtle transition-transform duration-200',
           inverted
-            ? 'border-emerald-400/30 bg-emerald-950/80 text-emerald-400'
-            : 'border-primary/20 bg-emeraldDeep text-primary-accent'
+            ? 'border-white/15 bg-gradient-to-br from-primary/35 via-sidebar-muted to-sidebar text-white'
+            : 'border-primary/25 bg-gradient-to-br from-primary/15 via-card to-secondary text-primary'
         )}
       >
         <svg
@@ -34,49 +34,65 @@ export function BrandLogo({
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
+          {/* Orbit arc */}
+          <ellipse
+            cx="16"
+            cy="16.5"
+            rx="12.5"
+            ry="8.2"
+            transform="rotate(-18 16 16.5)"
+            stroke="currentColor"
+            strokeOpacity="0.45"
+            strokeWidth="1.5"
+            strokeDasharray="3 2.5"
+          />
           {/* Serving cloche dome */}
           <path
-            d="M5 20.5C5 14.149 9.925 9 16 9C22.075 9 27 14.149 27 20.5"
+            d="M7 20C7 14.477 11.03 10 16 10C20.97 10 25 14.477 25 20"
             stroke="currentColor"
-            strokeWidth="2.2"
+            strokeWidth="2.1"
             strokeLinecap="round"
           />
-          {/* Cloche top handle */}
-          <circle cx="16" cy="6.5" r="1.8" fill="currentColor" />
-          {/* Digital control / compass pointer inside cloche */}
+          <circle cx="16" cy="7.5" r="1.7" fill="currentColor" />
+          {/* Orbit satellite ember dot */}
+          <circle cx="25.5" cy="11.5" r="2.1" fill="hsl(var(--orbit-ember))" />
+          {/* Platter line */}
           <path
-            d="M16 12.8L18.4 17.6L16 16.5L13.6 17.6L16 12.8Z"
-            fill="#16A34A"
-            stroke="#4ADE80"
-            strokeWidth="0.9"
-            strokeLinejoin="round"
-          />
-          {/* Platter base */}
-          <path
-            d="M3.5 23.5H28.5"
+            d="M5 23H27"
             stroke="currentColor"
-            strokeWidth="2.2"
+            strokeWidth="2.1"
             strokeLinecap="round"
           />
-          <circle cx="24" cy="23.5" r="1.4" fill="#4ADE80" />
         </svg>
       </div>
 
       {!compact ? (
         <div className="min-w-0 leading-tight">
-          <p
-            className={cn(
-              'font-heading text-sm font-bold tracking-tight',
-              inverted ? 'text-white' : 'text-foreground'
-            )}
-          >
-            RestroPilot
-          </p>
+          <div className="flex items-center gap-1.5">
+            <p
+              className={cn(
+                'font-heading text-sm font-extrabold tracking-tight',
+                inverted ? 'text-white' : 'text-foreground'
+              )}
+            >
+              RestroPilot
+            </p>
+            <span
+              className={cn(
+                'rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider',
+                inverted
+                  ? 'bg-primary/25 text-white/95'
+                  : 'bg-primary/10 text-primary'
+              )}
+            >
+              OS
+            </span>
+          </div>
           {subtitle ? (
             <p
               className={cn(
                 'truncate text-[11px]',
-                inverted ? 'text-emerald-200/80' : 'text-muted-foreground'
+                inverted ? 'text-slate-300/80' : 'text-muted-foreground'
               )}
             >
               {subtitle}

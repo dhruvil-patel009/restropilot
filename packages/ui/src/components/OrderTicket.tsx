@@ -24,7 +24,7 @@ export interface OrderTicketProps {
 
 const ORDER_TONE: Record<OrderStatus, StatusTone> = {
   PENDING: 'warning',
-  NEW: 'info',
+  NEW: 'ember',
   ACCEPTED: 'emerald',
   CONFIRMED: 'emerald',
   PREPARING: 'info',
@@ -32,6 +32,18 @@ const ORDER_TONE: Record<OrderStatus, StatusTone> = {
   SERVED: 'neutral',
   REJECTED: 'error',
   CANCELLED: 'error',
+};
+
+const RAIL_COLOR: Record<OrderStatus, string> = {
+  PENDING: 'bg-amber-500',
+  NEW: 'bg-orbit-ember',
+  ACCEPTED: 'bg-primary',
+  CONFIRMED: 'bg-primary',
+  PREPARING: 'bg-blue-500',
+  READY: 'bg-emerald-500',
+  SERVED: 'bg-slate-400',
+  REJECTED: 'bg-red-500',
+  CANCELLED: 'bg-red-500',
 };
 
 export function OrderTicket({
@@ -49,20 +61,30 @@ export function OrderTicket({
   return (
     <article
       className={cn(
-        'flex flex-col justify-between rounded-xl border bg-card p-4 shadow-subtle',
-        priority === 'HIGH' && 'border-warning/60 ring-1 ring-warning/30',
+        'relative flex flex-col justify-between overflow-hidden rounded-xl border border-border/80 bg-card p-4 shadow-subtle transition-all duration-150 hover:border-primary/35',
+        priority === 'HIGH' && 'border-orbit-ember/50 ring-1 ring-orbit-ember/25',
         className
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cn('absolute inset-x-0 top-0 h-1', RAIL_COLOR[status])}
+      />
       <div>
-        <div className="flex items-center justify-between gap-2 border-b pb-3">
+        <div className="mt-0.5 flex items-center justify-between gap-2 border-b border-border/60 pb-3">
           <div>
-            <p className="font-heading text-lg font-bold text-foreground">{orderNumber}</p>
+            <p className="font-mono text-base font-bold text-foreground tabular-nums">
+              {orderNumber}
+            </p>
             <p className="text-xs font-medium text-muted-foreground">{tableLabel}</p>
           </div>
           <div className="flex flex-col items-end gap-1">
-            <StatusBadge label={status} tone={ORDER_TONE[status]} />
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+            <StatusBadge
+              label={status}
+              tone={ORDER_TONE[status]}
+              pulse={status === 'PENDING' || status === 'NEW'}
+            />
+            <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-muted-foreground tabular-nums">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {elapsedMinutes}m
             </span>
@@ -70,7 +92,7 @@ export function OrderTicket({
         </div>
 
         {priority === 'HIGH' ? (
-          <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-warning/10 px-2 py-1 text-xs font-semibold text-warning">
+          <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-orbit-ember/12 px-2.5 py-1 text-xs font-semibold text-orbit-ember">
             <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
             Priority Ticket
           </div>
@@ -80,7 +102,7 @@ export function OrderTicket({
           {items.map((item, idx) => (
             <li key={`${item.name}-${idx}`} className="text-sm">
               <div className="flex items-baseline gap-2">
-                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded bg-secondary px-1.5 font-heading text-xs font-bold text-secondary-foreground">
+                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-primary/12 px-1.5 font-mono text-xs font-bold text-primary tabular-nums">
                   {item.quantity}x
                 </span>
                 <span className="font-medium text-foreground">{item.name}</span>
@@ -99,10 +121,10 @@ export function OrderTicket({
           disabled={actionDisabled}
           onClick={onAction}
           className={cn(
-            'mt-4 w-full rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'mt-4 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]',
             actionDisabled
               ? 'cursor-not-allowed border bg-muted text-muted-foreground'
-              : 'bg-primary text-primary-foreground hover:bg-primary-dark'
+              : 'bg-primary text-primary-foreground shadow-subtle hover:bg-primary-dark'
           )}
         >
           {actionLabel}
@@ -111,3 +133,5 @@ export function OrderTicket({
     </article>
   );
 }
+
+export { OrderTicket as OrderCard, type OrderTicketProps as OrderCardProps };

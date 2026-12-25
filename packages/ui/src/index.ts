@@ -1,5 +1,6 @@
 export { AppShell, type AppShellProps } from './components/AppShell';
 export { Badge, type BadgeProps } from './components/Badge';
+export { BentoCard, BentoGrid, type BentoCardProps, type BentoGridProps } from './components/BentoCard';
 export { BrandLogo, type BrandLogoProps } from './components/BrandLogo';
 export { Breadcrumb, type BreadcrumbItem, type BreadcrumbProps } from './components/Breadcrumb';
 export { Button, type ButtonProps } from './components/Button';
@@ -23,6 +24,12 @@ export {
 export { EmptyState, type EmptyStateProps } from './components/EmptyState';
 export { ErrorState, type ErrorStateProps } from './components/ErrorState';
 export { FoodMenuCard, type FoodMenuCardProps } from './components/FoodMenuCard';
+export {
+  SearchInput,
+  SelectControl,
+  type SearchInputProps,
+  type SelectControlProps,
+} from './components/FormControls';
 export { Input, type InputProps } from './components/Input';
 export { Loader, type LoaderProps } from './components/Loader';
 export { MobileNavigation, type MobileNavigationProps } from './components/MobileNavigation';
@@ -31,7 +38,28 @@ export {
   type NotificationDrawerProps,
   type NotificationItem,
 } from './components/NotificationDrawer';
-export { OrderTicket, type OrderTicketItem, type OrderTicketProps } from './components/OrderTicket';
+export {
+  OrbitAreaChart,
+  OrbitBarChart,
+  OrbitDonutChart,
+  type ChartDataPoint,
+  type DonutSegment,
+  type OrbitAreaChartProps,
+  type OrbitBarChartProps,
+} from './components/OrbitCharts';
+export {
+  OrderCard,
+  OrderTicket,
+  type OrderCardProps,
+  type OrderTicketItem,
+  type OrderTicketProps,
+} from './components/OrderTicket';
+export {
+  BottomSheet,
+  SideDrawer,
+  type BottomSheetProps,
+  type SideDrawerProps,
+} from './components/OverlayPanels';
 export { PageHeader, type PageHeaderProps } from './components/PageHeader';
 export { ResponsiveModal, type ResponsiveModalProps } from './components/ResponsiveModal';
 export {
@@ -39,18 +67,31 @@ export {
   type RestaurantOption,
   type RestaurantSwitcherProps,
 } from './components/RestaurantSwitcher';
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentedOption,
+} from './components/SegmentedControl';
 export { Sidebar, type NavItem, type SidebarProps } from './components/Sidebar';
 export { SkeletonLoader, type SkeletonLoaderProps } from './components/SkeletonLoader';
 export { StatCard, type StatCardProps } from './components/StatCard';
 export { StatusBadge, type StatusBadgeProps, type StatusTone } from './components/StatusBadge';
-export { TableFloorCard, type TableFloorCardProps } from './components/TableFloorCard';
 export {
+  TableCard,
+  TableFloorCard,
+  type TableCardProps,
+  type TableFloorCardProps,
+} from './components/TableFloorCard';
+export { OrbitTabs, type OrbitTabItem, type OrbitTabsProps } from './components/Tabs';
+export {
+  ORBIT_THEME_PRESETS,
   ThemeProvider,
   useTheme,
+  type OrbitThemePreset,
   type Theme,
   type ThemeProviderProps,
 } from './components/ThemeProvider';
-export { ThemeToggle } from './components/ThemeToggle';
+export { ThemePresetSwitcher, ThemeToggle } from './components/ThemeToggle';
 export { Toast, type ToastProps, type ToastTone } from './components/Toast';
 export { UserMenu, type UserMenuProps } from './components/UserMenu';
 export {

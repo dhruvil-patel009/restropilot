@@ -32,8 +32,8 @@ export function FoodMenuCard({
   return (
     <article
       className={cn(
-        'flex gap-3.5 rounded-xl border bg-card p-3.5 shadow-subtle transition-colors hover:border-primary/40',
-        !isAvailable && 'opacity-65',
+        'group flex gap-3.5 rounded-2xl border border-border/80 bg-card p-3.5 shadow-subtle transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elevated',
+        !isAvailable && 'opacity-60',
         className
       )}
     >
@@ -60,25 +60,39 @@ export function FoodMenuCard({
               />
             </span>
             {isPopular ? (
-              <StatusBadge label="Popular" tone="warning" dot={false} className="px-2 py-0 text-[10px]" />
+              <StatusBadge
+                label="Popular"
+                tone="ember"
+                dot={false}
+                className="px-2 py-0 text-[10px]"
+              />
             ) : null}
             {!isAvailable ? (
-              <StatusBadge label="Unavailable" tone="neutral" dot={false} className="px-2 py-0 text-[10px]" />
+              <StatusBadge
+                label="Unavailable"
+                tone="neutral"
+                dot={false}
+                className="px-2 py-0 text-[10px]"
+              />
             ) : null}
           </div>
 
-          <h3 className="mt-1.5 font-heading text-base font-semibold text-foreground">{name}</h3>
+          <h3 className="mt-1.5 font-heading text-base font-bold text-foreground transition-colors group-hover:text-primary">
+            {name}
+          </h3>
           <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{description}</p>
         </div>
 
         <div className="mt-3 flex items-center gap-2">
-          <span className="font-heading text-sm font-bold text-foreground">{priceFormatted}</span>
-          {isPopular ? <Flame className="h-3.5 w-3.5 text-warning" aria-hidden="true" /> : null}
+          <span className="font-mono text-sm font-bold text-foreground tabular-nums">
+            {priceFormatted}
+          </span>
+          {isPopular ? <Flame className="h-3.5 w-3.5 text-orbit-ember" aria-hidden="true" /> : null}
         </div>
       </button>
 
       <div className="flex shrink-0 flex-col items-center justify-between gap-2">
-        <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-lg border bg-secondary/40">
+        <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-xl border bg-secondary/40 transition-transform duration-200 group-hover:scale-105">
           {artwork}
         </div>
         {onAddPreview ? (
@@ -90,7 +104,7 @@ export function FoodMenuCard({
             className="h-8 px-2.5 text-xs"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Preview</span>
+            <span>Add</span>
           </Button>
         ) : null}
       </div>

@@ -20,8 +20,10 @@ import {
   Layers,
   LayoutDashboard,
   Mail,
+  Moon,
   Plus,
   ShieldCheck,
+  Sun,
 } from 'lucide-react';
 import {
   AppShell,
@@ -30,6 +32,8 @@ import {
   PageHeader,
   StatusBadge,
   UserMenu,
+  useTheme,
+  type CommandItem,
   type NavItem,
 } from '@restropilot/ui';
 import { AuditLogsPage } from './pages/AuditLogsPage';
@@ -43,19 +47,20 @@ import { SubscriptionPlansPage } from './pages/SubscriptionPlansPage';
 import { SubscriptionsPage } from './pages/SubscriptionsPage';
 
 const NAV_ITEMS: NavItem[] = [
-  { id: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard className="h-4 w-4" /> },
-  { id: '/restaurants', label: 'Restaurants', icon: <Building2 className="h-4 w-4" /> },
-  { id: '/restaurants/new', label: 'Register Restaurant', icon: <Plus className="h-4 w-4" /> },
-  { id: '/invitations', label: 'Invitations', icon: <Mail className="h-4 w-4" /> },
-  { id: '/subscription-plans', label: 'Subscription Plans', icon: <Layers className="h-4 w-4" /> },
-  { id: '/subscriptions', label: 'Subscriptions', icon: <CreditCard className="h-4 w-4" /> },
-  { id: '/audit-logs', label: 'Audit Logs', icon: <FileText className="h-4 w-4" /> },
-  { id: '/health', label: 'System Health', icon: <Activity className="h-4 w-4" />, badge: 'Soon' },
-  { id: '/support', label: 'Support Center', icon: <Headphones className="h-4 w-4" />, badge: 'Soon' },
+  { id: '/dashboard', label: 'Platform Overview', icon: <LayoutDashboard className="h-4 w-4" />, group: 'Platform Core' },
+  { id: '/restaurants', label: 'Restaurants', icon: <Building2 className="h-4 w-4" />, group: 'Platform Core' },
+  { id: '/restaurants/new', label: 'Register Restaurant', icon: <Plus className="h-4 w-4" />, group: 'Platform Core' },
+  { id: '/invitations', label: 'Invitations', icon: <Mail className="h-4 w-4" />, group: 'Billing & Access' },
+  { id: '/subscription-plans', label: 'Subscription Plans', icon: <Layers className="h-4 w-4" />, group: 'Billing & Access' },
+  { id: '/subscriptions', label: 'Subscriptions', icon: <CreditCard className="h-4 w-4" />, group: 'Billing & Access' },
+  { id: '/audit-logs', label: 'Audit Logs', icon: <FileText className="h-4 w-4" />, group: 'Billing & Access' },
+  { id: '/health', label: 'System Health', icon: <Activity className="h-4 w-4" />, badge: 'Soon', group: 'Telemetry (Planned)' },
+  { id: '/support', label: 'Support Center', icon: <Headphones className="h-4 w-4" />, badge: 'Soon', group: 'Telemetry (Planned)' },
 ];
 
 function SuperAdminShell({ children }: { children: React.ReactNode }) {
   const { user, profile, signOut } = useAuth();
+  const { resolvedTheme, setTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [commandOpen, setCommandOpen] = React.useState(false);
@@ -76,17 +81,36 @@ function SuperAdminShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const commandItems: CommandItem[] = [
+    ...NAV_ITEMS.map((item) => ({
+      id: item.id,
+      label: item.label,
+      group: item.group ?? 'Platform',
+      icon: item.icon,
+      onSelect: () => navigate(item.id),
+    })),
+    {
+      id: 'toggle-theme',
+      label: resolvedTheme === 'dark' ? 'Switch to Ivory Luxe (Light)' : 'Switch to Orbit Dark',
+      group: 'Quick Actions',
+      icon: resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />,
+      onSelect: () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark'),
+    },
+  ];
+
   return (
     <AppShell
       navItems={NAV_ITEMS}
       activeNavId={activeNav}
       onSelectNav={(path) => navigate(path)}
-      sidebarSubtitle="Platform Command"
+      sidebarSubtitle="Platform Control OS"
       onOpenCommandPalette={() => setCommandOpen(true)}
       topbarLeft={
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-          <span className="font-heading text-sm font-bold">Platform Command Center</span>
+          <span className="font-heading text-sm font-bold tracking-tight">
+            Platform Command Center
+          </span>
           <StatusBadge label="Platform Admin" tone="emerald" className="hidden sm:inline-flex" />
         </div>
       }
@@ -99,8 +123,8 @@ function SuperAdminShell({ children }: { children: React.ReactNode }) {
         />
       }
       sidebarFooter={
-        <p className="text-[11px] text-emerald-200/80">
-          Verified via <code>platform_admins</code>. Tenant customer/invoice PII remains isolated.
+        <p className="text-[11px] leading-relaxed text-slate-300/80">
+          Verified via <code>platform_admins</code>. Tenant PII stays isolated.
         </p>
       }
     >
@@ -108,12 +132,7 @@ function SuperAdminShell({ children }: { children: React.ReactNode }) {
       <CommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
-        items={NAV_ITEMS.map((item) => ({
-          id: item.id,
-          label: item.label,
-          group: 'Platform',
-          onSelect: () => navigate(item.id),
-        }))}
+        items={commandItems}
       />
     </AppShell>
   );

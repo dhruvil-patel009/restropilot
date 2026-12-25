@@ -320,8 +320,8 @@ export function CartReviewSheet({
                 {needsSessionAuth && onOpenSessionAuth ? (
                   <Button
                     type="button"
+                    variant="glow"
                     onClick={onOpenSessionAuth}
-                    className="bg-emeraldDeep text-white hover:bg-emerald-900"
                   >
                     <ShieldCheck className="mr-1.5 h-4 w-4" aria-hidden="true" />
                     {t.authorizeToOrder}
@@ -329,9 +329,9 @@ export function CartReviewSheet({
                 ) : isAuthorized && onSubmitOrder ? (
                   <Button
                     type="button"
+                    variant="glow"
                     disabled={!canPlaceNow || isSubmittingOrder}
                     onClick={() => onSubmitOrder(requiresPriceConfirm)}
-                    className="bg-emeraldDeep text-white hover:bg-emerald-900"
                   >
                     <Check className="mr-1.5 h-4 w-4" aria-hidden="true" />
                     {isSubmittingOrder

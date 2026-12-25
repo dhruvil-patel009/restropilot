@@ -43,6 +43,7 @@ import {
   SkeletonLoader,
   StatusBadge,
   TableFloorCard,
+  ThemePresetSwitcher,
   ThemeToggle,
   Toast,
   UserMenu,
@@ -245,8 +246,8 @@ function WaiterWorkspace() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24 text-foreground">
-      <header className="sticky top-0 z-20 bg-emeraldDeep px-4 py-3.5 text-white shadow-subtle">
+    <div className="orbit-surface min-h-screen bg-background pb-24 text-foreground">
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-sidebar px-4 py-3.5 text-sidebar-foreground shadow-subtle">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
           <BrandLogo inverted subtitle={activeMembership?.restaurantName ?? data.restaurant.name} />
           <div className="flex items-center gap-2">
@@ -256,6 +257,7 @@ function WaiterWorkspace() {
               roleLabel={role ? ROLE_LABELS[role] : 'Waiter'}
               onSignOut={() => void signOut()}
             />
+            <ThemePresetSwitcher />
             <ThemeToggle />
           </div>
         </div>

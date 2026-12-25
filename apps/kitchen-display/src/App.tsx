@@ -17,12 +17,13 @@ import {
   useTenant,
   type AuthPortalConfig,
 } from '@restropilot/auth';
-import { ChefHat } from 'lucide-react';
+import { ChefHat, Maximize2, Minimize2 } from 'lucide-react';
 import type { OrderStatus } from '@restropilot/types';
 import {
   BrandLogo,
   OrderTicket,
   StatusBadge,
+  ThemePresetSwitcher,
   ThemeToggle,
   Toast,
   UserMenu,
@@ -91,38 +92,61 @@ function KitchenDisplayBoard() {
   const displayName =
     profile?.fullName || user?.email?.split('@')[0] || 'Authenticated User';
   const [toastMsg, setToastMsg] = React.useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = React.useState(false);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        setIsFullscreen(false);
+      } else if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+        setIsFullscreen(true);
+      }
+    } catch {
+      // Ignore fullscreen denial without gesture
+    }
+  };
 
   const newOrders = KITCHEN_FIXTURES.filter((t) => t.status === 'CONFIRMED');
   const preparing = KITCHEN_FIXTURES.filter((t) => t.status === 'PREPARING');
   const ready = KITCHEN_FIXTURES.filter((t) => t.status === 'READY');
 
   const handlePreviewTransition = (orderNumber: string, action: string) => {
-    setToastMsg(`${action} for ${orderNumber} is preview-only on Day 2. Live KOT transitions arrive in Day 16+.`);
+    setToastMsg(`${action} for ${orderNumber} is preview-only. Live Kitchen Display (Day 11) connects directly to Day 10 accepted orders.`);
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b bg-emeraldDeep px-4 py-3.5 text-white sm:px-6">
+    <div className="orbit-surface min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-sidebar px-4 py-3.5 text-sidebar-foreground sm:px-6">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <BrandLogo inverted subtitle={activeMembership?.restaurantName ?? 'Kitchen Order Management (Port 3003)'} />
+            <BrandLogo inverted subtitle={activeMembership?.restaurantName ?? 'Kitchen Display Orbit OS'} />
             <StatusBadge
-              label="Preview Fixtures Only"
+              label="Day 11 KDS Preview Fixtures"
               tone="warning"
-              className="border-amber-400/40 bg-amber-500/20 text-amber-200"
             />
           </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-1.5 text-xs text-emerald-200 sm:inline-flex">
+          <div className="flex items-center gap-2.5">
+            <span className="hidden items-center gap-1.5 font-mono text-xs text-slate-300 sm:inline-flex">
               <ChefHat className="h-4 w-4 text-primary-accent" aria-hidden="true" />
-              4 Active Preview Tickets
+              4 Preview Tickets
             </span>
+            <button
+              type="button"
+              onClick={() => void toggleFullscreen()}
+              aria-label={isFullscreen ? 'Exit KDS fullscreen' : 'Enter KDS fullscreen'}
+              className="hidden h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white hover:bg-white/20 md:inline-flex"
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
             <UserMenu
               name={displayName}
               email={user?.email}
               roleLabel={role ? ROLE_LABELS[role] : 'Authenticated'}
               onSignOut={() => void signOut()}
             />
+            <ThemePresetSwitcher />
             <ThemeToggle />
           </div>
         </div>
@@ -131,7 +155,7 @@ function KitchenDisplayBoard() {
       <main className="mx-auto max-w-[1600px] p-4 sm:p-6">
         <div className="grid gap-5 lg:grid-cols-3">
           {/* Column 1: New Orders */}
-          <section aria-label="New Orders" className="space-y-3 rounded-xl border bg-card/50 p-4">
+          <section aria-label="New Orders" className="space-y-3 rounded-2xl border border-t-4 border-t-orbit-ember bg-card/70 p-4 shadow-subtle">
             <div className="flex items-center justify-between border-b pb-3">
               <h1 className="font-heading text-lg font-bold">New Orders</h1>
               <StatusBadge label={`${newOrders.length} Tickets`} tone="info" />
@@ -154,7 +178,7 @@ function KitchenDisplayBoard() {
           </section>
 
           {/* Column 2: Preparing */}
-          <section aria-label="Preparing" className="space-y-3 rounded-xl border bg-card/50 p-4">
+          <section aria-label="Preparing" className="space-y-3 rounded-2xl border border-t-4 border-t-primary bg-card/70 p-4 shadow-subtle">
             <div className="flex items-center justify-between border-b pb-3">
               <h2 className="font-heading text-lg font-bold">Preparing</h2>
               <StatusBadge label={`${preparing.length} Tickets`} tone="warning" />
@@ -177,7 +201,7 @@ function KitchenDisplayBoard() {
           </section>
 
           {/* Column 3: Ready to Serve */}
-          <section aria-label="Ready to Serve" className="space-y-3 rounded-xl border bg-card/50 p-4">
+          <section aria-label="Ready to Serve" className="space-y-3 rounded-2xl border border-t-4 border-t-orbit-available bg-card/70 p-4 shadow-subtle">
             <div className="flex items-center justify-between border-b pb-3">
               <h2 className="font-heading text-lg font-bold">Ready to Serve</h2>
               <StatusBadge label={`${ready.length} Tickets`} tone="success" />

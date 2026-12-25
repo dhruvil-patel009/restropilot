@@ -449,7 +449,7 @@ export function CustomerMenuHome({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] pb-28 text-slate-900 dark:bg-background dark:text-foreground">
+    <div className="orbit-surface min-h-screen bg-background pb-28 text-foreground">
       {/* Restaurant Hero / Header */}
       <header
         className="relative overflow-hidden text-white"
@@ -461,7 +461,7 @@ export function CustomerMenuHome({
                 backgroundPosition: 'center',
               }
             : {
-                background: `linear-gradient(135deg, #082C24 0%, ${restaurant.primaryColor} 100%)`,
+                background: `linear-gradient(135deg, #090E1A 0%, ${restaurant.primaryColor} 100%)`,
               }
         }
       >
@@ -576,7 +576,7 @@ export function CustomerMenuHome({
       ) : null}
 
       {/* Sticky Search, Filters & Category Navigation */}
-      <div className="sticky top-0 z-20 border-b bg-[#FAF8F5]/95 backdrop-blur-md dark:bg-background/95">
+      <div className="sticky top-0 z-20 border-b border-border/80 bg-background/95 backdrop-blur-md">
         <div className="mx-auto max-w-5xl space-y-2.5 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
@@ -612,7 +612,7 @@ export function CustomerMenuHome({
               <SlidersHorizontal className="h-4 w-4 text-primary" aria-hidden="true" />
               <span className="hidden sm:inline">{t.dietaryFilters}</span>
               {activeFiltersCount > 0 ? (
-                <span className="rounded-full bg-emeraldDeep px-1.5 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded-full bg-primary px-1.5 py-0.5 font-mono text-[10px] font-bold text-primary-foreground">
                   {activeFiltersCount}
                 </span>
               ) : null}
@@ -623,7 +623,7 @@ export function CustomerMenuHome({
                 type="button"
                 onClick={() => setLayoutMode('GRID')}
                 aria-label="Grid view"
-                className={`rounded-lg p-1.5 ${layoutMode === 'GRID' ? 'bg-emeraldDeep text-white' : 'text-muted-foreground'}`}
+                className={`rounded-lg p-1.5 ${layoutMode === 'GRID' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
               >
                 <LayoutGrid className="h-4 w-4" />
               </button>
@@ -631,7 +631,7 @@ export function CustomerMenuHome({
                 type="button"
                 onClick={() => setLayoutMode('LIST')}
                 aria-label="List view"
-                className={`rounded-lg p-1.5 ${layoutMode === 'LIST' ? 'bg-emeraldDeep text-white' : 'text-muted-foreground'}`}
+                className={`rounded-lg p-1.5 ${layoutMode === 'LIST' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}
               >
                 <List className="h-4 w-4" />
               </button>

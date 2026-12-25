@@ -2,16 +2,21 @@ import * as React from 'react';
 import {
   Bell,
   Building2,
+  Check,
   Clock,
   CreditCard,
   Globe,
+  Monitor,
+  Moon,
   Palette,
   Percent,
   QrCode,
   Receipt,
+  ShieldCheck,
   ShoppingBag,
   Smartphone,
   Sparkles,
+  Sun,
   Trash2,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -56,6 +61,7 @@ import {
   ErrorState,
   ImageUpload,
   InvoicePreview,
+  ORBIT_THEME_PRESETS,
   PageHeader,
   PreferenceToggle,
   SaveChangesBar,
@@ -68,31 +74,36 @@ import {
   TaxSettingsForm,
   Toast,
   WeeklyHoursEditor,
+  useTheme,
   type SettingsNavItem,
   type SetupChecklistItem,
+  type Theme,
 } from '@restropilot/ui';
 import { useSettingsBundle, useSettingsMutations } from '../hooks/useSettingsData';
 import { uploadBrandingAsset } from '../services/settingsService';
 
 const SETTINGS_NAV: SettingsNavItem[] = [
-  { id: 'overview', label: 'Business Studio', icon: <Sparkles className="h-4 w-4" /> },
-  { id: 'profile', label: 'Business Profile', icon: <Building2 className="h-4 w-4" /> },
-  { id: 'branding', label: 'Branding Studio', icon: <Palette className="h-4 w-4" /> },
-  { id: 'customer-menu', label: 'Customer Menu', icon: <Smartphone className="h-4 w-4" /> },
-  { id: 'operating-hours', label: 'Operating Hours', icon: <Clock className="h-4 w-4" /> },
-  { id: 'regional', label: 'Regional', icon: <Globe className="h-4 w-4" /> },
-  { id: 'tax', label: 'GST & Tax', icon: <Percent className="h-4 w-4" /> },
-  { id: 'invoice', label: 'Invoice & Receipt', icon: <Receipt className="h-4 w-4" /> },
-  { id: 'orders', label: 'Order Preferences', icon: <ShoppingBag className="h-4 w-4" /> },
-  { id: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" /> },
-  { id: 'payments', label: 'Payment Settings', icon: <QrCode className="h-4 w-4" /> },
-  { id: 'subscription', label: 'Subscription', icon: <CreditCard className="h-4 w-4" /> },
+  { id: 'overview', label: 'Business Studio', icon: <Sparkles className="h-4 w-4" />, group: 'Workspace' },
+  { id: 'profile', label: 'Business Profile', icon: <Building2 className="h-4 w-4" />, group: 'Workspace' },
+  { id: 'branding', label: 'Branding Studio', icon: <Palette className="h-4 w-4" />, group: 'Workspace' },
+  { id: 'operating-hours', label: 'Operating Hours', icon: <Clock className="h-4 w-4" />, group: 'Workspace' },
+  { id: 'customer-menu', label: 'Customer Menu', icon: <Smartphone className="h-4 w-4" />, group: 'Guest & Ordering' },
+  { id: 'orders', label: 'Order Preferences', icon: <ShoppingBag className="h-4 w-4" />, group: 'Guest & Ordering' },
+  { id: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" />, group: 'Guest & Ordering' },
+  { id: 'regional', label: 'Regional & Language', icon: <Globe className="h-4 w-4" />, group: 'Tax & Commerce' },
+  { id: 'tax', label: 'GST & Tax', icon: <Percent className="h-4 w-4" />, group: 'Tax & Commerce' },
+  { id: 'invoice', label: 'Invoice & Receipt', icon: <Receipt className="h-4 w-4" />, group: 'Tax & Commerce' },
+  { id: 'payments', label: 'Payment Settings', icon: <QrCode className="h-4 w-4" />, group: 'Tax & Commerce' },
+  { id: 'subscription', label: 'Subscription', icon: <CreditCard className="h-4 w-4" />, group: 'Tax & Commerce' },
+  { id: 'appearance', label: 'Orbit Appearance', icon: <Palette className="h-4 w-4" />, group: 'Orbit OS' },
+  { id: 'security', label: 'Security & RBAC', icon: <ShieldCheck className="h-4 w-4" />, group: 'Orbit OS' },
 ];
 
 export function SettingsStudioPage() {
   const { section = 'overview' } = useParams();
   const navigate = useNavigate();
   const permissions = usePermissions();
+  const { theme, themePreset, setTheme, setThemePreset } = useTheme();
   const canEdit = hasPermission(permissions, 'restaurant.update');
 
   const { data, isLoading, error, refetch } = useSettingsBundle();
@@ -1345,7 +1356,143 @@ export function SettingsStudioPage() {
           </SettingsSection>
         ) : null}
 
-        {canEdit ? (
+        {section === 'appearance' ? (
+          <SettingsSection
+            title="Orbit OS Appearance & Theme Studio"
+            description="Customize workstation lighting mode and palette presets across this browser device."
+          >
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Display Mode
+                </p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {(
+                    [
+                      { id: 'light', title: 'Light Mode', desc: 'Ivory Luxe bright editorial canvas', Icon: Sun },
+                      { id: 'dark', title: 'Dark Mode', desc: 'Orbit Dark low-glare POS display', Icon: Moon },
+                      { id: 'system', title: 'System Auto', desc: 'Match Windows/macOS preference', Icon: Monitor },
+                    ] as Array<{ id: Theme; title: string; desc: string; Icon: typeof Sun }>
+                  ).map(({ id, title, desc, Icon }) => {
+                    const active = theme === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setTheme(id)}
+                        className={`rounded-xl border p-4 text-left transition-all ${
+                          active
+                            ? 'border-primary bg-primary/10 shadow-glow'
+                            : 'bg-background/60 hover:border-primary/40 hover:bg-muted/40'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <Icon className={`h-5 w-5 ${active ? 'text-primary' : 'text-muted-foreground'}`} />
+                          {active ? <Check className="h-4 w-4 text-primary" /> : null}
+                        </div>
+                        <p className="mt-2 font-heading text-sm font-bold text-foreground">{title}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{desc}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Orbit OS Color Presets
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {ORBIT_THEME_PRESETS.map((preset) => {
+                    const selected = themePreset === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => setThemePreset(preset.id)}
+                        className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-left transition-all ${
+                          selected
+                            ? 'border-primary bg-primary/10 shadow-glow'
+                            : 'bg-background/60 hover:border-primary/40 hover:bg-muted/40'
+                        }`}
+                      >
+                        <div>
+                          <p className="flex items-center gap-1.5 font-heading text-sm font-bold text-foreground">
+                            <span>{preset.name}</span>
+                            {selected ? <Check className="h-3.5 w-3.5 text-primary" /> : null}
+                          </p>
+                          <p className="mt-0.5 text-xs text-muted-foreground">{preset.tagline}</p>
+                        </div>
+                        <div className="flex shrink-0 -space-x-1.5">
+                          {preset.swatches.map((hex) => (
+                            <span
+                              key={hex}
+                              className="h-5 w-5 rounded-full border border-white/60 shadow-sm"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </SettingsSection>
+        ) : null}
+
+        {section === 'security' ? (
+          <SettingsSection
+            title="Tenant Security & Verified RBAC (Read-Only)"
+            description="Permissions and data isolation enforced by PostgreSQL RLS and SECURITY DEFINER RPCs."
+          >
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border bg-background/60 p-4">
+                  <p className="text-xs font-semibold text-muted-foreground">Tenant Isolation</p>
+                  <p className="mt-1 font-heading text-sm font-bold text-foreground">
+                    Strict PostgreSQL Row Level Security
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Scoped strictly to restaurant ID <span className="font-mono">{data.restaurant.id.slice(0, 8)}…</span>
+                  </p>
+                </div>
+                <div className="rounded-xl border bg-background/60 p-4">
+                  <p className="text-xs font-semibold text-muted-foreground">Public QR Ordering Policy</p>
+                  <p className="mt-1 font-heading text-sm font-bold text-foreground">
+                    {orderForm.qrOrderingEnabled ? orderForm.diningAuthPolicy : 'DISABLED (Safe Default)'}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Server-side integer paise validation &amp; scoped idempotency active.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2 rounded-xl border bg-muted/20 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Your Active Permissions ({permissions.length})
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {permissions.map((perm) => (
+                    <span
+                      key={perm}
+                      className="rounded-md border bg-card px-2 py-0.5 font-mono text-[11px] font-medium text-foreground"
+                    >
+                      {perm}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </SettingsSection>
+        ) : null}
+
+        {canEdit &&
+        section !== 'overview' &&
+        section !== 'payments' &&
+        section !== 'subscription' &&
+        section !== 'appearance' &&
+        section !== 'security' ? (
           <SaveChangesBar
             dirty={dirty}
             saving={

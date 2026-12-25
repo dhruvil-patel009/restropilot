@@ -115,7 +115,7 @@ export function DiningSessionModal({
               <p className="text-xs font-semibold text-red-600">{errorMsg || orderingState?.message}</p>
             ) : null}
 
-            <Button type="submit" disabled={submitting || pin.length < 4} className="h-11 w-full bg-emeraldDeep text-white">
+            <Button type="submit" variant="glow" disabled={submitting || pin.length < 4} className="h-11 w-full">
               <ShieldCheck className="mr-2 h-4 w-4" />
               {submitting ? t.verifyingSession : t.activateSessionBtn}
             </Button>
@@ -144,9 +144,10 @@ export function DiningSessionModal({
             {errorMsg ? <p className="text-xs font-semibold text-red-600">{errorMsg}</p> : null}
             <Button
               type="button"
+              variant="glow"
               disabled={submitting}
               onClick={() => void handleActivate()}
-              className="h-11 w-full bg-emeraldDeep text-white hover:bg-emerald-900"
+              className="h-11 w-full"
             >
               <ShieldCheck className="mr-2 h-4 w-4" />
               {submitting ? t.verifyingSession : t.activateSessionBtn}

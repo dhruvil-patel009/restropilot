@@ -8,6 +8,8 @@ export interface NavItem {
   label: string;
   icon: React.ReactNode;
   badge?: string;
+  group?: string;
+  shortcut?: string;
 }
 
 export interface SidebarProps {
@@ -28,14 +30,25 @@ export function Sidebar({
   collapsed = false,
   onToggleCollapse,
   footer,
-  subtitle = 'Emerald Command',
+  subtitle = 'Orbit OS',
   className,
 }: SidebarProps) {
+  const sections = React.useMemo(() => {
+    const map = new Map<string, NavItem[]>();
+    for (const item of items) {
+      const grp = item.group ?? 'Workspace';
+      const arr = map.get(grp) ?? [];
+      arr.push(item);
+      map.set(grp, arr);
+    }
+    return Array.from(map.entries());
+  }, [items]);
+
   return (
     <aside
       aria-label="Primary navigation"
       className={cn(
-        'hidden shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-all duration-200 lg:flex',
+        'hidden shrink-0 flex-col border-r border-white/10 bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:flex',
         collapsed ? 'w-[76px]' : 'w-64',
         className
       )}
@@ -47,7 +60,7 @@ export function Sidebar({
             type="button"
             onClick={onToggleCollapse}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="rounded-md p-1.5 text-emerald-200/80 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent"
+            className="rounded-lg p-1.5 text-slate-300/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent"
           >
             {collapsed ? (
               <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -58,38 +71,66 @@ export function Sidebar({
         ) : null}
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {items.map((item) => {
-          const active = item.id === activeId;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelect(item.id)}
-              title={collapsed ? item.label : undefined}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent',
-                collapsed && 'justify-center px-2',
-                active
-                  ? 'bg-primary font-semibold text-primary-foreground shadow-subtle'
-                  : 'text-emerald-100/80 hover:bg-sidebar-muted hover:text-white'
-              )}
-            >
-              <span className="shrink-0">{item.icon}</span>
-              {!collapsed ? (
-                <>
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  {item.badge ? (
-                    <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold">
-                      {item.badge}
-                    </span>
+      <nav className="no-scrollbar flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        {sections.map(([groupName, groupItems]) => (
+          <div key={groupName} className="space-y-1">
+            {!collapsed && sections.length > 1 ? (
+              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400/80">
+                {groupName}
+              </p>
+            ) : null}
+            {groupItems.map((item) => {
+              const active = item.id === activeId;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelect(item.id)}
+                  title={collapsed ? item.label : undefined}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'group relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent',
+                    collapsed && 'justify-center px-2',
+                    active
+                      ? 'bg-primary font-semibold text-primary-foreground shadow-glow'
+                      : 'text-slate-300/85 hover:bg-sidebar-muted hover:text-white'
+                  )}
+                >
+                  {active && !collapsed ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-1.5 h-5 w-1 rounded-full bg-orbit-ember"
+                    />
                   ) : null}
-                </>
-              ) : null}
-            </button>
-          );
-        })}
+                  <span className="shrink-0 transition-transform duration-150 group-hover:scale-105">
+                    {item.icon}
+                  </span>
+                  {!collapsed ? (
+                    <>
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      {item.badge ? (
+                        <span
+                          className={cn(
+                            'rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold',
+                            active
+                              ? 'bg-white/20 text-white'
+                              : 'bg-white/10 text-slate-200'
+                          )}
+                        >
+                          {item.badge}
+                        </span>
+                      ) : item.shortcut ? (
+                        <kbd className="hidden rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[9px] text-slate-300 xl:inline">
+                          {item.shortcut}
+                        </kbd>
+                      ) : null}
+                    </>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       {footer && !collapsed ? (

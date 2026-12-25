@@ -6,9 +6,8 @@ import {
   Palette,
   QrCode,
 } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { cn } from '@restropilot/utils';
-import { Breadcrumb, PageHeader } from '@restropilot/ui';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Breadcrumb, OrbitTabs, PageHeader, StatusBadge } from '@restropilot/ui';
 
 export interface TableStudioHeaderProps {
   title: string;
@@ -17,56 +16,54 @@ export interface TableStudioHeaderProps {
 }
 
 const TABS = [
-  { label: 'Table Overview', path: '/tables', icon: LayoutGrid },
-  { label: 'Floor Studio', path: '/tables/floor-studio', icon: Grid3x3 },
-  { label: 'Floors & Sections', path: '/tables/floors-sections', icon: Layers },
-  { label: 'QR Management', path: '/tables/qr', icon: QrCode },
-  { label: 'QR Card Designer', path: '/tables/qr-designer', icon: Palette },
+  { id: 'overview', label: 'Table Overview', path: '/tables', icon: LayoutGrid },
+  { id: 'floor', label: 'Floor Studio', path: '/tables/floor-studio', icon: Grid3x3 },
+  { id: 'sections', label: 'Floors & Sections', path: '/tables/floors-sections', icon: Layers },
+  { id: 'qr', label: 'QR Management', path: '/tables/qr', icon: QrCode },
+  { id: 'designer', label: 'QR Card Designer', path: '/tables/qr-designer', icon: Palette },
 ] as const;
 
 export function TableStudioHeader({ title, description, actions }: TableStudioHeaderProps) {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const activeId =
+    TABS.find((tab) =>
+      tab.path === '/tables'
+        ? location.pathname === '/tables'
+        : location.pathname.startsWith(tab.path)
+    )?.id ?? 'overview';
+
   return (
     <div className="space-y-4">
       <Breadcrumb
         items={[
-          { label: 'Dashboard', onClick: () => navigate('/dashboard') },
-          { label: 'Table Management', onClick: () => navigate('/tables') },
+          { label: 'Orbit OS', onClick: () => navigate('/dashboard') },
+          { label: 'Table Studio', onClick: () => navigate('/tables') },
           ...(location.pathname !== '/tables' ? [{ label: title }] : []),
         ]}
       />
 
-      <PageHeader title={title} description={description} actions={actions} />
+      <PageHeader
+        title={title}
+        description={description}
+        badge={<StatusBadge label="Floor & QR Sync" tone="emerald" />}
+        actions={actions}
+      />
 
-      <nav
-        aria-label="Table Management Studio sections"
-        className="flex flex-wrap gap-1.5 rounded-xl border bg-card p-1.5 shadow-subtle"
-      >
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active =
-            tab.path === '/tables'
-              ? location.pathname === '/tables'
-              : location.pathname.startsWith(tab.path);
-          return (
-            <Link
-              key={tab.path}
-              to={tab.path}
-              className={cn(
-                'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm',
-                active
-                  ? 'bg-emeraldDeep text-white shadow-sm'
-                  : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
-              )}
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{tab.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
+      <OrbitTabs
+        ariaLabel="Table Management Studio sections"
+        activeId={activeId}
+        onSelect={(id) => {
+          const found = TABS.find((t) => t.id === id);
+          if (found) navigate(found.path);
+        }}
+        tabs={TABS.map(({ id, label, icon: Icon }) => ({
+          id,
+          label,
+          icon: <Icon className="h-4 w-4" aria-hidden="true" />,
+        }))}
+      />
     </div>
   );
 }

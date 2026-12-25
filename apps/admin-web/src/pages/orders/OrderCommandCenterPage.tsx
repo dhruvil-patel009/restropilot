@@ -9,7 +9,6 @@ import {
   LayoutGrid,
   List,
   RefreshCw,
-  Search,
   Sparkles,
   Users,
   X,
@@ -30,6 +29,8 @@ import {
   ORDER_SOURCE_LABELS,
   OrderStatusBadge,
   ResponsiveModal,
+  SearchInput,
+  SideDrawer,
   SkeletonLoader,
   StatCard,
   Toast,
@@ -83,6 +84,7 @@ export function OrderCommandCenterPage() {
     targetStatus: 'REJECTED' | 'CANCELLED';
   } | null>(null);
   const [reasonText, setReasonText] = React.useState('');
+  const [inspectedOrder, setInspectedOrder] = React.useState<OrderRecord | null>(null);
   const [toast, setToast] = React.useState<{
     title: string;
     desc: string;
@@ -303,17 +305,21 @@ export function OrderCommandCenterPage() {
     return (
       <article
         key={order.id}
-        className={`rounded-xl border bg-card p-3.5 shadow-subtle transition-all ${
-          urgent ? 'border-amber-400 ring-1 ring-amber-300/50' : ''
+        className={`orbit-card-interactive relative overflow-hidden rounded-2xl border bg-card p-3.5 shadow-subtle ${
+          urgent ? 'border-orbit-ember/70 ring-1 ring-orbit-ember/30' : 'border-border/80'
         }`}
       >
-        <div className="flex items-start justify-between gap-2 border-b pb-2.5">
+        <div className="flex items-start justify-between gap-2 border-b border-border/60 pb-2.5">
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-heading text-sm font-extrabold text-foreground">
+              <button
+                type="button"
+                onClick={() => setInspectedOrder(order)}
+                className="font-mono text-sm font-bold text-foreground hover:text-primary hover:underline tabular-nums"
+              >
                 {order.orderNumber}
-              </span>
-              <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase text-muted-foreground">
+              </button>
+              <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase text-muted-foreground">
                 {ORDER_SOURCE_LABELS[order.source] ?? order.source}
               </span>
             </div>
@@ -326,8 +332,8 @@ export function OrderCommandCenterPage() {
           <div className="flex flex-col items-end gap-1">
             <OrderStatusBadge status={order.status} />
             <span
-              className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
-                urgent ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'
+              className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold tabular-nums ${
+                urgent ? 'text-orbit-ember' : 'text-muted-foreground'
               }`}
             >
               <Clock className="h-3 w-3" aria-hidden="true" />
@@ -406,12 +412,12 @@ export function OrderCommandCenterPage() {
 
       {/* Live Operations KPIs */}
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        <StatCard title="Pending" value={String(counts.pending)} delta={counts.pending > 0 ? 'Needs review' : 'Clear'} deltaTone={counts.pending > 0 ? 'warning' : 'positive'} icon={<Clock className="h-4 w-4" />} />
-        <StatCard title="Accepted" value={String(counts.accepted)} delta="Kitchen queue" deltaTone="neutral" icon={<Check className="h-4 w-4" />} />
-        <StatCard title="Preparing" value={String(counts.preparing)} delta="Active fire" deltaTone="neutral" icon={<ChefHat className="h-4 w-4" />} />
-        <StatCard title="Ready" value={String(counts.ready)} delta="Runner pass" deltaTone={counts.ready > 0 ? 'positive' : 'neutral'} icon={<Sparkles className="h-4 w-4" />} />
-        <StatCard title="Active Sessions" value={String(activeSessions.length)} delta="Dine-in" deltaTone="neutral" icon={<Users className="h-4 w-4" />} />
-        <StatCard title="Service Requests" value={String(openRequests.length)} delta={openRequests.length > 0 ? 'Attention' : 'Caught up'} deltaTone={openRequests.length > 0 ? 'warning' : 'positive'} icon={<BellRing className="h-4 w-4" />} />
+        <StatCard title="Pending" value={String(counts.pending)} delta={counts.pending > 0 ? 'Needs review' : 'Clear'} deltaTone={counts.pending > 0 ? 'warning' : 'positive'} accent="ember" icon={<Clock className="h-4 w-4" />} />
+        <StatCard title="Accepted" value={String(counts.accepted)} delta="Kitchen queue" deltaTone="neutral" accent="primary" icon={<Check className="h-4 w-4" />} />
+        <StatCard title="Preparing" value={String(counts.preparing)} delta="Active fire" deltaTone="neutral" accent="info" icon={<ChefHat className="h-4 w-4" />} />
+        <StatCard title="Ready" value={String(counts.ready)} delta="Runner pass" deltaTone={counts.ready > 0 ? 'positive' : 'neutral'} accent="available" icon={<Sparkles className="h-4 w-4" />} />
+        <StatCard title="Active Sessions" value={String(activeSessions.length)} delta="Dine-in" deltaTone="neutral" accent="primary" icon={<Users className="h-4 w-4" />} />
+        <StatCard title="Service Requests" value={String(openRequests.length)} delta={openRequests.length > 0 ? 'Attention' : 'Caught up'} deltaTone={openRequests.length > 0 ? 'warning' : 'positive'} accent="ember" icon={<BellRing className="h-4 w-4" />} />
       </section>
 
       {/* Filter Bar & View Switcher */}
@@ -419,16 +425,12 @@ export function OrderCommandCenterPage() {
         <CardContent className="pt-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="grid flex-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <input
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Order #, dish, table..."
-                  aria-label="Search orders"
-                  className="h-9 w-full rounded-md border bg-background pl-8 pr-3 text-sm"
-                />
-              </div>
+              <SearchInput
+                value={searchInput}
+                onChange={setSearchInput}
+                placeholder="Order #, dish, table..."
+                aria-label="Search orders"
+              />
 
               <select
                 value={statusFilter}
@@ -506,7 +508,7 @@ export function OrderCommandCenterPage() {
               </div>
             </div>
 
-            <div className="inline-flex shrink-0 rounded-lg border bg-muted/40 p-1">
+            <div className="inline-flex shrink-0 rounded-xl border bg-muted/45 p-1 shadow-subtle">
               {[
                 { id: 'kanban' as const, label: 'Kanban', Icon: Columns3 },
                 { id: 'list' as const, label: 'List', Icon: List },
@@ -516,9 +518,9 @@ export function OrderCommandCenterPage() {
                   key={id}
                   type="button"
                   onClick={() => setViewMode(id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
                     viewMode === id
-                      ? 'bg-background text-foreground shadow-sm'
+                      ? 'bg-primary text-primary-foreground shadow-subtle'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -658,6 +660,78 @@ export function OrderCommandCenterPage() {
           </div>
         </form>
       </ResponsiveModal>
+
+      <SideDrawer
+        open={Boolean(inspectedOrder)}
+        onClose={() => setInspectedOrder(null)}
+        title={inspectedOrder ? `${inspectedOrder.orderNumber}` : 'Order Details'}
+        description={
+          inspectedOrder
+            ? `${inspectedOrder.tableDisplayName ?? 'Table'} · ${ORDER_SOURCE_LABELS[inspectedOrder.source] ?? inspectedOrder.source}`
+            : undefined
+        }
+        badge={inspectedOrder ? <OrderStatusBadge status={inspectedOrder.status} /> : undefined}
+        footer={
+          inspectedOrder ? (
+            <Button
+              size="sm"
+              variant="glow"
+              onClick={() => {
+                const id = inspectedOrder.id;
+                setInspectedOrder(null);
+                navigate(`/orders/${id}`);
+              }}
+            >
+              Open Full Audit Page
+            </Button>
+          ) : undefined
+        }
+      >
+        {inspectedOrder ? (
+          <div className="space-y-4">
+            <ul className="divide-y rounded-xl border bg-background/60">
+              {inspectedOrder.items.map((item) => (
+                <li key={item.id} className="space-y-1 p-3 text-xs">
+                  <div className="flex justify-between gap-2 font-semibold text-foreground">
+                    <span>
+                      {item.quantity}x {item.itemNameSnapshot}
+                      {item.variantNameSnapshot ? ` (${item.variantNameSnapshot})` : ''}
+                    </span>
+                    <span className="font-mono tabular-nums">
+                      {formatCurrencyFromPaise(item.lineTotalPaise, inspectedOrder.currency)}
+                    </span>
+                  </div>
+                  {item.addons.length > 0 ? (
+                    <p className="text-muted-foreground">
+                      + {item.addons.map((a) => a.addonNameSnapshot).join(', ')}
+                    </p>
+                  ) : null}
+                  {item.specialInstructions ? (
+                    <p className="italic text-muted-foreground">“{item.specialInstructions}”</p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+
+            <div className="rounded-xl border bg-muted/25 p-3 text-xs space-y-1">
+              <div className="flex justify-between text-muted-foreground">
+                <span>Subtotal</span>
+                <span className="font-mono">{formatCurrencyFromPaise(inspectedOrder.subtotalPaise, inspectedOrder.currency)}</span>
+              </div>
+              <div className="flex justify-between text-muted-foreground">
+                <span>Est. Tax</span>
+                <span className="font-mono">{formatCurrencyFromPaise(inspectedOrder.estimatedTaxPaise, inspectedOrder.currency)}</span>
+              </div>
+              <div className="flex justify-between border-t pt-1 font-heading text-sm font-bold text-foreground">
+                <span>Total</span>
+                <span className="font-mono tabular-nums">{formatCurrencyFromPaise(inspectedOrder.totalPaise, inspectedOrder.currency)}</span>
+              </div>
+            </div>
+
+            {renderOrderActions(inspectedOrder)}
+          </div>
+        ) : null}
+      </SideDrawer>
 
       {toast ? (
         <div className="fixed bottom-4 right-4 z-50">

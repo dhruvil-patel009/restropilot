@@ -1,9 +1,8 @@
 import { BellRing, ClipboardList, History, PlusCircle, ShoppingBag, Users } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { usePermissions } from '@restropilot/auth';
 import { hasPermission } from '@restropilot/permissions';
-import { cn } from '@restropilot/utils';
-import { Breadcrumb, Button, PageHeader, StatusBadge } from '@restropilot/ui';
+import { Breadcrumb, Button, OrbitTabs, PageHeader, StatusBadge } from '@restropilot/ui';
 
 export interface OrdersStudioHeaderProps {
   restaurantName: string;
@@ -35,11 +34,18 @@ export function OrdersStudioHeader({
   const permissions = usePermissions();
   const canCreate = hasPermission(permissions, 'order.create');
 
+  const activeId =
+    ORDER_TABS.find((t) =>
+      t.path === '/orders'
+        ? location.pathname === '/orders'
+        : location.pathname.startsWith(t.path)
+    )?.id ?? 'command';
+
   return (
     <div className="space-y-4">
       <Breadcrumb
         items={[
-          { label: 'Dashboard', onClick: () => navigate('/dashboard') },
+          { label: 'Orbit OS', onClick: () => navigate('/dashboard') },
           { label: 'Orders Studio', onClick: () => navigate('/orders') },
           ...(location.pathname !== '/orders' ? [{ label: title }] : []),
         ]}
@@ -51,12 +57,12 @@ export function OrdersStudioHeader({
         badge={
           <div className="flex flex-wrap items-center gap-2">
             {pendingCount > 0 ? (
-              <StatusBadge label={`${pendingCount} Pending Approval`} tone="warning" />
+              <StatusBadge label={`${pendingCount} Pending Approval`} tone="warning" pulse />
             ) : (
-              <StatusBadge label="Live Sync Active" tone="emerald" />
+              <StatusBadge label="Live Sync Active" tone="emerald" pulse />
             )}
             {requestsCount > 0 ? (
-              <StatusBadge label={`${requestsCount} Table Requests`} tone="info" />
+              <StatusBadge label={`${requestsCount} Table Requests`} tone="ember" pulse />
             ) : null}
           </div>
         }
@@ -64,7 +70,7 @@ export function OrdersStudioHeader({
           <div className="flex flex-wrap items-center gap-2">
             {actions}
             {canCreate && location.pathname !== '/orders/manual' ? (
-              <Button size="sm" onClick={() => navigate('/orders/manual')}>
+              <Button variant="glow" size="sm" onClick={() => navigate('/orders/manual')}>
                 <PlusCircle className="h-4 w-4" aria-hidden="true" />
                 <span>New Manual Order</span>
               </Button>
@@ -77,48 +83,25 @@ export function OrdersStudioHeader({
         }
       />
 
-      <nav
-        aria-label="Order Management Studio sections"
-        className="flex flex-wrap gap-1.5 rounded-xl border bg-card p-1.5 shadow-subtle"
-      >
-        {ORDER_TABS.map(({ id, label, path, Icon }) => {
-          const active =
-            path === '/orders'
-              ? location.pathname === '/orders'
-              : location.pathname.startsWith(path);
-          const badge =
+      <OrbitTabs
+        ariaLabel="Order Management Studio sections"
+        activeId={activeId}
+        onSelect={(id) => {
+          const found = ORDER_TABS.find((t) => t.id === id);
+          if (found) navigate(found.path);
+        }}
+        tabs={ORDER_TABS.map(({ id, label, Icon }) => ({
+          id,
+          label,
+          icon: <Icon className="h-4 w-4" aria-hidden="true" />,
+          badge:
             id === 'command' && pendingCount > 0
               ? pendingCount
               : id === 'requests' && requestsCount > 0
                 ? requestsCount
-                : 0;
-          return (
-            <Link
-              key={path}
-              to={path}
-              className={cn(
-                'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm',
-                active
-                  ? 'bg-emeraldDeep text-white shadow-sm'
-                  : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
-              )}
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{label}</span>
-              {badge > 0 ? (
-                <span
-                  className={cn(
-                    'rounded-full px-1.5 py-0.5 text-[10px] font-bold',
-                    active ? 'bg-amber-400 text-slate-950' : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300'
-                  )}
-                >
-                  {badge}
-                </span>
-              ) : null}
-            </Link>
-          );
-        })}
-      </nav>
+                : undefined,
+        }))}
+      />
     </div>
   );
 }

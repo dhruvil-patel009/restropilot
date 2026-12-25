@@ -24,16 +24,21 @@ export function DataTable<T>({
   className,
 }: DataTableProps<T>) {
   return (
-    <div className={cn('overflow-x-auto rounded-lg border bg-card shadow-subtle', className)}>
+    <div
+      className={cn(
+        'overflow-x-auto rounded-xl border border-border/80 bg-card shadow-subtle',
+        className
+      )}
+    >
       <table className="w-full border-collapse text-left text-sm">
-        <thead className="border-b bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+        <thead className="sticky top-0 z-10 border-b border-border/80 bg-muted/45 text-[11px] uppercase tracking-wider text-muted-foreground">
           <tr>
             {columns.map((col) => (
               <th
                 key={col.key}
                 scope="col"
                 className={cn(
-                  'whitespace-nowrap px-4 py-3 font-semibold',
+                  'whitespace-nowrap px-4 py-3 font-bold',
                   col.align === 'right' ? 'text-right' : 'text-left'
                 )}
               >
@@ -42,21 +47,24 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y">
+        <tbody className="divide-y divide-border/60">
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-8 text-center text-muted-foreground">
+              <td colSpan={columns.length} className="px-4 py-10 text-center text-sm text-muted-foreground">
                 {emptyMessage}
               </td>
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={rowKey(row)} className="transition-colors hover:bg-muted/30">
+              <tr
+                key={rowKey(row)}
+                className="transition-colors duration-150 hover:bg-primary/5"
+              >
                 {columns.map((col) => (
                   <td
                     key={col.key}
                     className={cn(
-                      'px-4 py-3 align-middle',
+                      'px-4 py-3 align-middle tabular-nums',
                       col.align === 'right' ? 'text-right' : 'text-left'
                     )}
                   >
