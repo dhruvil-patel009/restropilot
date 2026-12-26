@@ -65,4 +65,26 @@ describe('@restropilot/permissions role-permission matrix', () => {
     expect(ROLE_PERMISSION_MATRIX.WAITER).not.toContain('kitchen.update');
     expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('kitchen.read');
   });
+
+  it('enforces Day 12 Staff Management, Role Changes, Attendance & Waiter Delivery RBAC boundaries', () => {
+    expect(ROLE_PERMISSION_MATRIX.RESTAURANT_ADMIN).toContain('staff.invite');
+    expect(ROLE_PERMISSION_MATRIX.RESTAURANT_ADMIN).toContain('staff.roles.manage');
+    expect(ROLE_PERMISSION_MATRIX.RESTAURANT_ADMIN).toContain('staff.settings.manage');
+
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).toContain('staff.assign');
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).toContain('staff.shifts.manage');
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).toContain('staff.attendance.manage');
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).not.toContain('staff.roles.manage');
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).not.toContain('staff.settings.manage');
+
+    expect(ROLE_PERMISSION_MATRIX.WAITER).toContain('kitchen.delivery.confirm');
+    expect(ROLE_PERMISSION_MATRIX.WAITER).toContain('staff.self.availability');
+    expect(ROLE_PERMISSION_MATRIX.WAITER).toContain('staff.self.attendance');
+    expect(ROLE_PERMISSION_MATRIX.WAITER).not.toContain('staff.read');
+    expect(ROLE_PERMISSION_MATRIX.WAITER).not.toContain('report.read');
+    expect(ROLE_PERMISSION_MATRIX.WAITER).not.toContain('subscription.manage');
+
+    expect(ROLE_PERMISSION_MATRIX.INVENTORY_MANAGER).toContain('inventory.manage');
+    expect(ROLE_PERMISSION_MATRIX.INVENTORY_MANAGER).not.toContain('staff.manage');
+  });
 });

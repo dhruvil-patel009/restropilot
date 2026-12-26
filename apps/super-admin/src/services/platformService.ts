@@ -359,7 +359,6 @@ export async function updateRestaurantDetails(
   }
 ) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 5 migration
   const { data, error } = await client.rpc('update_restaurant_details_atomic', {
     p_restaurant_id: restaurantId,
     p_name: payload.name,
@@ -374,7 +373,7 @@ export async function updateRestaurantDetails(
     p_country: payload.country,
     p_timezone: payload.timezone,
     p_currency: payload.currency,
-    p_gstin: payload.gstin ?? null,
+    p_gstin: payload.gstin ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -387,7 +386,6 @@ export async function upsertSubscriptionPlan(input: SubscriptionPlanFormInput) {
     .map((line) => line.trim())
     .filter(Boolean);
 
-  // @ts-expect-error RPC added in Day 5 migration
   const { data, error } = await client.rpc('upsert_subscription_plan_atomic', {
     p_plan_code: input.planCode,
     p_name: input.name,

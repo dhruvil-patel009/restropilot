@@ -293,7 +293,7 @@ export async function fetchOrderStudioBundle(restaurantId: string): Promise<Orde
       toStatus: h.to_status,
       changedBy: h.changed_by,
       changedByName: h.changed_by ? (profileNameMap.get(h.changed_by) ?? 'Staff') : null,
-      actorType: h.actor_type,
+      actorType: h.actor_type as OrderStatusHistoryEntry['actorType'],
       source: h.source,
       reason: h.reason,
       createdAt: h.created_at,
@@ -335,7 +335,7 @@ export async function fetchOrderStudioBundle(restaurantId: string): Promise<Orde
       cancelledBy: o.cancelled_by,
       cancelledAt: o.cancelled_at,
       cancellationReason: o.cancellation_reason,
-      cancelledByActor: o.cancelled_by_actor,
+      cancelledByActor: o.cancelled_by_actor as OrderRecord['cancelledByActor'],
       estimatedPrepMinutes: o.estimated_prep_minutes,
       version: o.version,
       createdAt: o.created_at,
@@ -412,9 +412,9 @@ export async function openTableSession(
     p_restaurant_id: restaurantId,
     p_table_id: values.tableId,
     p_guest_count: values.guestCount,
-    p_assigned_staff_id: values.assignedStaffId || null,
-    p_pin: values.pin?.trim() || null,
-    p_notes: values.notes?.trim() || null,
+    p_assigned_staff_id: values.assignedStaffId || undefined,
+    p_pin: values.pin?.trim() || undefined,
+    p_notes: values.notes?.trim() || undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -430,8 +430,8 @@ export async function updateTableSessionPin(
   const { data, error } = await client.rpc('update_table_session_pin', {
     p_restaurant_id: restaurantId,
     p_session_id: sessionId,
-    p_pin: pin,
-    p_assigned_staff_id: assignedStaffId ?? null,
+    p_pin: pin ?? undefined,
+    p_assigned_staff_id: assignedStaffId ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -448,7 +448,7 @@ export async function closeTableSession(
     p_restaurant_id: restaurantId,
     p_session_id: sessionId,
     p_release_table_status: releaseStatus,
-    p_notes: notes?.trim() || null,
+    p_notes: notes?.trim() || undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -462,11 +462,11 @@ export async function submitManualOrder(
   const { data, error } = await client.rpc('submit_manual_order', {
     p_restaurant_id: restaurantId,
     p_table_id: values.tableId,
-    p_session_id: values.sessionId || null,
+    p_session_id: values.sessionId || undefined,
     p_guest_count: values.guestCount,
     p_items: values.items as unknown as Json,
-    p_customer_instructions: values.customerInstructions?.trim() || null,
-    p_staff_notes: values.staffNotes?.trim() || null,
+    p_customer_instructions: values.customerInstructions?.trim() || undefined,
+    p_staff_notes: values.staffNotes?.trim() || undefined,
     p_idempotency_key: values.idempotencyKey,
   });
   if (error) throw new Error(error.message);
@@ -482,8 +482,8 @@ export async function transitionOrderStatus(
     p_restaurant_id: restaurantId,
     p_order_id: values.orderId,
     p_to_status: values.toStatus as OrderStatus,
-    p_expected_version: values.expectedVersion ?? null,
-    p_reason: values.reason?.trim() || null,
+    p_expected_version: values.expectedVersion ?? undefined,
+    p_reason: values.reason?.trim() || undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -500,7 +500,7 @@ export async function transitionServiceRequest(
     p_restaurant_id: restaurantId,
     p_request_id: requestId,
     p_to_status: toStatus,
-    p_assigned_staff_id: assignedStaffId ?? null,
+    p_assigned_staff_id: assignedStaffId ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -513,7 +513,7 @@ export async function markRestaurantNotificationsRead(
   const client = requireClient();
   const { data, error } = await client.rpc('mark_notifications_read', {
     p_restaurant_id: restaurantId,
-    p_notification_ids: notificationIds ?? null,
+    p_notification_ids: notificationIds ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;

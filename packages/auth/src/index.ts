@@ -98,6 +98,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   CASHIER: 'Cashier',
   WAITER: 'Waiter',
   KITCHEN_STAFF: 'Kitchen Staff',
+  INVENTORY_MANAGER: 'Inventory Manager',
   CUSTOMER: 'Customer',
 };
 

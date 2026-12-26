@@ -124,11 +124,14 @@ export interface KitchenTicketItemRecord {
   orderedQuantity: number;
   preparingQuantity: number;
   readyQuantity: number;
+  servedQuantity?: number;
   cancelledQuantity: number;
   status: KitchenItemStatus;
   expectedPrepMinutes: number;
   startedAt: string | null;
   readyAt: string | null;
+  servedAt?: string | null;
+  servedBy?: string | null;
   cancelledAt: string | null;
   cancellationReason: string | null;
   updatedBy: string | null;

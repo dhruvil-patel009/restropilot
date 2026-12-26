@@ -22,6 +22,7 @@ import {
   Sparkles,
   Sun,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { usePermissions } from '@restropilot/auth';
@@ -58,6 +59,7 @@ import {
   orderingPolicySettingsSchema,
   regionalSettingsSchema,
   specialHoursSchema,
+  staffSettingsFormSchema,
   taxSettingsSchema,
 } from '@restropilot/validation';
 import {
@@ -102,6 +104,7 @@ const SETTINGS_NAV: SettingsNavItem[] = [
   { id: 'customer-menu', label: 'Customer Menu', icon: <Smartphone className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'orders', label: 'Order Preferences', icon: <ShoppingBag className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'kitchen', label: 'Kitchen & KDS', icon: <ChefHat className="h-4 w-4" />, group: 'Guest & Ordering' },
+  { id: 'staff', label: 'Staff & Waiters', icon: <Users className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'regional', label: 'Regional & Language', icon: <Globe className="h-4 w-4" />, group: 'Tax & Commerce' },
   { id: 'tax', label: 'GST & Tax', icon: <Percent className="h-4 w-4" />, group: 'Tax & Commerce' },
@@ -119,6 +122,7 @@ export function SettingsStudioPage() {
   const { theme, themePreset, setTheme, setThemePreset } = useTheme();
   const canEdit = hasPermission(permissions, 'restaurant.update');
   const canManageKitchen = hasPermission(permissions, 'kitchen.settings.manage');
+  const canManageStaffSettings = hasPermission(permissions, 'staff.settings.manage');
 
   const { data, isLoading, error, refetch } = useSettingsBundle();
   const m = useSettingsMutations();
@@ -230,6 +234,32 @@ export function SettingsStudioPage() {
     foodReadyDisplayEnabled: DEFAULT_KITCHEN_SETTINGS.foodReadyDisplayEnabled,
     kitchenThemePreference: DEFAULT_KITCHEN_SETTINGS.kitchenThemePreference,
   });
+  const [staffForm, setStaffForm] = React.useState<{
+    autoRouteRequestsToAssignedWaiter: boolean;
+    fallbackUnassignedToManagers: boolean;
+    allowWaiterSelfAvailability: boolean;
+    allowStaffSelfCheckIn: boolean;
+    allowMultiPrimaryTableAssignment: boolean;
+    defaultShiftHours: number;
+    breakGraceMinutes: number;
+    soundAlertsWaiterEnabled: boolean;
+    waiterThemePreference:
+      | 'orbit-dark'
+      | 'ivory-luxe'
+      | 'midnight-ocean'
+      | 'royal-graphite'
+      | 'system';
+  }>({
+    autoRouteRequestsToAssignedWaiter: true,
+    fallbackUnassignedToManagers: true,
+    allowWaiterSelfAvailability: true,
+    allowStaffSelfCheckIn: true,
+    allowMultiPrimaryTableAssignment: false,
+    defaultShiftHours: 8,
+    breakGraceMinutes: 15,
+    soundAlertsWaiterEnabled: true,
+    waiterThemePreference: 'system',
+  });
   const [dirty, setDirty] = React.useState(false);
 
   React.useEffect(() => {
@@ -322,6 +352,20 @@ export function SettingsStudioPage() {
         kitchenThemePreference: ksData.kitchenThemePreference ?? 'orbit-dark',
       });
     }
+    const ssData = (data as { staffSettings?: typeof staffForm } | undefined)?.staffSettings;
+    if (ssData) {
+      setStaffForm({
+        autoRouteRequestsToAssignedWaiter: ssData.autoRouteRequestsToAssignedWaiter ?? true,
+        fallbackUnassignedToManagers: ssData.fallbackUnassignedToManagers ?? true,
+        allowWaiterSelfAvailability: ssData.allowWaiterSelfAvailability ?? true,
+        allowStaffSelfCheckIn: ssData.allowStaffSelfCheckIn ?? true,
+        allowMultiPrimaryTableAssignment: ssData.allowMultiPrimaryTableAssignment ?? false,
+        defaultShiftHours: ssData.defaultShiftHours ?? 8,
+        breakGraceMinutes: ssData.breakGraceMinutes ?? 15,
+        soundAlertsWaiterEnabled: ssData.soundAlertsWaiterEnabled ?? true,
+        waiterThemePreference: ssData.waiterThemePreference ?? 'system',
+      });
+    }
     setDirty(false);
   }, [data]);
 
@@ -408,6 +452,9 @@ export function SettingsStudioPage() {
       } else if (section === 'kitchen' && m.saveKitchenSettings) {
         const parsed = kitchenSettingsFormSchema.parse(kitchenForm);
         await m.saveKitchenSettings.mutateAsync(parsed);
+      } else if (section === 'staff' && m.saveStaffSettings) {
+        const parsed = staffSettingsFormSchema.parse(staffForm);
+        await m.saveStaffSettings.mutateAsync(parsed);
       }
       setDirty(false);
       setToast({ title: 'Settings saved', desc: 'Configuration updated and audited.', tone: 'success' });
@@ -1361,6 +1408,143 @@ export function SettingsStudioPage() {
           </SettingsSection>
         ) : null}
 
+        {section === 'staff' ? (
+          <SettingsSection
+            title="Staff, Shift & Waiter Operations"
+            description="Configure table assignment policies, waiter self-service controls, request auto-routing, and break thresholds."
+            action={
+              <Button size="sm" variant="secondary" onClick={() => navigate('/staff')}>
+                Open Staff Command Center
+              </Button>
+            }
+          >
+            <div className="space-y-4">
+              <div className="space-y-3">
+                <PreferenceToggle
+                  label="Auto-Route Guest Requests to Primary Assigned Waiter"
+                  description="When a customer submits Call Waiter, Water, or Bill request, route automatically to the table's active primary captain."
+                  checked={staffForm.autoRouteRequestsToAssignedWaiter}
+                  disabled={!canManageStaffSettings}
+                  onChange={(v) => {
+                    setStaffForm((p) => ({ ...p, autoRouteRequestsToAssignedWaiter: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Fallback Unassigned Requests to Manager Queue"
+                  description="Unassigned tables remain clearly visible in Manager Live Operations instead of dropping silently."
+                  checked={staffForm.fallbackUnassignedToManagers}
+                  disabled={!canManageStaffSettings}
+                  onChange={(v) => {
+                    setStaffForm((p) => ({ ...p, fallbackUnassignedToManagers: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Allow Waiters to Toggle Own Availability"
+                  description="Lets signed-in staff toggle Available, Busy, On Break, or Off Duty within policy."
+                  checked={staffForm.allowWaiterSelfAvailability}
+                  disabled={!canManageStaffSettings}
+                  onChange={(v) => {
+                    setStaffForm((p) => ({ ...p, allowWaiterSelfAvailability: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Allow Staff Self Check-In / Out"
+                  description="Enables punch-in/break/punch-out from Waiter PWA and Staff Dashboard using trusted server time."
+                  checked={staffForm.allowStaffSelfCheckIn}
+                  disabled={!canManageStaffSettings}
+                  onChange={(v) => {
+                    setStaffForm((p) => ({ ...p, allowStaffSelfCheckIn: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Allow Multiple Primary Waiters Per Table"
+                  description="Off by default so each table has one clear primary owner; when off, new primary assignments replace prior ones."
+                  checked={staffForm.allowMultiPrimaryTableAssignment}
+                  disabled={!canManageStaffSettings}
+                  onChange={(v) => {
+                    setStaffForm((p) => ({ ...p, allowMultiPrimaryTableAssignment: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Waiter Sound Chimes for Requests & Food Ready"
+                  checked={staffForm.soundAlertsWaiterEnabled}
+                  disabled={!canManageStaffSettings}
+                  onChange={(v) => {
+                    setStaffForm((p) => ({ ...p, soundAlertsWaiterEnabled: v }));
+                    setDirty(true);
+                  }}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label className="text-xs font-semibold">Default Shift Duration (hrs)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={16}
+                    step="0.5"
+                    disabled={!canManageStaffSettings}
+                    value={staffForm.defaultShiftHours}
+                    onChange={(e) => {
+                      setStaffForm((p) => ({
+                        ...p,
+                        defaultShiftHours: Number(e.target.value) || 8,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold">Break Grace Limit (mins)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={120}
+                    disabled={!canManageStaffSettings}
+                    value={staffForm.breakGraceMinutes}
+                    onChange={(e) => {
+                      setStaffForm((p) => ({
+                        ...p,
+                        breakGraceMinutes: Number(e.target.value) || 0,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold">Waiter PWA Theme Default</label>
+                  <select
+                    disabled={!canManageStaffSettings}
+                    value={staffForm.waiterThemePreference}
+                    onChange={(e) => {
+                      setStaffForm((p) => ({
+                        ...p,
+                        waiterThemePreference: e.target.value as typeof p.waiterThemePreference,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    <option value="system">Follow Device / Choice</option>
+                    <option value="orbit-dark">Orbit Dark</option>
+                    <option value="ivory-luxe">Ivory Luxe</option>
+                    <option value="midnight-ocean">Midnight Ocean</option>
+                    <option value="royal-graphite">Royal Graphite</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </SettingsSection>
+        ) : null}
+
         {section === 'notifications' ? (
           <SettingsSection title="Notification Preferences" description="Preferences stored for upcoming real-time and push modules.">
             <div className="space-y-3">
@@ -1837,7 +2021,9 @@ export function SettingsStudioPage() {
           </SettingsSection>
         ) : null}
 
-        {(canEdit || (section === 'kitchen' && canManageKitchen)) &&
+        {(canEdit ||
+          (section === 'kitchen' && canManageKitchen) ||
+          (section === 'staff' && canManageStaffSettings)) &&
         section !== 'overview' &&
         section !== 'payments' &&
         section !== 'subscription' &&
@@ -1855,7 +2041,8 @@ export function SettingsStudioPage() {
               m.saveOrders.isPending ||
               m.saveNotifications.isPending ||
               m.saveCustomerMenu.isPending ||
-              Boolean(m.saveKitchenSettings?.isPending)
+              Boolean(m.saveKitchenSettings?.isPending) ||
+              Boolean(m.saveStaffSettings?.isPending)
             }
             onSave={() => void handleSaveSection()}
             onReset={() => {

@@ -226,7 +226,8 @@ export async function fetchKitchenStudioBundle(
     foodReadyDisplayEnabled: ksRow?.food_ready_display_enabled ?? false,
     foodReadyToken: ksRow?.food_ready_token ?? null,
     foodReadyChannelKey: ksRow?.food_ready_channel_key ?? null,
-    kitchenThemePreference: ksRow?.kitchen_theme_preference ?? 'orbit-dark',
+    kitchenThemePreference: (ksRow?.kitchen_theme_preference ??
+      'orbit-dark') as KitchenSettingsRecord['kitchenThemePreference'],
     version: ksRow?.version ?? 1,
   };
 
@@ -308,7 +309,7 @@ export async function fetchKitchenStudioBundle(
     restaurantId: h.restaurant_id,
     ticketId: h.ticket_id,
     ticketItemId: h.ticket_item_id,
-    eventKind: h.event_kind,
+    eventKind: h.event_kind as KitchenStatusHistoryRecord['eventKind'],
     fromStatus: h.from_status,
     toStatus: h.to_status,
     quantityDelta: h.quantity_delta,
@@ -329,10 +330,10 @@ export async function fetchKitchenStudioBundle(
     restaurantId: pj.restaurant_id,
     ticketId: pj.ticket_id,
     stationId: pj.station_id,
-    paperSize: pj.paper_size,
+    paperSize: pj.paper_size as KitchenPaperSize,
     isReprint: pj.is_reprint,
     printSequence: pj.print_sequence,
-    status: pj.status,
+    status: pj.status as KitchenPrintJobRecord['status'],
     errorMessage: pj.error_message,
     printedBy: pj.printed_by,
     createdAt: pj.created_at,
@@ -377,10 +378,10 @@ export async function upsertKitchenStationRpc(
 ) {
   const { data, error } = await client.rpc('upsert_kitchen_station', {
     p_restaurant_id: restaurantId,
-    p_station_id: values.id ?? null,
+    p_station_id: values.id ?? undefined,
     p_name: values.name,
     p_code: values.code,
-    p_description: values.description || null,
+    p_description: values.description || undefined,
     p_color_hex: values.colorHex,
     p_display_order: values.displayOrder,
     p_default_prep_minutes: values.defaultPrepMinutes,
@@ -402,7 +403,7 @@ export async function archiveOrRestoreKitchenStationRpc(
     p_restaurant_id: restaurantId,
     p_station_id: stationId,
     p_action: action,
-    p_reassign_to_station_id: reassignToStationId ?? null,
+    p_reassign_to_station_id: reassignToStationId ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -432,7 +433,7 @@ export async function setMenuCategoryKitchenStationRpc(
   const { data, error } = await client.rpc('set_menu_category_kitchen_station', {
     p_restaurant_id: restaurantId,
     p_category_id: categoryId,
-    p_station_id: stationId,
+    p_station_id: stationId ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -494,8 +495,8 @@ export async function assignKitchenTicketChefRpc(
   const { data, error } = await client.rpc('assign_kitchen_ticket_chef', {
     p_restaurant_id: restaurantId,
     p_ticket_id: ticketId,
-    p_chef_user_id: chefUserId,
-    p_expected_version: expectedVersion ?? null,
+    p_chef_user_id: chefUserId ?? undefined,
+    p_expected_version: expectedVersion ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -513,8 +514,8 @@ export async function updateKitchenTicketPriorityRpc(
     p_restaurant_id: restaurantId,
     p_ticket_id: ticketId,
     p_priority: priority,
-    p_reason: reason ?? null,
-    p_expected_version: expectedVersion ?? null,
+    p_reason: reason ?? undefined,
+    p_expected_version: expectedVersion ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -533,9 +534,9 @@ export async function advanceKitchenItemStatusRpc(
     p_restaurant_id: restaurantId,
     p_ticket_item_id: ticketItemId,
     p_target_status: targetStatus,
-    p_delta_quantity: deltaQuantity ?? null,
-    p_expected_version: expectedVersion ?? null,
-    p_reason: reason ?? null,
+    p_delta_quantity: deltaQuantity ?? undefined,
+    p_expected_version: expectedVersion ?? undefined,
+    p_reason: reason ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -553,8 +554,8 @@ export async function transitionKitchenTicketStatusRpc(
     p_restaurant_id: restaurantId,
     p_ticket_id: ticketId,
     p_target_status: targetStatus,
-    p_expected_version: expectedVersion ?? null,
-    p_reason: reason ?? null,
+    p_expected_version: expectedVersion ?? undefined,
+    p_reason: reason ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -573,7 +574,7 @@ export async function recordKitchenPrintJobRpc(
     p_ticket_id: ticketId,
     p_paper_size: paperSize,
     p_status: status,
-    p_error_message: errorMessage ?? null,
+    p_error_message: errorMessage ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;

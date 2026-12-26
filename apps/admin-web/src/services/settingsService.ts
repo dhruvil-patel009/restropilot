@@ -1,6 +1,7 @@
 import {
   createRestroPilotSupabaseClient,
   updateKitchenSettingsRpc,
+  updateStaffSettingsRpc,
 } from '@restropilot/api-client';
 import { getSupabaseEnv } from '@restropilot/config';
 import type {
@@ -8,6 +9,7 @@ import type {
   KitchenStationRecord,
   OperatingDaySchedule,
   SpecialHoursEntry,
+  StaffSettingsRecord,
   TimeInterval,
 } from '@restropilot/types';
 import { DEFAULT_KITCHEN_SETTINGS } from '@restropilot/utils';
@@ -17,6 +19,7 @@ import type {
   CustomerMenuSettingsFormValues,
   KitchenSettingsFormValues,
   OrderingPolicySettingsValues,
+  StaffSettingsFormValues,
 } from '@restropilot/validation';
 
 function getClient() {
@@ -84,43 +87,49 @@ export async function deleteBrandingAsset(path: string | null): Promise<void> {
 
 export async function fetchRestaurantSettingsBundle(restaurantId: string) {
   const client = getClient();
-  const [restRes, settingsRes, hoursRes, specialRes, subRes, payRes, ksRes, stationsRes] = await Promise.all([
-    client.from('restaurants').select('*').eq('id', restaurantId).maybeSingle(),
-    client.from('restaurant_settings').select('*').eq('restaurant_id', restaurantId).maybeSingle(),
-    client
-      .from('restaurant_operating_hours')
-      .select('*')
-      .eq('restaurant_id', restaurantId)
-      .order('day_of_week', { ascending: true }),
-    client
-      .from('restaurant_special_hours')
-      .select('*')
-      .eq('restaurant_id', restaurantId)
-      .order('special_date', { ascending: true }),
-    client
-      .from('subscriptions')
-      .select('*')
-      .eq('restaurant_id', restaurantId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    client
-      .from('restaurant_payment_settings')
-      .select('id, accept_cash, accept_upi, accept_card, updated_at')
-      .eq('restaurant_id', restaurantId)
-      .maybeSingle(),
-    client
-      .from('kitchen_settings')
-      .select('*')
-      .eq('restaurant_id', restaurantId)
-      .maybeSingle(),
-    client
-      .from('kitchen_stations')
-      .select('*')
-      .eq('restaurant_id', restaurantId)
-      .is('deleted_at', null)
-      .order('display_order', { ascending: true }),
-  ]);
+  const [restRes, settingsRes, hoursRes, specialRes, subRes, payRes, ksRes, stationsRes, ssRes] =
+    await Promise.all([
+      client.from('restaurants').select('*').eq('id', restaurantId).maybeSingle(),
+      client.from('restaurant_settings').select('*').eq('restaurant_id', restaurantId).maybeSingle(),
+      client
+        .from('restaurant_operating_hours')
+        .select('*')
+        .eq('restaurant_id', restaurantId)
+        .order('day_of_week', { ascending: true }),
+      client
+        .from('restaurant_special_hours')
+        .select('*')
+        .eq('restaurant_id', restaurantId)
+        .order('special_date', { ascending: true }),
+      client
+        .from('subscriptions')
+        .select('*')
+        .eq('restaurant_id', restaurantId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      client
+        .from('restaurant_payment_settings')
+        .select('id, accept_cash, accept_upi, accept_card, updated_at')
+        .eq('restaurant_id', restaurantId)
+        .maybeSingle(),
+      client
+        .from('kitchen_settings')
+        .select('*')
+        .eq('restaurant_id', restaurantId)
+        .maybeSingle(),
+      client
+        .from('kitchen_stations')
+        .select('*')
+        .eq('restaurant_id', restaurantId)
+        .is('deleted_at', null)
+        .order('display_order', { ascending: true }),
+      client
+        .from('staff_settings')
+        .select('*')
+        .eq('restaurant_id', restaurantId)
+        .maybeSingle(),
+    ]);
 
   if (restRes.error) throw new Error(restRes.error.message);
   if (!restRes.data) throw new Error('Restaurant record not found');
@@ -157,20 +166,22 @@ export async function fetchRestaurantSettingsBundle(restaurantId: string) {
     id: ks?.id ?? null,
     restaurantId,
     defaultStationId: ks?.default_station_id ?? DEFAULT_KITCHEN_SETTINGS.defaultStationId,
-    ticketDisplayDensity: ks?.ticket_display_density ?? DEFAULT_KITCHEN_SETTINGS.ticketDisplayDensity,
+    ticketDisplayDensity: (ks?.ticket_display_density ??
+      DEFAULT_KITCHEN_SETTINGS.ticketDisplayDensity) as KitchenSettingsRecord['ticketDisplayDensity'],
     defaultPrepMinutes: ks?.default_prep_minutes ?? DEFAULT_KITCHEN_SETTINGS.defaultPrepMinutes,
     delayWarningMinutes: ks?.delay_warning_minutes ?? DEFAULT_KITCHEN_SETTINGS.delayWarningMinutes,
     urgentDelayMinutes: ks?.urgent_delay_minutes ?? DEFAULT_KITCHEN_SETTINGS.urgentDelayMinutes,
     soundAlertsEnabled: ks?.sound_alerts_enabled ?? DEFAULT_KITCHEN_SETTINGS.soundAlertsEnabled,
     autoPrintOnAccept: ks?.auto_print_on_accept ?? DEFAULT_KITCHEN_SETTINGS.autoPrintOnAccept,
-    defaultPaperSize: ks?.default_paper_size ?? DEFAULT_KITCHEN_SETTINGS.defaultPaperSize,
+    defaultPaperSize: (ks?.default_paper_size ??
+      DEFAULT_KITCHEN_SETTINGS.defaultPaperSize) as KitchenSettingsRecord['defaultPaperSize'],
     routingMode: ks?.routing_mode ?? DEFAULT_KITCHEN_SETTINGS.routingMode,
     foodReadyDisplayEnabled:
       ks?.food_ready_display_enabled ?? DEFAULT_KITCHEN_SETTINGS.foodReadyDisplayEnabled,
     foodReadyToken: ks?.food_ready_token ?? null,
     foodReadyChannelKey: ks?.food_ready_channel_key ?? null,
-    kitchenThemePreference:
-      ks?.kitchen_theme_preference ?? DEFAULT_KITCHEN_SETTINGS.kitchenThemePreference,
+    kitchenThemePreference: (ks?.kitchen_theme_preference ??
+      DEFAULT_KITCHEN_SETTINGS.kitchenThemePreference) as KitchenSettingsRecord['kitchenThemePreference'],
     version: ks?.version ?? 1,
   };
 
@@ -191,6 +202,22 @@ export async function fetchRestaurantSettingsBundle(restaurantId: string) {
     updatedAt: st.updated_at,
   }));
 
+  const ss = ssRes.data;
+  const staffSettings: StaffSettingsRecord = {
+    id: ss?.id ?? null,
+    restaurantId,
+    autoRouteRequestsToAssignedWaiter: ss?.auto_route_requests_to_assigned_waiter ?? true,
+    fallbackUnassignedToManagers: ss?.fallback_unassigned_to_managers ?? true,
+    allowWaiterSelfAvailability: ss?.allow_waiter_self_availability ?? true,
+    allowStaffSelfCheckIn: ss?.allow_staff_self_check_in ?? true,
+    allowMultiPrimaryTableAssignment: ss?.allow_multi_primary_table_assignment ?? false,
+    defaultShiftHours: ss?.default_shift_hours ?? 8,
+    breakGraceMinutes: ss?.break_grace_minutes ?? 15,
+    soundAlertsWaiterEnabled: ss?.sound_alerts_waiter_enabled ?? true,
+    waiterThemePreference: (ss?.waiter_theme_preference ?? 'system') as StaffSettingsRecord['waiterThemePreference'],
+    version: ss?.version ?? 1,
+  };
+
   return {
     restaurant: restRes.data,
     settings,
@@ -202,6 +229,7 @@ export async function fetchRestaurantSettingsBundle(restaurantId: string) {
     paymentSettingsSummary: payRes.data ?? null,
     kitchenSettings,
     kitchenStations,
+    staffSettings,
   };
 }
 
@@ -211,7 +239,6 @@ export async function saveBusinessProfile(
   values: BusinessProfileFormValues
 ) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
   const { data, error } = await client.rpc('update_restaurant_business_profile', {
     p_restaurant_id: restaurantId,
     p_expected_version: expectedVersion,
@@ -251,7 +278,6 @@ export async function saveBrandingSettings(
   }
 ) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
   const { error } = await client.rpc('update_restaurant_branding', {
     p_restaurant_id: restaurantId,
     p_logo_path: payload.logoPath,
@@ -274,10 +300,9 @@ export async function saveBrandingSettings(
 
 export async function saveOperatingHours(restaurantId: string, days: OperatingDaySchedule[]) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
   const { error } = await client.rpc('update_restaurant_operating_hours', {
     p_restaurant_id: restaurantId,
-    p_days: days,
+    p_days: days as unknown as Json,
   });
   if (error) throw new Error(error.message);
 }
@@ -287,20 +312,18 @@ export async function saveSpecialHours(
   payload: { specialDate: string; label: string; isClosed: boolean; intervals: TimeInterval[] }
 ) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
   const { error } = await client.rpc('upsert_restaurant_special_hours', {
     p_restaurant_id: restaurantId,
     p_special_date: payload.specialDate,
     p_label: payload.label,
     p_is_closed: payload.isClosed,
-    p_intervals: payload.intervals,
+    p_intervals: payload.intervals as unknown as Json,
   });
   if (error) throw new Error(error.message);
 }
 
 export async function removeSpecialHours(restaurantId: string, id: string) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
   const { error } = await client.rpc('delete_restaurant_special_hours', {
     p_restaurant_id: restaurantId,
     p_special_hours_id: id,
@@ -319,7 +342,6 @@ export async function saveRegionalSettings(
   }
 ) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
   const { error } = await client.rpc('update_restaurant_regional_settings', {
     p_restaurant_id: restaurantId,
     p_currency: payload.currency,
@@ -344,7 +366,6 @@ export async function saveTaxSettings(
   }
 ) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
   const { error } = await client.rpc('update_restaurant_tax_settings', {
     p_restaurant_id: restaurantId,
     p_gst_enabled: payload.gstEnabled,
@@ -374,7 +395,6 @@ export async function saveInvoiceSettings(
   }
 ) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
   const { error } = await client.rpc('update_restaurant_invoice_settings', {
     p_restaurant_id: restaurantId,
     p_invoice_prefix: payload.invoicePrefix,
@@ -415,7 +435,6 @@ export async function saveNotificationSettings(
   }
 ) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
   const { error } = await client.rpc('update_restaurant_notification_settings', {
     p_restaurant_id: restaurantId,
     p_notify_new_order: payload.notifyNewOrder,
@@ -435,7 +454,6 @@ export async function saveOnboardingProgress(
   completed = false
 ) {
   const client = getClient();
-  // @ts-expect-error RPC added in Day 6 migration 0017
   const { error } = await client.rpc('update_onboarding_progress', {
     p_restaurant_id: restaurantId,
     p_step: step,
@@ -461,4 +479,8 @@ export async function saveKitchenSettings(
   payload: KitchenSettingsFormValues & { regenerateFoodReadyToken?: boolean }
 ) {
   return updateKitchenSettingsRpc(getClient(), restaurantId, payload);
+}
+
+export async function saveStaffSettings(restaurantId: string, payload: StaffSettingsFormValues) {
+  return updateStaffSettingsRpc(getClient(), restaurantId, payload);
 }

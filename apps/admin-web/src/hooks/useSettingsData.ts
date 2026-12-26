@@ -14,6 +14,7 @@ import {
   saveOrderSettings,
   saveRegionalSettings,
   saveSpecialHours,
+  saveStaffSettings,
   saveTaxSettings,
 } from '../services/settingsService';
 
@@ -109,6 +110,18 @@ export function useSettingsMutations() {
           invalidate(),
           qc.invalidateQueries({
             queryKey: ['kitchen-studio', user?.id ?? 'anon', activeRestaurantId ?? 'none'],
+          }),
+        ]);
+      },
+    }),
+    saveStaffSettings: useMutation({
+      mutationFn: (payload: Parameters<typeof saveStaffSettings>[1]) =>
+        saveStaffSettings(activeRestaurantId!, payload),
+      onSuccess: async () => {
+        await Promise.all([
+          invalidate(),
+          qc.invalidateQueries({
+            queryKey: ['staff-command'],
           }),
         ]);
       },

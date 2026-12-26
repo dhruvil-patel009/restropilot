@@ -233,7 +233,7 @@ export async function fetchWaiterWorkspaceBundle(
       cancelledBy: o.cancelled_by,
       cancelledAt: o.cancelled_at,
       cancellationReason: o.cancellation_reason,
-      cancelledByActor: o.cancelled_by_actor,
+      cancelledByActor: o.cancelled_by_actor as OrderRecord['cancelledByActor'],
       estimatedPrepMinutes: o.estimated_prep_minutes,
       version: o.version,
       createdAt: o.created_at,
@@ -408,7 +408,7 @@ export async function waiterOpenSession(
     p_restaurant_id: restaurantId,
     p_table_id: tableId,
     p_guest_count: guestCount,
-    p_pin: pin?.trim() || null,
+    p_pin: pin?.trim() || undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -442,7 +442,7 @@ export async function waiterTransitionOrder(
     p_order_id: orderId,
     p_to_status: toStatus,
     p_expected_version: expectedVersion,
-    p_reason: reason?.trim() || null,
+    p_reason: reason?.trim() || undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -485,11 +485,11 @@ export async function waiterSubmitManualOrder(
   const { data, error } = await client.rpc('submit_manual_order', {
     p_restaurant_id: restaurantId,
     p_table_id: payload.tableId,
-    p_session_id: payload.sessionId ?? null,
+    p_session_id: payload.sessionId ?? undefined,
     p_guest_count: payload.guestCount,
     p_items: payload.items as unknown as Json,
-    p_customer_instructions: payload.customerInstructions.trim() || null,
-    p_staff_notes: payload.staffNotes.trim() || null,
+    p_customer_instructions: payload.customerInstructions.trim() || undefined,
+    p_staff_notes: payload.staffNotes.trim() || undefined,
     p_idempotency_key: payload.idempotencyKey,
   });
   if (error) throw new Error(error.message);

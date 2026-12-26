@@ -18,6 +18,7 @@ describe('@restropilot/types shared status contracts', () => {
       'CASHIER',
       'WAITER',
       'KITCHEN_STAFF',
+      'INVENTORY_MANAGER',
       'CUSTOMER',
     ]);
   });

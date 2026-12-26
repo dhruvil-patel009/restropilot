@@ -12,7 +12,7 @@ import './index.css';
 
 const queryClient = new QueryClient();
 const supabaseClient = createRestroPilotSupabaseClient(getSupabaseEnv(import.meta.env));
-const WAITER_ROLES: readonly UserRole[] = ['WAITER'];
+const WAITER_ROLES: readonly UserRole[] = ['WAITER', 'MANAGER', 'RESTAURANT_ADMIN'];
 
 const clearWaiterQueries = () => {
   void queryClient.cancelQueries();

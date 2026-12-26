@@ -73,6 +73,15 @@
 - [x] `apps/kitchen-display` & `apps/customer-web`: upgraded standalone Kitchen Display (`/kds`, `/kds/station/:stationId`) to live authenticated Realtime KOT terminal; added restricted public waiting board route `/food-ready/:token`
 - [x] Documentation & Tests: `docs/KITCHEN_DISPLAY_SYSTEM.md`, tests across `@restropilot/permissions`, `@restropilot/validation`, `@restropilot/utils`, `@restropilot/ui`, `@restropilot/kitchen-display`, `@restropilot/customer-web`, `@restropilot/admin-web`, and `tests/security/day11.integration.test.ts`
 
-## Scheduled Next (Day 12+)
+## Day 12: Advanced Waiter & Staff Management System (Completed)
 
-- [ ] Waiter shift workflows, automated inventory deduction, transactional GST invoicing, direct UPI QR verification, and sales reports
+- [x] `20261223000100_day12_staff_waiter_schema.sql` & `20261223000200_day12_staff_waiter_rls_rpcs.sql`: added `INVENTORY_MANAGER` role, extended `restaurant_invitations`, `service_requests` (`IN_PROGRESS`), `kitchen_ticket_items` (`served_quantity <= ready_quantity`), and `notifications`; added `staff_profiles` (with backfill and `accept_restaurant_invitation` auto-profile provisioning), `staff_shifts`, `staff_shift_assignments` (UTC timezone & overnight `+1d` conflict enforcement), `staff_attendance` (server timestamp & duplicate active check-in lock), `staff_section_assignments`, `staff_table_assignments`, `staff_activity_logs` (append-only), `staff_settings`, auto-route service-request & notification triggers, and 18 `SECURITY DEFINER` RPCs
+- [x] `supabase/functions/manage-staff-invitation/index.ts`: tenant-scoped `POST` handler (`invite`, `resend` 60s cooldown, `revoke`) verifying `staff.invite`, blocking `SUPER_ADMIN`/`CUSTOMER` escalation, and dispatching Supabase Auth invites without plaintext passwords
+- [x] `@restropilot/types`, `@restropilot/permissions`, `@restropilot/auth`, `@restropilot/validation`, `@restropilot/utils`, `@restropilot/api-client`, & `@restropilot/ui`: added `INVENTORY_MANAGER`, 10 granular staff permissions, timezone-aware `computeShiftUtcWindow`, `doUtcIntervalsOverlap`, `computeStaffOperationalMetrics`, `fetchStaffCommandBundle`, `StaffProfileCard`, `FoodDeliveryQueueCard`, `ShiftCalendarGrid`, and status badges
+- [x] `apps/admin-web`: added `/staff`, `/staff/assignments` (drag-and-drop & keyboard floor canvas), `/staff/shifts`, `/staff/attendance`, `/staff/operations`, `/staff/activity`, `/staff/performance`, and `/settings/staff`
+- [x] `apps/waiter-pwa`: upgraded to mobile-first Orbit Waiter Workspace with Waiter Home (shift/attendance/availability), prioritized My Tables, Manual Order POS, Active Orders, Service Requests (`Acknowledge` / `On My Way` / `Resolve`), Kitchen Ready partial/full delivery confirmation, Shift & Attendance history, persisted EN/HI/GU switcher, and Realtime chime/notifications
+- [x] Documentation & Tests: `docs/STAFF_AND_WAITER_MANAGEMENT.md`, tests across `@restropilot/types`, `@restropilot/permissions`, `@restropilot/utils`, `@restropilot/validation`, `@restropilot/ui`, `@restropilot/waiter-pwa`, `@restropilot/admin-web`, and `tests/security/day12.integration.test.ts`
+
+## Scheduled Next (Day 13+)
+
+- [ ] Automated inventory deduction, transactional GST invoicing, direct UPI QR verification, and sales reports

@@ -581,6 +581,20 @@ const mockSettingsBundle: SettingsStudioData = {
   paymentSettingsSummary: null,
   kitchenSettings: mockKitchenBundle.settings,
   kitchenStations: mockKitchenBundle.stations,
+  staffSettings: {
+    id: null,
+    restaurantId: REST_ID,
+    autoRouteRequestsToAssignedWaiter: true,
+    fallbackUnassignedToManagers: true,
+    allowWaiterSelfAvailability: true,
+    allowStaffSelfCheckIn: true,
+    allowMultiPrimaryTableAssignment: false,
+    defaultShiftHours: 8,
+    breakGraceMinutes: 15,
+    soundAlertsWaiterEnabled: true,
+    waiterThemePreference: 'system',
+    version: 1,
+  },
 };
 
 const mockUpsertStation = vi.fn().mockResolvedValue({});

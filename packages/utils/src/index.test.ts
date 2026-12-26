@@ -6,14 +6,18 @@ import {
   canTransitionOrderStatus,
   computeElapsedMinutes,
   computeKitchenPerformanceMetrics,
+  computeShiftUtcWindow,
+  computeStaffOperationalMetrics,
   createClientIdempotencyKey,
   deriveKitchenTicketProgress,
   detectMenuScheduleOverlaps,
+  doUtcIntervalsOverlap,
   estimateCartTotals,
   evaluateKitchenDelayState,
   formatCurrencyFromPaise,
   formatKitchenClockDuration,
   formatOrderAgeLabel,
+  formatWorkedDuration,
   generateBulkTableCodes,
   getAllowedNextOrderStatuses,
   getQrCardDimensionsInches,
@@ -31,6 +35,7 @@ import {
   slugify,
   snapToGrid,
   sortKitchenTickets,
+  sortWaiterTablesByAssignment,
   validateAndComputeMenuSelectionPrice,
 } from './index';
 
@@ -469,5 +474,94 @@ describe('@restropilot/utils', () => {
     expect(metrics.avgActivePrepMinutes).toBe(10);
     expect(metrics.completedItemUnits).toBe(2);
     expect(metrics.delayedTickets).toBe(1);
+  });
+
+  it('computes overnight shift UTC windows, detects shift overlaps, and calculates staff metrics', () => {
+    const overnight = computeShiftUtcWindow({
+      shiftDateYmd: '2026-12-26',
+      startTimeHHMM: '21:00',
+      endTimeHHMM: '02:00',
+      timezone: 'Asia/Kolkata',
+    });
+    expect(overnight.isOvernight).toBe(true);
+    expect(new Date(overnight.endsAtUtc).getTime()).toBeGreaterThan(
+      new Date(overnight.startsAtUtc).getTime()
+    );
+    expect(
+      Math.round(
+        (new Date(overnight.endsAtUtc).getTime() - new Date(overnight.startsAtUtc).getTime()) /
+          3_600_000
+      )
+    ).toBe(5);
+
+    const conflict = computeShiftUtcWindow({
+      shiftDateYmd: '2026-12-27',
+      startTimeHHMM: '01:00',
+      endTimeHHMM: '06:00',
+      timezone: 'Asia/Kolkata',
+    });
+    expect(
+      doUtcIntervalsOverlap(
+        overnight.startsAtUtc,
+        overnight.endsAtUtc,
+        conflict.startsAtUtc,
+        conflict.endsAtUtc
+      )
+    ).toBe(true);
+
+    expect(formatWorkedDuration(510)).toBe('8h 30m');
+
+    const rows = computeStaffOperationalMetrics({
+      members: [{ userId: 'u1', displayName: 'Aarav', role: 'WAITER', department: 'SERVICE' }],
+      orders: [
+        { id: 'o1', placedBy: 'u1', acceptedBy: 'm1', createdAt: '2026-12-26T10:00:00Z' },
+      ],
+      serviceRequests: [
+        {
+          id: 'r1',
+          assignedStaffId: 'u1',
+          acknowledgedBy: 'u1',
+          acknowledgedAt: '2026-12-26T10:03:00Z',
+          resolvedBy: 'u1',
+          resolvedAt: '2026-12-26T10:08:00Z',
+          createdAt: '2026-12-26T10:00:00Z',
+        },
+      ],
+      attendance: [
+        {
+          userId: 'u1',
+          totalWorkedMinutes: 480,
+          checkInAt: '2026-12-26T08:00:00Z',
+          checkOutAt: '2026-12-26T16:30:00Z',
+        },
+      ],
+      activityLogs: [
+        {
+          userId: 'u1',
+          actorUserId: 'u1',
+          activityType: 'FOOD_DELIVERY_CONFIRMED',
+          createdAt: '2026-12-26T10:15:00Z',
+        },
+      ],
+      tableAssignments: [{ userId: 'u1', isActive: true }],
+    });
+    expect(rows[0]).toMatchObject({
+      ordersHandledCount: 1,
+      requestsResolvedCount: 1,
+      avgRequestAckMinutes: 3,
+      avgRequestResolutionMinutes: 8,
+      foodDeliveriesConfirmedCount: 1,
+      totalWorkedMinutes: 480,
+      assignedTableCount: 1,
+    });
+
+    const sorted = sortWaiterTablesByAssignment(
+      [
+        { id: 't2', displayName: 'Table 02' },
+        { id: 't1', displayName: 'Table 01' },
+      ],
+      new Set(['t2'])
+    );
+    expect(sorted[0]?.id).toBe('t2');
   });
 });

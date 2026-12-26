@@ -30,6 +30,7 @@ export type ServiceRequestType = (typeof SERVICE_REQUEST_TYPES)[number];
 export const SERVICE_REQUEST_STATUSES = [
   'PENDING',
   'ACKNOWLEDGED',
+  'IN_PROGRESS',
   'RESOLVED',
   'CANCELLED',
 ] as const;
@@ -178,6 +179,8 @@ export interface ServiceRequestRecord {
   assignedStaffId: string | null;
   acknowledgedBy: string | null;
   acknowledgedAt: string | null;
+  inProgressBy?: string | null;
+  inProgressAt?: string | null;
   resolvedBy: string | null;
   resolvedAt: string | null;
   createdAt: string;

@@ -12,6 +12,7 @@ export const USER_ROLES = [
   'CASHIER',
   'WAITER',
   'KITCHEN_STAFF',
+  'INVENTORY_MANAGER',
   'CUSTOMER',
 ] as const;
 
@@ -449,3 +450,4 @@ export * from './tables';
 export * from './customerMenu';
 export * from './ordering';
 export * from './kitchen';
+export * from './staff';

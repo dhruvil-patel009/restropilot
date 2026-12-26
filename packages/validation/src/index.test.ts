@@ -26,6 +26,12 @@ import {
   restaurantFloorFormSchema,
   restaurantSectionFormSchema,
   restaurantTableFormSchema,
+  staffAttendanceCorrectionSchema,
+  staffInvitationSchema,
+  staffProfileFormSchema,
+  staffShiftAssignmentSchema,
+  staffShiftTemplateSchema,
+  staffTableAssignmentSchema,
   submitManualOrderSchema,
   subscriptionPlanFormSchema,
   taxSettingsSchema,
@@ -510,5 +516,66 @@ describe('@restropilot/validation', () => {
         deltaQuantity: 2,
       }).deltaQuantity
     ).toBe(2);
+  });
+
+  it('validates Day 12 staff invitations, role boundaries, shifts, tables, and attendance corrections', () => {
+    // Reject SUPER_ADMIN invitation attempt cleanly
+    expect(() =>
+      staffInvitationSchema.parse({
+        email: 'rogue@example.com',
+        recipientName: 'Rogue User',
+        intendedRole: 'SUPER_ADMIN',
+      })
+    ).toThrow();
+
+    const validInvite = staffInvitationSchema.parse({
+      email: 'waiter@emerald.example',
+      recipientName: 'Aarav Waiter',
+      intendedRole: 'WAITER',
+      department: 'SERVICE',
+      employeeCodeDraft: 'emp-09',
+    });
+    expect(validInvite.employeeCodeDraft).toBe('EMP-09');
+
+    const profile = staffProfileFormSchema.parse({
+      displayName: 'Priya Chef',
+      employeeCode: 'chf-12',
+      department: 'KITCHEN',
+      employmentStatus: 'ACTIVE',
+    });
+    expect(profile.employeeCode).toBe('CHF-12');
+
+    expect(() =>
+      staffShiftTemplateSchema.parse({
+        shiftName: 'Bad Zero Shift',
+        startTime: '09:00',
+        endTime: '09:00',
+        daysOfWeek: [1],
+      })
+    ).toThrow();
+
+    expect(() =>
+      staffAttendanceCorrectionSchema.parse({
+        attendanceId: '11111111-1111-4111-8111-111111111111',
+        checkInAt: '2026-12-26T10:00:00.000Z',
+        checkOutAt: '2026-12-26T09:00:00.000Z',
+        breakMinutes: 15,
+        reason: 'Valid reason here',
+      })
+    ).toThrow();
+
+    expect(
+      staffTableAssignmentSchema.parse({
+        tableIds: ['11111111-1111-4111-8111-111111111111'],
+        waiterUserId: null,
+      }).assignmentRole
+    ).toBe('PRIMARY');
+    expect(
+      staffShiftAssignmentSchema.parse({
+        shiftId: '11111111-1111-4111-8111-111111111111',
+        userId: '22222222-2222-4222-8222-222222222222',
+        shiftDate: '2026-12-26',
+      }).shiftDate
+    ).toBe('2026-12-26');
   });
 });

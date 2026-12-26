@@ -202,3 +202,20 @@ export {
   type KitchenLiveWorkspaceProps,
   type KitchenStaffOption,
 } from './components/kitchen/KitchenLiveWorkspace';
+export {
+  EmploymentStatusBadge,
+  StaffAvailabilityBadge,
+  StaffDepartmentBadge,
+} from './components/staff/StaffStatusBadges';
+export {
+  StaffProfileCard,
+  type StaffProfileCardProps,
+} from './components/staff/StaffProfileCard';
+export {
+  FoodDeliveryQueueCard,
+  type FoodDeliveryQueueCardProps,
+} from './components/staff/FoodDeliveryQueueCard';
+export {
+  ShiftCalendarGrid,
+  type ShiftCalendarGridProps,
+} from './components/staff/ShiftCalendarGrid';

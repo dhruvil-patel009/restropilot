@@ -536,3 +536,4 @@ export * from './tables';
 export * from './customerMenu';
 export * from './ordering';
 export * from './kitchen';
+export * from './staff';

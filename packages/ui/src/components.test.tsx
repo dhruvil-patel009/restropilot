@@ -17,6 +17,7 @@ import {
   EmptyState,
   ErrorState,
   FoodMenuCard,
+  FoodDeliveryQueueCard,
   FoodReadyBoardView,
   KitchenLiveTimer,
   KitchenTicketCard,
@@ -35,9 +36,12 @@ import {
   ResponsiveModal,
   SearchInput,
   SegmentedControl,
+  ShiftCalendarGrid,
   SideDrawer,
   SkeletonLoader,
   SpiceLevelBadge,
+  StaffAvailabilityBadge,
+  StaffProfileCard,
   StatCard,
   StatusBadge,
   TableFloorCard,
@@ -522,5 +526,142 @@ describe('@restropilot/ui Emerald Command Center components', () => {
     expect(onAdvanceItem).toHaveBeenCalledWith(expect.objectContaining({ id: 'kti-1' }), 'READY', 1);
     fireEvent.click(screen.getByRole('button', { name: /Reprint KOT \(80mm\)/i }));
     expect(onPrint).toHaveBeenCalledWith('80mm');
+  });
+
+  it('renders Day 12 StaffProfileCard, StaffAvailabilityBadge, FoodDeliveryQueueCard, and ShiftCalendarGrid', () => {
+    const onDeliverPartial = vi.fn();
+    const onDeliverAll = vi.fn();
+    const onQuickAssign = vi.fn();
+
+    render(
+      <div>
+        <StaffAvailabilityBadge status="AVAILABLE" />
+        <StaffProfileCard
+          profile={{
+            id: 'sp-1',
+            restaurantId: 'r-1',
+            userId: 'u-1',
+            membershipId: 'm-1',
+            email: 'aarav@restro.example',
+            role: 'WAITER',
+            isMembershipActive: true,
+            employeeCode: 'WTR-01',
+            displayName: 'Aarav Patel',
+            phone: '+91 9876543210',
+            avatarPath: null,
+            department: 'SERVICE',
+            jobTitle: 'Senior Waiter',
+            joiningDate: '2026-01-01',
+            employmentStatus: 'ACTIVE',
+            availabilityStatus: 'AVAILABLE',
+            availabilityNote: null,
+            availabilityUpdatedAt: '2026-12-26T08:00:00Z',
+            defaultStationId: null,
+            defaultSectionId: null,
+            preferredLanguage: 'en',
+            version: 1,
+            createdAt: '2026-12-26T08:00:00Z',
+            updatedAt: '2026-12-26T08:00:00Z',
+          }}
+          roleLabel="Waiter"
+          assignedTablesCount={4}
+          currentShiftLabel="Morning 09:00–17:00"
+        />
+        <FoodDeliveryQueueCard
+          item={{
+            ticketItemId: 'kti-9',
+            ticketId: 'kt-9',
+            ticketNumber: 'KOT-000044',
+            orderId: 'ord-9',
+            orderNumber: 'ORD-000050',
+            tableId: 'tbl-4',
+            tableDisplayName: 'Table 04',
+            stationName: 'Indian Kitchen',
+            assignedWaiterId: 'u-1',
+            itemName: 'Masala Dosa',
+            variantName: 'Ghee Roast',
+            specialInstructions: 'Extra sambar',
+            allergens: ['Dairy'],
+            orderedQuantity: 3,
+            readyQuantity: 2,
+            servedQuantity: 0,
+            pendingDeliveryQuantity: 2,
+            readyAt: '2026-12-26T10:15:00Z',
+          }}
+          onDeliverPartial={onDeliverPartial}
+          onDeliverAll={onDeliverAll}
+        />
+        <ShiftCalendarGrid
+          dates={['2026-12-26']}
+          profiles={[
+            {
+              id: 'sp-1',
+              restaurantId: 'r-1',
+              userId: 'u-1',
+              membershipId: 'm-1',
+              email: null,
+              role: 'WAITER',
+              isMembershipActive: true,
+              employeeCode: 'WTR-01',
+              displayName: 'Aarav Patel',
+              phone: null,
+              avatarPath: null,
+              department: 'SERVICE',
+              jobTitle: null,
+              joiningDate: null,
+              employmentStatus: 'ACTIVE',
+              availabilityStatus: 'AVAILABLE',
+              availabilityNote: null,
+              availabilityUpdatedAt: '2026-12-26T08:00:00Z',
+              defaultStationId: null,
+              defaultSectionId: null,
+              preferredLanguage: 'en',
+              version: 1,
+              createdAt: '2026-12-26T08:00:00Z',
+              updatedAt: '2026-12-26T08:00:00Z',
+            },
+          ]}
+          assignments={[
+            {
+              id: 'sa-1',
+              restaurantId: 'r-1',
+              shiftId: 'sh-1',
+              shiftName: 'Night Closing',
+              startTime: '21:00',
+              endTime: '02:00',
+              userId: 'u-1',
+              shiftDate: '2026-12-26',
+              department: 'SERVICE',
+              startsAtUtc: '2026-12-26T15:30:00Z',
+              endsAtUtc: '2026-12-26T20:30:00Z',
+              isOvernight: true,
+              plannedBreakMinutes: 30,
+              status: 'SCHEDULED',
+              notes: null,
+              assignedBy: null,
+              createdAt: '2026-12-26T08:00:00Z',
+              updatedAt: '2026-12-26T08:00:00Z',
+            },
+          ]}
+          canManage
+          onQuickAssign={onQuickAssign}
+        />
+      </div>
+    );
+
+    expect(screen.getAllByText('Aarav Patel').length).toBeGreaterThan(0);
+    expect(screen.getByText('Night Closing')).toBeInTheDocument();
+    expect(screen.getByText('+1d')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '+1 Delivered' }));
+    expect(onDeliverPartial).toHaveBeenCalledWith(
+      expect.objectContaining({ ticketItemId: 'kti-9' }),
+      1
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Delivered \(2\)/i }));
+    expect(onDeliverAll).toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole('button', { name: /Assign shift to Aarav Patel on 2026-12-26/i })
+    );
+    expect(onQuickAssign).toHaveBeenCalledWith('u-1', '2026-12-26');
   });
 });

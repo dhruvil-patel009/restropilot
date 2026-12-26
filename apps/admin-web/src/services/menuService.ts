@@ -632,13 +632,13 @@ export async function saveMenuCategory(
   const client = getClient();
   const { data, error } = await client.rpc('upsert_menu_category', {
     p_restaurant_id: restaurantId,
-    p_category_id: values.id ?? null,
+    p_category_id: values.id ?? undefined,
     p_name: values.name,
-    p_slug: values.slug || slugify(values.name) || null,
-    p_description: values.description || null,
-    p_parent_category_id: values.parentCategoryId ?? null,
-    p_image_path: values.imagePath ?? null,
-    p_icon_name: values.iconName ?? null,
+    p_slug: values.slug || slugify(values.name) || undefined,
+    p_description: values.description || undefined,
+    p_parent_category_id: values.parentCategoryId ?? undefined,
+    p_image_path: values.imagePath ?? undefined,
+    p_icon_name: values.iconName ?? undefined,
     p_sort_order: values.sortOrder,
     p_is_active: values.isActive,
   });
@@ -691,18 +691,18 @@ export async function saveMenuItemFull(
   const client = getClient();
   const { data, error } = await client.rpc('upsert_menu_item_full', {
     p_restaurant_id: restaurantId,
-    p_item_id: values.id ?? null,
-    p_expected_version: values.expectedVersion ?? null,
+    p_item_id: values.id ?? undefined,
+    p_expected_version: values.expectedVersion ?? undefined,
     p_category_id: values.categoryId,
-    p_subcategory_id: values.subcategoryId ?? null,
+    p_subcategory_id: values.subcategoryId ?? undefined,
     p_name: values.name,
-    p_slug: values.slug || slugify(values.name) || null,
-    p_description: values.description || null,
+    p_slug: values.slug || slugify(values.name) || undefined,
+    p_description: values.description || undefined,
     p_base_price_paise: values.basePricePaise,
-    p_promo_price_paise: values.promoPricePaise ?? null,
+    p_promo_price_paise: values.promoPricePaise ?? undefined,
     p_dietary_tags: values.dietaryTags,
     p_allergens: values.allergens,
-    p_allergen_notes: values.allergenNotes || null,
+    p_allergen_notes: values.allergenNotes || undefined,
     p_prep_time_minutes: values.prepTimeMinutes,
     p_spice_level: values.spiceLevel,
     p_is_bestseller: values.isBestseller,
@@ -710,8 +710,8 @@ export async function saveMenuItemFull(
     p_is_featured: values.isFeatured,
     p_availability_status: values.availabilityStatus,
     p_sort_order: values.sortOrder,
-    p_tax_category_name: values.taxCategoryName ?? null,
-    p_tax_rate_bps_override: values.taxRateBpsOverride ?? null,
+    p_tax_category_name: values.taxCategoryName ?? undefined,
+    p_tax_rate_bps_override: values.taxRateBpsOverride ?? undefined,
     p_variants: values.variants,
     p_addon_group_links: values.addonGroupLinks,
     p_images: values.images,
@@ -757,9 +757,9 @@ export async function saveMenuAddonGroup(
   const client = getClient();
   const { data, error } = await client.rpc('upsert_menu_addon_group', {
     p_restaurant_id: restaurantId,
-    p_group_id: values.id ?? null,
+    p_group_id: values.id ?? undefined,
     p_name: values.name,
-    p_description: values.description || null,
+    p_description: values.description || undefined,
     p_is_required: values.isRequired,
     p_min_selections: values.minSelections,
     p_max_selections: values.maxSelections,
@@ -785,16 +785,16 @@ export async function saveMenuSchedule(restaurantId: string, values: MenuSchedul
   const client = getClient();
   const { data, error } = await client.rpc('upsert_menu_schedule', {
     p_restaurant_id: restaurantId,
-    p_schedule_id: values.id ?? null,
+    p_schedule_id: values.id ?? undefined,
     p_name: values.name,
     p_schedule_type: values.scheduleType,
-    p_description: values.description || null,
+    p_description: values.description || undefined,
     p_days_of_week: values.daysOfWeek,
     p_start_time: values.startTime,
     p_end_time: values.endTime,
     p_is_enabled: values.isEnabled,
     p_priority: values.priority,
-    p_item_ids: values.itemIds ?? null,
+    p_item_ids: values.itemIds ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -835,7 +835,7 @@ export async function validateMenuSelectionOnServer(
   const { data, error } = await client.rpc('validate_menu_item_selection', {
     p_restaurant_id: restaurantId,
     p_menu_item_id: menuItemId,
-    p_variant_id: variantId,
+    p_variant_id: variantId ?? undefined,
     p_addon_ids: addonIds,
   });
   if (error) throw new Error(error.message);

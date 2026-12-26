@@ -113,6 +113,15 @@ import { MenuStationRoutingPage } from './pages/kitchen/MenuStationRoutingPage';
 import { KitchenHistoryPage } from './pages/kitchen/KitchenHistoryPage';
 import { KitchenPerformancePage } from './pages/kitchen/KitchenPerformancePage';
 import { FoodReadyPreviewPage } from './pages/kitchen/FoodReadyPreviewPage';
+import { StaffCommandCenterPage } from './pages/staff/StaffCommandCenterPage';
+import { TableAssignmentStudioPage } from './pages/staff/TableAssignmentStudioPage';
+import { ShiftPlannerPage } from './pages/staff/ShiftPlannerPage';
+import { AttendanceDashboardPage } from './pages/staff/AttendanceDashboardPage';
+import { ManagerOperationsPage } from './pages/staff/ManagerOperationsPage';
+import {
+  StaffActivityHistoryPage,
+  StaffPerformanceOverviewPage,
+} from './pages/staff/StaffActivityPerformancePage';
 import { useOrderMutations, useOrderStudioBundle } from './hooks/useOrderData';
 
 interface AdminNavItem extends NavItem {
@@ -124,13 +133,13 @@ const NAV_ITEMS: AdminNavItem[] = [
   { id: 'live-orders', label: 'Live Orders', icon: <ShoppingBag className="h-4 w-4" />, requiredPermission: 'order.read', group: 'Command & Live Ops' },
   { id: 'kitchen', label: 'Kitchen Display', icon: <ChefHat className="h-4 w-4" />, requiredPermission: 'kitchen.read', group: 'Command & Live Ops' },
   { id: 'table-floor', label: 'Table & Floor Studio', icon: <Table2 className="h-4 w-4" />, requiredPermission: 'table.read', group: 'Command & Live Ops' },
+  { id: 'staff', label: 'Staff & Waiter Studio', icon: <UserCheck className="h-4 w-4" />, requiredPermission: 'staff.read', group: 'Command & Live Ops' },
   { id: 'menu-studio', label: 'Menu Studio', icon: <UtensilsCrossed className="h-4 w-4" />, requiredPermission: 'menu.read', group: 'Catalog & Guest Experience' },
   { id: 'billing', label: 'Billing & UPI', icon: <Receipt className="h-4 w-4" />, requiredPermission: 'invoice.read', badge: 'Day 14', group: 'Upcoming Modules' },
   { id: 'inventory', label: 'Inventory', icon: <Boxes className="h-4 w-4" />, requiredPermission: 'inventory.read', badge: 'Day 13', group: 'Upcoming Modules' },
   { id: 'suppliers', label: 'Suppliers', icon: <Truck className="h-4 w-4" />, requiredPermission: 'inventory.read', badge: 'Day 13', group: 'Upcoming Modules' },
   { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" />, requiredPermission: 'expense.manage', badge: 'Day 15', group: 'Upcoming Modules' },
   { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" />, requiredPermission: 'invoice.read', badge: 'Day 15', group: 'Upcoming Modules' },
-  { id: 'staff', label: 'Staff & Shifts', icon: <UserCheck className="h-4 w-4" />, requiredPermission: 'staff.read', badge: 'Day 12', group: 'Upcoming Modules' },
   { id: 'reports', label: 'Reports', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'report.read', badge: 'Day 15', group: 'Upcoming Modules' },
   { id: 'settings', label: 'Business Studio', icon: <Settings className="h-4 w-4" />, requiredPermission: 'restaurant.update', group: 'Configuration' },
   { id: 'appearance', label: 'Orbit Appearance', icon: <Palette className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Configuration' },
@@ -218,6 +227,32 @@ function useOrbitCommands(
               group: 'Quick Actions',
               icon: <QrCode className="h-4 w-4" />,
               onSelect: () => navigate('/tables/qr'),
+            },
+          ]
+        : []),
+      ...(hasPermission(permissions, 'staff.read')
+        ? [
+            {
+              id: 'quick-staff-command',
+              label: 'Open Staff Command Center',
+              group: 'Quick Actions',
+              icon: <UserCheck className="h-4 w-4" />,
+              shortcut: 'STF',
+              onSelect: () => navigate('/staff'),
+            },
+            {
+              id: 'quick-staff-assign',
+              label: 'Waiter Table Assignment Studio',
+              group: 'Quick Actions',
+              icon: <Table2 className="h-4 w-4" />,
+              onSelect: () => navigate('/staff/assignments'),
+            },
+            {
+              id: 'quick-staff-ops',
+              label: 'Manager Live Staff Operations',
+              group: 'Quick Actions',
+              icon: <BellRing className="h-4 w-4" />,
+              onSelect: () => navigate('/staff/operations'),
             },
           ]
         : []),
@@ -428,6 +463,10 @@ function AdminDashboard() {
       }
       if (id === 'kitchen') {
         navigate('/kitchen');
+        return;
+      }
+      if (id === 'staff') {
+        navigate('/staff');
         return;
       }
       setActiveNav(id);
@@ -1090,9 +1129,11 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
         ? 'live-orders'
         : location.pathname.startsWith('/kitchen')
           ? 'kitchen'
-          : location.pathname === '/settings/appearance'
-            ? 'appearance'
-            : 'settings';
+          : location.pathname.startsWith('/staff')
+            ? 'staff'
+            : location.pathname === '/settings/appearance'
+              ? 'appearance'
+              : 'settings';
 
   const handleSelectNav = React.useCallback(
     (id: string) => {
@@ -1108,6 +1149,8 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
         navigate('/orders');
       } else if (id === 'kitchen') {
         navigate('/kitchen');
+      } else if (id === 'staff') {
+        navigate('/staff');
       } else {
         navigate('/dashboard');
       }
@@ -1583,6 +1626,77 @@ export default function App() {
           </AuthorizedRoute>
         }
       />
+      <Route
+        path="/staff"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="staff.read">
+            <AdminSubpageShell>
+              <StaffCommandCenterPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/staff/assignments"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="staff.read">
+            <AdminSubpageShell>
+              <TableAssignmentStudioPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/staff/shifts"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="staff.read">
+            <AdminSubpageShell>
+              <ShiftPlannerPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/staff/attendance"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="staff.read">
+            <AdminSubpageShell>
+              <AttendanceDashboardPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/staff/operations"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="staff.read">
+            <AdminSubpageShell>
+              <ManagerOperationsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/staff/activity"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="staff.activity.read">
+            <AdminSubpageShell>
+              <StaffActivityHistoryPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/staff/performance"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="staff.read">
+            <AdminSubpageShell>
+              <StaffPerformanceOverviewPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route path="/staff/settings" element={<Navigate to="/settings/staff" replace />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );

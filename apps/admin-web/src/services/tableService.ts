@@ -280,9 +280,9 @@ export async function saveRestaurantFloor(
   const client = requireSupabaseClient();
   const { data, error } = await client.rpc('save_restaurant_floor', {
     p_restaurant_id: restaurantId,
-    p_floor_id: values.id ?? null,
+    p_floor_id: values.id ?? undefined,
     p_name: values.name,
-    p_description: values.description || null,
+    p_description: values.description || undefined,
     p_display_order: values.displayOrder,
     p_canvas_width: values.canvasWidth,
     p_canvas_height: values.canvasHeight,
@@ -312,7 +312,7 @@ export async function archiveRestaurantFloor(
   const { data, error } = await client.rpc('archive_restaurant_floor', {
     p_restaurant_id: restaurantId,
     p_floor_id: floorId,
-    p_reassign_floor_id: reassignFloorId ?? null,
+    p_reassign_floor_id: reassignFloorId ?? undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -335,10 +335,10 @@ export async function saveRestaurantSection(
   const client = requireSupabaseClient();
   const { data, error } = await client.rpc('save_restaurant_section', {
     p_restaurant_id: restaurantId,
-    p_section_id: values.id ?? null,
+    p_section_id: values.id ?? undefined,
     p_floor_id: values.floorId,
     p_name: values.name,
-    p_description: values.description || null,
+    p_description: values.description || undefined,
     p_color_hex: values.colorHex,
     p_display_order: values.displayOrder,
     p_is_active: values.isActive,
@@ -374,9 +374,9 @@ export async function saveRestaurantTable(
   const client = requireSupabaseClient();
   const { data, error } = await client.rpc('save_restaurant_table', {
     p_restaurant_id: restaurantId,
-    p_table_id: values.id ?? null,
+    p_table_id: values.id ?? undefined,
     p_floor_id: values.floorId,
-    p_section_id: values.sectionId ?? null,
+    p_section_id: values.sectionId ?? undefined,
     p_table_code: values.tableCode,
     p_display_name: values.displayName,
     p_capacity: values.capacity,
@@ -387,7 +387,7 @@ export async function saveRestaurantTable(
     p_height: values.height,
     p_rotation_deg: values.rotationDeg,
     p_display_order: values.displayOrder,
-    p_notes: values.notes || null,
+    p_notes: values.notes || undefined,
     p_status: values.status,
     p_is_active: values.isActive,
   });
@@ -403,7 +403,7 @@ export async function bulkCreateRestaurantTables(
   const { data, error } = await client.rpc('bulk_create_restaurant_tables', {
     p_restaurant_id: restaurantId,
     p_floor_id: values.floorId,
-    p_section_id: values.sectionId ?? null,
+    p_section_id: values.sectionId ?? undefined,
     p_prefix: values.prefix,
     p_start_number: values.startNumber,
     p_end_number: values.endNumber,
@@ -424,7 +424,7 @@ export async function duplicateRestaurantTable(
     p_restaurant_id: restaurantId,
     p_source_table_id: values.sourceTableId,
     p_new_table_code: values.newTableCode,
-    p_new_display_name: values.newDisplayName || null,
+    p_new_display_name: values.newDisplayName || undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -461,7 +461,7 @@ export async function updateTableStatus(
     p_restaurant_id: restaurantId,
     p_table_id: tableId,
     p_new_status: newStatus,
-    p_reason: reason || null,
+    p_reason: reason || undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -478,7 +478,7 @@ export async function bulkUpdateTableStatus(
     p_restaurant_id: restaurantId,
     p_table_ids: tableIds,
     p_new_status: newStatus,
-    p_reason: reason || null,
+    p_reason: reason || undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -553,7 +553,7 @@ export async function setTableQrActive(
     p_restaurant_id: restaurantId,
     p_table_id: tableId,
     p_is_active: isActive,
-    p_reason: reason || null,
+    p_reason: reason || undefined,
   });
   if (error) throw new Error(error.message);
   return data;
@@ -567,7 +567,7 @@ export async function bulkGenerateTableQrs(
   const client = requireSupabaseClient();
   const { data, error } = await client.rpc('bulk_generate_table_qrs', {
     p_restaurant_id: restaurantId,
-    p_table_ids: tableIds,
+    p_table_ids: tableIds ?? undefined,
     p_regenerate_existing: regenerateExisting,
   });
   if (error) throw new Error(error.message);
