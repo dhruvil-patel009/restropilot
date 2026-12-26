@@ -4,10 +4,15 @@ import {
   buildCartCustomizationSignature,
   calculateSessionOrderTotals,
   canTransitionOrderStatus,
+  computeElapsedMinutes,
+  computeKitchenPerformanceMetrics,
   createClientIdempotencyKey,
+  deriveKitchenTicketProgress,
   detectMenuScheduleOverlaps,
   estimateCartTotals,
+  evaluateKitchenDelayState,
   formatCurrencyFromPaise,
+  formatKitchenClockDuration,
   formatOrderAgeLabel,
   generateBulkTableCodes,
   getAllowedNextOrderStatuses,
@@ -21,9 +26,11 @@ import {
   normalizeQrCardSettings,
   paiseToMajorInput,
   resolveLocalizedMenuText,
+  resolveMenuItemStationPreview,
   revalidateCustomerCart,
   slugify,
   snapToGrid,
+  sortKitchenTickets,
   validateAndComputeMenuSelectionPrice,
 } from './index';
 
@@ -365,5 +372,102 @@ describe('@restropilot/utils', () => {
     expect(sessionTotals.estimatedTaxPaise).toBe(3000);
     expect(sessionTotals.totalPaise).toBe(63000);
     expect(sessionTotals.eligibleOrderIds).toEqual(['o1', 'o2']);
+  });
+
+  it('computes Day 11 KDS timers, delay states, sorting, routing precedence, and performance metrics', () => {
+    expect(formatKitchenClockDuration(75)).toBe('01:15');
+    expect(formatKitchenClockDuration(3665)).toBe('1:01:05');
+
+    const nowMs = new Date('2026-12-26T10:25:00Z').getTime();
+    expect(computeElapsedMinutes('2026-12-26T10:10:00Z', nowMs)).toBe(15);
+    expect(evaluateKitchenDelayState(8, 15, 12, 20)).toBe('ON_TRACK');
+    expect(evaluateKitchenDelayState(13, 15, 12, 20)).toBe('WARNING');
+    expect(evaluateKitchenDelayState(21, 15, 12, 20)).toBe('DELAYED');
+
+    const progress = deriveKitchenTicketProgress([
+      {
+        orderedQuantity: 4,
+        preparingQuantity: 1,
+        readyQuantity: 2,
+        cancelledQuantity: 0,
+      },
+    ]);
+    expect(progress.activeRemaining).toBe(2);
+    expect(progress.percentReady).toBe(50);
+
+    const routeRes = resolveMenuItemStationPreview(
+      { id: 'mi1', categoryId: 'c1', subcategoryId: null, prepTimeMinutes: 12 },
+      [{ id: 'c1', defaultKitchenStationId: 'st-indian' }],
+      [],
+      [{
+        id: 'st-indian',
+        name: 'Indian Kitchen',
+        colorHex: '#FF7849',
+        defaultPrepMinutes: 15,
+        isActive: true,
+        isDefaultFallback: false,
+        deletedAt: null,
+      }]
+    );
+    expect(routeRes.source).toBe('CATEGORY_DEFAULT');
+    expect(routeRes.stations[0]?.name).toBe('Indian Kitchen');
+
+    const unassigned = resolveMenuItemStationPreview(
+      { id: 'mi-x', categoryId: 'c-none', subcategoryId: null, prepTimeMinutes: 10 },
+      [],
+      [],
+      []
+    );
+    expect(unassigned.source).toBe('UNASSIGNED_FALLBACK');
+
+    const tickets = sortKitchenTickets(
+      [
+        {
+          id: 'tk-normal',
+          stationId: 'st1',
+          stationNameSnapshot: 'Indian Kitchen',
+          stationColorSnapshot: '#FF7849',
+          status: 'READY',
+          priority: 'NORMAL',
+          expectedPrepMinutes: 15,
+          acceptedAt: '2026-12-26T10:00:00Z',
+          prepStartedAt: '2026-12-26T10:02:00Z',
+          readyAt: '2026-12-26T10:12:00Z',
+          completedAt: null,
+          items: [
+            {
+              orderedQuantity: 2,
+              preparingQuantity: 0,
+              readyQuantity: 2,
+              cancelledQuantity: 0,
+            },
+          ],
+        },
+        {
+          id: 'tk-urgent',
+          stationId: 'st1',
+          stationNameSnapshot: 'Indian Kitchen',
+          stationColorSnapshot: '#FF7849',
+          status: 'PREPARING',
+          priority: 'URGENT',
+          expectedPrepMinutes: 12,
+          acceptedAt: '2026-12-26T10:08:00Z',
+          prepStartedAt: '2026-12-26T10:09:00Z',
+          readyAt: null,
+          completedAt: null,
+          items: [],
+        },
+      ],
+      'PRIORITY_OLDEST'
+    );
+    expect(tickets[0]?.id).toBe('tk-urgent');
+
+    const metrics = computeKitchenPerformanceMetrics(tickets, { nowMs });
+    expect(metrics.completedTickets).toBe(1);
+    expect(metrics.activeTickets).toBe(1);
+    expect(metrics.avgAcceptanceToReadyMinutes).toBe(12);
+    expect(metrics.avgActivePrepMinutes).toBe(10);
+    expect(metrics.completedItemUnits).toBe(2);
+    expect(metrics.delayedTickets).toBe(1);
   });
 });

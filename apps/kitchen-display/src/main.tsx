@@ -12,7 +12,11 @@ import './index.css';
 
 const queryClient = new QueryClient();
 const supabaseClient = createRestroPilotSupabaseClient(getSupabaseEnv(import.meta.env));
-const KITCHEN_ROLES: readonly UserRole[] = ['KITCHEN_STAFF'];
+export const KITCHEN_APP_ROLES: readonly UserRole[] = [
+  'KITCHEN_STAFF',
+  'MANAGER',
+  'RESTAURANT_ADMIN',
+];
 
 const clearKitchenQueries = () => {
   void queryClient.cancelQueries();
@@ -23,11 +27,11 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <ThemeProvider defaultTheme="light" storageKey="restropilot-kitchen-theme">
+        <ThemeProvider defaultTheme="dark" storageKey="restropilot-kds-theme">
           <AuthProvider client={supabaseClient} onClearCache={clearKitchenQueries}>
             <TenantProvider
               client={supabaseClient}
-              allowedRoles={KITCHEN_ROLES}
+              allowedRoles={KITCHEN_APP_ROLES}
               onTenantChange={clearKitchenQueries}
             >
               <App />

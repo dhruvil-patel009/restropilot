@@ -306,6 +306,7 @@ export interface MenuCategory {
   createdAt: string;
   updatedAt: string;
   itemCount?: number;
+  defaultKitchenStationId?: string | null;
   translations?: Record<string, { name?: string; description?: string }>;
 }
 
@@ -447,3 +448,4 @@ export interface MenuSelectionValidationResult {
 export * from './tables';
 export * from './customerMenu';
 export * from './ordering';
+export * from './kitchen';

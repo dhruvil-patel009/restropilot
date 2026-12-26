@@ -1,14 +1,21 @@
-import { createRestroPilotSupabaseClient } from '@restropilot/api-client';
+import {
+  createRestroPilotSupabaseClient,
+  updateKitchenSettingsRpc,
+} from '@restropilot/api-client';
 import { getSupabaseEnv } from '@restropilot/config';
 import type {
+  KitchenSettingsRecord,
+  KitchenStationRecord,
   OperatingDaySchedule,
   SpecialHoursEntry,
   TimeInterval,
 } from '@restropilot/types';
+import { DEFAULT_KITCHEN_SETTINGS } from '@restropilot/utils';
 import type { Json } from '@restropilot/types/database';
 import type {
   BusinessProfileFormValues,
   CustomerMenuSettingsFormValues,
+  KitchenSettingsFormValues,
   OrderingPolicySettingsValues,
 } from '@restropilot/validation';
 
@@ -77,7 +84,7 @@ export async function deleteBrandingAsset(path: string | null): Promise<void> {
 
 export async function fetchRestaurantSettingsBundle(restaurantId: string) {
   const client = getClient();
-  const [restRes, settingsRes, hoursRes, specialRes, subRes, payRes] = await Promise.all([
+  const [restRes, settingsRes, hoursRes, specialRes, subRes, payRes, ksRes, stationsRes] = await Promise.all([
     client.from('restaurants').select('*').eq('id', restaurantId).maybeSingle(),
     client.from('restaurant_settings').select('*').eq('restaurant_id', restaurantId).maybeSingle(),
     client
@@ -102,6 +109,17 @@ export async function fetchRestaurantSettingsBundle(restaurantId: string) {
       .select('id, accept_cash, accept_upi, accept_card, updated_at')
       .eq('restaurant_id', restaurantId)
       .maybeSingle(),
+    client
+      .from('kitchen_settings')
+      .select('*')
+      .eq('restaurant_id', restaurantId)
+      .maybeSingle(),
+    client
+      .from('kitchen_stations')
+      .select('*')
+      .eq('restaurant_id', restaurantId)
+      .is('deleted_at', null)
+      .order('display_order', { ascending: true }),
   ]);
 
   if (restRes.error) throw new Error(restRes.error.message);
@@ -134,6 +152,45 @@ export async function fetchRestaurantSettingsBundle(restaurantId: string) {
     intervals: Array.isArray(s.intervals) ? (s.intervals as unknown as TimeInterval[]) : [],
   }));
 
+  const ks = ksRes.data;
+  const kitchenSettings: KitchenSettingsRecord = {
+    id: ks?.id ?? null,
+    restaurantId,
+    defaultStationId: ks?.default_station_id ?? DEFAULT_KITCHEN_SETTINGS.defaultStationId,
+    ticketDisplayDensity: ks?.ticket_display_density ?? DEFAULT_KITCHEN_SETTINGS.ticketDisplayDensity,
+    defaultPrepMinutes: ks?.default_prep_minutes ?? DEFAULT_KITCHEN_SETTINGS.defaultPrepMinutes,
+    delayWarningMinutes: ks?.delay_warning_minutes ?? DEFAULT_KITCHEN_SETTINGS.delayWarningMinutes,
+    urgentDelayMinutes: ks?.urgent_delay_minutes ?? DEFAULT_KITCHEN_SETTINGS.urgentDelayMinutes,
+    soundAlertsEnabled: ks?.sound_alerts_enabled ?? DEFAULT_KITCHEN_SETTINGS.soundAlertsEnabled,
+    autoPrintOnAccept: ks?.auto_print_on_accept ?? DEFAULT_KITCHEN_SETTINGS.autoPrintOnAccept,
+    defaultPaperSize: ks?.default_paper_size ?? DEFAULT_KITCHEN_SETTINGS.defaultPaperSize,
+    routingMode: ks?.routing_mode ?? DEFAULT_KITCHEN_SETTINGS.routingMode,
+    foodReadyDisplayEnabled:
+      ks?.food_ready_display_enabled ?? DEFAULT_KITCHEN_SETTINGS.foodReadyDisplayEnabled,
+    foodReadyToken: ks?.food_ready_token ?? null,
+    foodReadyChannelKey: ks?.food_ready_channel_key ?? null,
+    kitchenThemePreference:
+      ks?.kitchen_theme_preference ?? DEFAULT_KITCHEN_SETTINGS.kitchenThemePreference,
+    version: ks?.version ?? 1,
+  };
+
+  const kitchenStations: KitchenStationRecord[] = (stationsRes.data ?? []).map((st) => ({
+    id: st.id,
+    restaurantId: st.restaurant_id,
+    name: st.name,
+    code: st.code,
+    description: st.description,
+    colorHex: st.color_hex,
+    displayOrder: st.display_order,
+    defaultPrepMinutes: st.default_prep_minutes,
+    isActive: st.is_active,
+    isDefaultFallback: st.is_default_fallback,
+    deletedAt: st.deleted_at,
+    version: st.version,
+    createdAt: st.created_at,
+    updatedAt: st.updated_at,
+  }));
+
   return {
     restaurant: restRes.data,
     settings,
@@ -143,6 +200,8 @@ export async function fetchRestaurantSettingsBundle(restaurantId: string) {
     specialHours,
     subscription: subRes.data ?? null,
     paymentSettingsSummary: payRes.data ?? null,
+    kitchenSettings,
+    kitchenStations,
   };
 }
 
@@ -395,4 +454,11 @@ export async function saveCustomerMenuSettings(
     p_settings: payload as unknown as Json,
   });
   if (error) throw new Error(error.message);
+}
+
+export async function saveKitchenSettings(
+  restaurantId: string,
+  payload: KitchenSettingsFormValues & { regenerateFoodReadyToken?: boolean }
+) {
+  return updateKitchenSettingsRpc(getClient(), restaurantId, payload);
 }

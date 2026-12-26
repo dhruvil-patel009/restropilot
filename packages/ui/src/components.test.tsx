@@ -17,6 +17,10 @@ import {
   EmptyState,
   ErrorState,
   FoodMenuCard,
+  FoodReadyBoardView,
+  KitchenLiveTimer,
+  KitchenTicketCard,
+  KotPrintPreview,
   MenuAvailabilityBadge,
   MenuHighlightBadges,
   MenuImageGalleryUploader,
@@ -395,5 +399,128 @@ describe('@restropilot/ui Emerald Command Center components', () => {
 
     fireEvent.keyDown(window, { key: 'Enter' });
     expect(onCommand).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders Day 11 KitchenTicketCard, KitchenLiveTimer, KotPrintPreview, and FoodReadyBoardView', () => {
+    const onAdvanceItem = vi.fn();
+    const onPrint = vi.fn();
+    render(
+      <div>
+        <KitchenLiveTimer acceptedAt="2026-12-26T00:00:00Z" expectedPrepMinutes={15} isStopped />
+        <KitchenTicketCard
+          ticket={{
+            id: 'kt-1',
+            restaurantId: 'rest-1',
+            orderId: 'ord-1',
+            tableId: 'tbl-1',
+            sessionId: 'sess-1',
+            stationId: 'st-1',
+            ticketNumber: 'KOT-000021',
+            orderNumberSnapshot: 'ORD-000014',
+            tableLabelSnapshot: 'Table 04',
+            floorSectionSnapshot: 'AC Dining',
+            stationNameSnapshot: 'Tandoor Station',
+            stationColorSnapshot: '#FF7849',
+            orderSource: 'CUSTOMER_QR',
+            status: 'PREPARING',
+            priority: 'URGENT',
+            priorityReason: 'Long wait time',
+            assignedChefId: null,
+            assignedChefName: 'Chef Arjun',
+            isFallbackUnassigned: false,
+            expectedPrepMinutes: 15,
+            acceptedAt: '2026-12-26T00:00:00Z',
+            prepStartedAt: '2026-12-26T00:02:00Z',
+            readyAt: null,
+            completedAt: null,
+            cancelledAt: null,
+            cancellationReason: null,
+            reprintCount: 1,
+            lastPrintedAt: '2026-12-26T00:01:00Z',
+            version: 2,
+            createdAt: '2026-12-26T00:00:00Z',
+            updatedAt: '2026-12-26T00:02:00Z',
+            items: [
+              {
+                id: 'kti-1',
+                restaurantId: 'rest-1',
+                ticketId: 'kt-1',
+                orderId: 'ord-1',
+                orderItemId: 'oi-1',
+                menuItemId: 'mi-1',
+                stationId: 'st-1',
+                itemNameSnapshot: 'Paneer Tikka',
+                variantNameSnapshot: 'Full',
+                addonsSummary: [{ groupName: 'Finish', addonName: 'Extra Butter' }],
+                allergens: ['DAIRY'],
+                allergenNotes: 'Served with mint chutney',
+                dietaryTags: ['VEG'],
+                specialInstructions: 'Well charred',
+                orderedQuantity: 3,
+                preparingQuantity: 2,
+                readyQuantity: 1,
+                cancelledQuantity: 0,
+                status: 'PREPARING',
+                expectedPrepMinutes: 15,
+                startedAt: '2026-12-26T00:02:00Z',
+                readyAt: null,
+                cancelledAt: null,
+                cancellationReason: null,
+                updatedBy: null,
+                version: 1,
+                createdAt: '2026-12-26T00:00:00Z',
+                updatedAt: '2026-12-26T00:02:00Z',
+              },
+            ],
+          }}
+          canUpdatePrep
+          canPrint
+          onAdvanceItem={onAdvanceItem}
+        />
+        <KotPrintPreview
+          paperSize="80mm"
+          onExecutePrint={onPrint}
+          documentData={{
+            restaurantName: 'Emerald Spice',
+            ticketNumber: 'KOT-000021',
+            orderNumber: 'ORD-000014',
+            tableLabel: 'Table 04',
+            floorSection: 'AC Dining',
+            stationName: 'Tandoor Station',
+            orderSource: 'CUSTOMER_QR',
+            acceptedAt: '2026-12-26T00:00:00Z',
+            priority: 'URGENT',
+            isReprint: true,
+            printSequence: 2,
+            paperSize: '80mm',
+            items: [
+              {
+                name: 'Paneer Tikka',
+                variant: 'Full',
+                quantity: 3,
+                addons: ['Extra Butter'],
+                allergens: ['DAIRY'],
+                specialInstructions: 'Well charred',
+              },
+            ],
+          }}
+        />
+        <FoodReadyBoardView
+          restaurantName="Emerald Spice"
+          orders={[
+            { orderNumber: 'ORD-000014', status: 'PREPARING', updatedAt: '2026-12-26T00:05:00Z' },
+            { orderNumber: 'ORD-000013', status: 'READY', updatedAt: '2026-12-26T00:04:00Z' },
+          ]}
+        />
+      </div>
+    );
+
+    expect(screen.getAllByText('KOT-000021').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/\*\*\* REPRINT #2 \*\*\*/)).toBeInTheDocument();
+    expect(screen.getByText(/ALLERGEN: DAIRY/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '+1 Ready' }));
+    expect(onAdvanceItem).toHaveBeenCalledWith(expect.objectContaining({ id: 'kti-1' }), 'READY', 1);
+    fireEvent.click(screen.getByRole('button', { name: /Reprint KOT \(80mm\)/i }));
+    expect(onPrint).toHaveBeenCalledWith('80mm');
   });
 });

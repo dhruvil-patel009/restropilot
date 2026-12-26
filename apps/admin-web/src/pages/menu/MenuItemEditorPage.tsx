@@ -26,6 +26,7 @@ import {
   isMenuItemAvailableAt,
   majorUnitsToPaise,
   paiseToMajorInput,
+  resolveMenuItemStationPreview,
   slugify,
 } from '@restropilot/utils';
 import { menuItemFormSchema } from '@restropilot/validation';
@@ -143,6 +144,9 @@ export function MenuItemEditorPage() {
   const [addonLinks, setAddonLinks] = React.useState<AddonLinkDraft[]>([]);
   const [images, setImages] = React.useState<MenuImageDraft[]>([]);
   const [scheduleIds, setScheduleIds] = React.useState<string[]>([]);
+  const [stationRoutes, setStationRoutes] = React.useState<
+    Array<{ stationId: string; isPrimary: boolean; prepTimeOverrideMinutes: string }>
+  >([]);
   const [translations, setTranslations] = React.useState({
     hiName: '',
     hiDescription: '',
@@ -249,6 +253,17 @@ export function MenuItemEditorPage() {
       }))
     );
     setScheduleIds(existingItem.scheduleIds);
+    const existingRoutes = (data.menuItemRoutes ?? [])
+      .filter((r) => r.menuItemId === existingItem.id)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+    setStationRoutes(
+      existingRoutes.map((r) => ({
+        stationId: r.stationId,
+        isPrimary: r.isPrimary,
+        prepTimeOverrideMinutes:
+          r.prepTimeOverrideMinutes !== null ? String(r.prepTimeOverrideMinutes) : '',
+      }))
+    );
     setTranslations({
       hiName: existingItem.translations?.hi?.name ?? '',
       hiDescription: existingItem.translations?.hi?.description ?? '',
@@ -411,6 +426,19 @@ export function MenuItemEditorPage() {
       });
 
       const targetItemId = existingItem?.id ?? saved?.id;
+      if (targetItemId && mutations.setItemStationRoutes) {
+        await mutations.setItemStationRoutes.mutateAsync({
+          menuItemId: targetItemId,
+          routes: stationRoutes.map((r, idx) => ({
+            stationId: r.stationId,
+            isPrimary: idx === 0 ? true : r.isPrimary,
+            prepTimeOverrideMinutes: r.prepTimeOverrideMinutes.trim()
+              ? Number(r.prepTimeOverrideMinutes)
+              : null,
+            sortOrder: idx,
+          })),
+        });
+      }
       const hasTranslations =
         translations.hiName.trim() ||
         translations.hiDescription.trim() ||
@@ -648,6 +676,114 @@ export function MenuItemEditorPage() {
                   className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
                 />
               </div>
+
+              {(data.kitchenStations ?? []).length > 0 ? (
+                <div className="sm:col-span-2 rounded-xl border bg-muted/20 p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-bold text-foreground">
+                        Kitchen Station Routing (Day 11 KDS)
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Leave unchecked to inherit category default; select one or more stations for item-specific or split KOT routing.
+                      </p>
+                    </div>
+                    <StatusBadge
+                      label={(() => {
+                        const preview = resolveMenuItemStationPreview(
+                          {
+                            id: existingItem?.id ?? 'draft-item',
+                            categoryId: form.categoryId,
+                            subcategoryId: form.subcategoryId || null,
+                            prepTimeMinutes: form.prepTimeMinutes,
+                          },
+                          data.categories,
+                          stationRoutes.map((r, idx) => ({
+                            menuItemId: existingItem?.id ?? 'draft-item',
+                            stationId: r.stationId,
+                            isPrimary: idx === 0,
+                            prepTimeOverrideMinutes: r.prepTimeOverrideMinutes.trim()
+                              ? Number(r.prepTimeOverrideMinutes)
+                              : null,
+                            sortOrder: idx,
+                          })),
+                          data.kitchenStations ?? []
+                        );
+                        return `Effective: ${preview.stations.map((s) => s.name).join(' + ')}`;
+                      })()}
+                      tone="info"
+                      dot={false}
+                    />
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {(data.kitchenStations ?? [])
+                      .filter((st) => st.isActive && !st.deletedAt)
+                      .map((st) => {
+                        const selected = stationRoutes.find((r) => r.stationId === st.id);
+                        return (
+                          <div
+                            key={st.id}
+                            className={cn(
+                              'flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-xs',
+                              selected ? 'border-primary bg-primary/8' : 'bg-background'
+                            )}
+                          >
+                            <label className="flex items-center gap-2 font-medium cursor-pointer">
+                              <input
+                                type="checkbox"
+                                disabled={!canManage}
+                                checked={Boolean(selected)}
+                                onChange={(e) => {
+                                  setStationRoutes((prev) =>
+                                    e.target.checked
+                                      ? [
+                                          ...prev,
+                                          {
+                                            stationId: st.id,
+                                            isPrimary: prev.length === 0,
+                                            prepTimeOverrideMinutes: '',
+                                          },
+                                        ]
+                                      : prev.filter((x) => x.stationId !== st.id)
+                                  );
+                                  setDirty(true);
+                                }}
+                              />
+                              <span
+                                className="h-2.5 w-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: st.colorHex }}
+                              />
+                              <span>{st.name}</span>
+                            </label>
+                            {selected ? (
+                              <input
+                                type="number"
+                                min={1}
+                                max={180}
+                                disabled={!canManage}
+                                placeholder={`${form.prepTimeMinutes}m`}
+                                title="Station prep minutes override"
+                                value={selected.prepTimeOverrideMinutes}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setStationRoutes((prev) =>
+                                    prev.map((x) =>
+                                      x.stationId === st.id
+                                        ? { ...x, prepTimeOverrideMinutes: val }
+                                        : x
+                                    )
+                                  );
+                                  setDirty(true);
+                                }}
+                                className="h-7 w-16 rounded border bg-card px-1.5 text-center font-mono text-[11px]"
+                              />
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              ) : null}
             </div>
           </SettingsSection>
 

@@ -7,6 +7,7 @@ import type { CustomerTrackedOrder, PublicCustomerMenuPayload } from '@restropil
 import { ThemeProvider } from '@restropilot/ui';
 import App from './App';
 import * as CustomerOrderingService from './services/customerOrderingService';
+import * as PublicFoodReadyService from './services/publicFoodReadyService';
 import * as PublicMenuService from './services/publicMenuService';
 import { useCustomerCartStore } from './stores/useCustomerCartStore';
 
@@ -706,5 +707,47 @@ describe('customer-web Day 9 digital menu & cart system', () => {
       );
     });
     expect(useCustomerCartStore.getState().lines).toHaveLength(0);
+  });
+
+  it('renders restricted /food-ready/:token waiting board with only public order numbers and blocks private exposure', async () => {
+    vi.spyOn(PublicFoodReadyService.publicFoodReadyTransport, 'fetch').mockResolvedValueOnce({
+      status: 'ACTIVE',
+      channelKey: 'b'.repeat(64),
+      restaurant: {
+        publicName: 'Emerald Spice Kitchen',
+        logoUrl: null,
+        primaryColor: '#065F46',
+        accentColor: '#D97706',
+      },
+      orders: [
+        { orderNumber: 'ORD-000101', status: 'PREPARING', updatedAt: '2026-12-26T10:00:00Z' },
+        { orderNumber: 'ORD-000099', status: 'READY', updatedAt: '2026-12-26T10:02:00Z' },
+      ],
+      fetchedAt: '2026-12-26T10:02:10Z',
+    });
+
+    renderCustomerApp('/food-ready/ValidDisplayToken_24Chars');
+
+    await waitFor(() => {
+      expect(screen.getByText('Emerald Spice Kitchen')).toBeInTheDocument();
+    });
+    expect(screen.getByText('ORD-000101')).toBeInTheDocument();
+    expect(screen.getByText('ORD-000099')).toBeInTheDocument();
+    expect(screen.queryByText(/Table 04/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Paneer/i)).not.toBeInTheDocument();
+  });
+
+  it('renders disabled message cleanly on /food-ready/:token when display is turned off', async () => {
+    vi.spyOn(PublicFoodReadyService.publicFoodReadyTransport, 'fetch').mockResolvedValueOnce({
+      status: 'DISABLED',
+      message: 'Food Ready Display is turned off in kitchen settings.',
+    });
+
+    renderCustomerApp('/food-ready/DisabledToken_24Chars00');
+
+    await waitFor(() => {
+      expect(screen.getByText(/Customer Food Ready Display Disabled/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/turned off in kitchen settings/i)).toBeInTheDocument();
   });
 });

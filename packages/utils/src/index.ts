@@ -396,3 +396,4 @@ export function validateAndComputeMenuSelectionPrice(input: PricedSelectionInput
 export * from './tables';
 export * from './customerMenu';
 export * from './ordering';
+export * from './kitchen';

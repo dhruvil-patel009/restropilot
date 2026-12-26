@@ -64,6 +64,15 @@
 - [x] **Customer Digital Menu, Waiter PWA & Kitchen Display**: Upgraded `DishDetailBottomSheet` to animated `BottomSheet`, polished customer hero, loading, cart, tracking stepper, Waiter PWA header, and Kitchen Display KDS columns with high-contrast rails and fullscreen toggle
 - [x] **Documentation & Verification**: Added [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), UI & theme studio tests in `packages/ui/src/components.test.tsx` and `apps/admin-web/src/orbitSystem.test.tsx`, plus full monorepo `typecheck`, `lint`, `test`, and production `build`
 
-## Scheduled Next (Day 11+)
+## Day 11: Advanced Kitchen Display System & Kitchen Command Center (Completed)
 
-- [ ] Standalone Kitchen Display System (`apps/kitchen-display`), waiter shift workflows, automated inventory deduction, transactional GST invoicing, direct UPI QR verification, and sales reports
+- [x] `20261222000100_day11_kitchen_kds_schema.sql` & `20261222000200_day11_kitchen_rls_rpcs.sql`: added `kitchen_stations`, `kitchen_station_members`, `menu_item_station_routes`, `kitchen_settings`, `kitchen_tickets`, `kitchen_ticket_items`, `kitchen_status_history`, `kitchen_print_jobs`, `public_food_ready_signals`, `order_counters.last_kot_seq`, `menu_categories.default_kitchen_station_id`, granular RBAC permissions (`kitchen.stations.manage`, `kitchen.assign`, `kitchen.priority.update`, `kitchen.print`, `kitchen.settings.manage`), automatic multi-station KOT routing trigger on `orders` acceptance, partial item preparation & priority escalation RPCs, archival ticket reassignment guard, and Realtime publications
+- [x] `supabase/functions/food-ready-display/index.ts`: public waiting-area token gateway returning strictly `orderNumber` + `PREPARING`/`READY` state + signed logo URL without exposing table numbers or customer/staff PII
+- [x] `@restropilot/types`, `@restropilot/permissions`, `@restropilot/validation`, `@restropilot/utils`, `@restropilot/api-client`, & `@restropilot/ui`: added Kitchen KDS domain contracts, timestamp-based elapsed/delay/KPI helpers (`computeElapsedMinutes`, `evaluateKitchenDelayState`, `computeKitchenPerformanceMetrics`), Zod schemas, `fetchKitchenStudioBundle`, `dispatchKotPrint` (browser + Day 17 Electron hook), and `KitchenLiveTimer`, `KitchenTicketCard`, `KotPrintModal`, `KitchenLiveWorkspace`, and `FoodReadyBoardView`
+- [x] `apps/admin-web`: added `/kitchen`, `/kitchen/fullscreen`, `/kitchen/station/:stationId`, `/kitchen/tickets/:ticketId`, `/kitchen/stations`, `/kitchen/chefs`, `/kitchen/routing`, `/kitchen/history`, `/kitchen/performance`, `/kitchen/food-ready`, `/settings/kitchen`, and category/item station routing in Menu Studio
+- [x] `apps/kitchen-display` & `apps/customer-web`: upgraded standalone Kitchen Display (`/kds`, `/kds/station/:stationId`) to live authenticated Realtime KOT terminal; added restricted public waiting board route `/food-ready/:token`
+- [x] Documentation & Tests: `docs/KITCHEN_DISPLAY_SYSTEM.md`, tests across `@restropilot/permissions`, `@restropilot/validation`, `@restropilot/utils`, `@restropilot/ui`, `@restropilot/kitchen-display`, `@restropilot/customer-web`, `@restropilot/admin-web`, and `tests/security/day11.integration.test.ts`
+
+## Scheduled Next (Day 12+)
+
+- [ ] Waiter shift workflows, automated inventory deduction, transactional GST invoicing, direct UPI QR verification, and sales reports

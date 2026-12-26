@@ -48,4 +48,21 @@ describe('@restropilot/permissions role-permission matrix', () => {
     expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('table.status.update');
     expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('table.qr.manage');
   });
+
+  it('enforces Day 11 Kitchen Display System RBAC boundaries across roles', () => {
+    expect(ROLE_PERMISSION_MATRIX.RESTAURANT_ADMIN).toContain('kitchen.stations.manage');
+    expect(ROLE_PERMISSION_MATRIX.RESTAURANT_ADMIN).toContain('kitchen.settings.manage');
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).toContain('kitchen.assign');
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).toContain('kitchen.print');
+
+    expect(ROLE_PERMISSION_MATRIX.KITCHEN_STAFF).toContain('kitchen.read');
+    expect(ROLE_PERMISSION_MATRIX.KITCHEN_STAFF).toContain('kitchen.update');
+    expect(ROLE_PERMISSION_MATRIX.KITCHEN_STAFF).toContain('kitchen.priority.update');
+    expect(ROLE_PERMISSION_MATRIX.KITCHEN_STAFF).toContain('kitchen.print');
+    expect(ROLE_PERMISSION_MATRIX.KITCHEN_STAFF).not.toContain('kitchen.stations.manage');
+    expect(ROLE_PERMISSION_MATRIX.KITCHEN_STAFF).not.toContain('kitchen.settings.manage');
+
+    expect(ROLE_PERMISSION_MATRIX.WAITER).not.toContain('kitchen.update');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('kitchen.read');
+  });
 });

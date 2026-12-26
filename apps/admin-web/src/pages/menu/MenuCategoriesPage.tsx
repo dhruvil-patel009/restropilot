@@ -90,6 +90,7 @@ export function MenuCategoriesPage() {
     hiName: '',
     guName: '',
     parentCategoryId: '' as string,
+    defaultKitchenStationId: '' as string,
     imagePath: null as string | null,
     imageUrl: null as string | null,
     iconName: 'utensils',
@@ -169,6 +170,7 @@ export function MenuCategoriesPage() {
       hiName: '',
       guName: '',
       parentCategoryId: parentId ?? '',
+      defaultKitchenStationId: '',
       imagePath: null,
       imageUrl: null,
       iconName: 'utensils',
@@ -187,6 +189,7 @@ export function MenuCategoriesPage() {
       hiName: cat.translations?.hi?.name ?? '',
       guName: cat.translations?.gu?.name ?? '',
       parentCategoryId: cat.parentCategoryId ?? '',
+      defaultKitchenStationId: cat.defaultKitchenStationId ?? '',
       imagePath: cat.imagePath,
       imageUrl: cat.imageUrl ?? null,
       iconName: cat.iconName ?? 'utensils',
@@ -237,7 +240,24 @@ export function MenuCategoriesPage() {
       });
 
       const resolvedCategoryId =
-        typeof savedCategoryId === 'string' && savedCategoryId ? savedCategoryId : editingCat?.id;
+        typeof savedCategoryId === 'string' && savedCategoryId
+          ? savedCategoryId
+          : savedCategoryId &&
+              typeof savedCategoryId === 'object' &&
+              'id' in savedCategoryId &&
+              typeof (savedCategoryId as { id?: unknown }).id === 'string'
+            ? (savedCategoryId as { id: string }).id
+            : editingCat?.id;
+
+      if (resolvedCategoryId && mutations.setCategoryStation) {
+        const nextStationId = form.defaultKitchenStationId || null;
+        if (nextStationId !== (editingCat?.defaultKitchenStationId ?? null)) {
+          await mutations.setCategoryStation.mutateAsync({
+            categoryId: resolvedCategoryId,
+            stationId: nextStationId,
+          });
+        }
+      }
       const translationsPayload: MenuTranslationMap = {};
       if (form.hiName.trim()) {
         translationsPayload.hi = {
@@ -389,6 +409,17 @@ export function MenuCategoriesPage() {
                       tone={cat.isActive ? 'success' : 'neutral'}
                     />
                   )}
+                  {cat.defaultKitchenStationId ? (
+                    <StatusBadge
+                      label={
+                        (data.kitchenStations ?? []).find(
+                          (st) => st.id === cat.defaultKitchenStationId
+                        )?.name ?? 'Kitchen Station'
+                      }
+                      tone="info"
+                      dot={false}
+                    />
+                  ) : null}
                 </div>
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">
                   /{cat.slug}
@@ -653,6 +684,26 @@ export function MenuCategoriesPage() {
                     {c.name}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold">Default Kitchen Station (Optional)</label>
+              <select
+                value={form.defaultKitchenStationId}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, defaultKitchenStationId: e.target.value }))
+                }
+                className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+              >
+                <option value="">Use Restaurant Default / Fallback</option>
+                {(data.kitchenStations ?? [])
+                  .filter((st) => st.isActive && !st.deletedAt)
+                  .map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.name} ({st.code})
+                    </option>
+                  ))}
               </select>
             </div>
 

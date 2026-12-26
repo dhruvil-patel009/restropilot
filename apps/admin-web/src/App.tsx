@@ -107,6 +107,12 @@ import { ManualOrderStudioPage } from './pages/orders/ManualOrderStudioPage';
 import { TableSessionsPage } from './pages/orders/TableSessionsPage';
 import { ServiceRequestsPage } from './pages/orders/ServiceRequestsPage';
 import { OrderHistoryPage } from './pages/orders/OrderHistoryPage';
+import { KitchenCommandCenterPage } from './pages/kitchen/KitchenCommandCenterPage';
+import { KitchenStationsPage } from './pages/kitchen/KitchenStationsPage';
+import { MenuStationRoutingPage } from './pages/kitchen/MenuStationRoutingPage';
+import { KitchenHistoryPage } from './pages/kitchen/KitchenHistoryPage';
+import { KitchenPerformancePage } from './pages/kitchen/KitchenPerformancePage';
+import { FoodReadyPreviewPage } from './pages/kitchen/FoodReadyPreviewPage';
 import { useOrderMutations, useOrderStudioBundle } from './hooks/useOrderData';
 
 interface AdminNavItem extends NavItem {
@@ -116,9 +122,9 @@ interface AdminNavItem extends NavItem {
 const NAV_ITEMS: AdminNavItem[] = [
   { id: 'overview', label: 'Command Center', icon: <LayoutDashboard className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Command & Live Ops' },
   { id: 'live-orders', label: 'Live Orders', icon: <ShoppingBag className="h-4 w-4" />, requiredPermission: 'order.read', group: 'Command & Live Ops' },
+  { id: 'kitchen', label: 'Kitchen Display', icon: <ChefHat className="h-4 w-4" />, requiredPermission: 'kitchen.read', group: 'Command & Live Ops' },
   { id: 'table-floor', label: 'Table & Floor Studio', icon: <Table2 className="h-4 w-4" />, requiredPermission: 'table.read', group: 'Command & Live Ops' },
   { id: 'menu-studio', label: 'Menu Studio', icon: <UtensilsCrossed className="h-4 w-4" />, requiredPermission: 'menu.read', group: 'Catalog & Guest Experience' },
-  { id: 'kitchen', label: 'Kitchen Display', icon: <ChefHat className="h-4 w-4" />, requiredPermission: 'kitchen.read', badge: 'Day 11', group: 'Upcoming Modules' },
   { id: 'billing', label: 'Billing & UPI', icon: <Receipt className="h-4 w-4" />, requiredPermission: 'invoice.read', badge: 'Day 14', group: 'Upcoming Modules' },
   { id: 'inventory', label: 'Inventory', icon: <Boxes className="h-4 w-4" />, requiredPermission: 'inventory.read', badge: 'Day 13', group: 'Upcoming Modules' },
   { id: 'suppliers', label: 'Suppliers', icon: <Truck className="h-4 w-4" />, requiredPermission: 'inventory.read', badge: 'Day 13', group: 'Upcoming Modules' },
@@ -175,6 +181,25 @@ function useOrbitCommands(
               group: 'Quick Actions',
               icon: <BellRing className="h-4 w-4" />,
               onSelect: () => navigate('/orders/requests'),
+            },
+          ]
+        : []),
+      ...(hasPermission(permissions, 'kitchen.read')
+        ? [
+            {
+              id: 'quick-kitchen-board',
+              label: 'Open Kitchen Display (KDS)',
+              group: 'Quick Actions',
+              icon: <ChefHat className="h-4 w-4" />,
+              shortcut: 'KDS',
+              onSelect: () => navigate('/kitchen'),
+            },
+            {
+              id: 'quick-kitchen-stations',
+              label: 'Kitchen Stations & Menu Routing',
+              group: 'Quick Actions',
+              icon: <ChefHat className="h-4 w-4" />,
+              onSelect: () => navigate('/kitchen/stations'),
             },
           ]
         : []),
@@ -399,6 +424,10 @@ function AdminDashboard() {
       }
       if (id === 'live-orders') {
         navigate('/orders');
+        return;
+      }
+      if (id === 'kitchen') {
+        navigate('/kitchen');
         return;
       }
       setActiveNav(id);
@@ -1059,9 +1088,11 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
       ? 'table-floor'
       : location.pathname.startsWith('/orders')
         ? 'live-orders'
-        : location.pathname === '/settings/appearance'
-          ? 'appearance'
-          : 'settings';
+        : location.pathname.startsWith('/kitchen')
+          ? 'kitchen'
+          : location.pathname === '/settings/appearance'
+            ? 'appearance'
+            : 'settings';
 
   const handleSelectNav = React.useCallback(
     (id: string) => {
@@ -1075,6 +1106,8 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
         navigate('/tables');
       } else if (id === 'live-orders') {
         navigate('/orders');
+      } else if (id === 'kitchen') {
+        navigate('/kitchen');
       } else {
         navigate('/dashboard');
       }
@@ -1105,6 +1138,12 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
             <Button size="sm" variant="outline" onClick={() => navigate('/orders')}>
               <Activity className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>Live Orders</span>
+            </Button>
+          ) : null}
+          {hasPermission(permissions, 'kitchen.read') ? (
+            <Button size="sm" variant="outline" onClick={() => navigate('/kitchen')}>
+              <ChefHat className="h-3.5 w-3.5 text-orbit-ember" aria-hidden="true" />
+              <span>Kitchen</span>
             </Button>
           ) : null}
         </>
@@ -1442,6 +1481,104 @@ export default function App() {
           <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']} requiredPermission="order.read">
             <AdminSubpageShell>
               <OrderDetailPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/kitchen"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="kitchen.read">
+            <AdminSubpageShell>
+              <KitchenCommandCenterPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/kitchen/fullscreen"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="kitchen.read">
+            <KitchenCommandCenterPage fullscreenMode />
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/kitchen/station/:stationId"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="kitchen.read">
+            <AdminSubpageShell>
+              <KitchenCommandCenterPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/kitchen/tickets/:ticketId"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="kitchen.read">
+            <AdminSubpageShell>
+              <KitchenCommandCenterPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/kitchen/stations"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="kitchen.read">
+            <AdminSubpageShell>
+              <KitchenStationsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/kitchen/chefs"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="kitchen.read">
+            <AdminSubpageShell>
+              <KitchenStationsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/kitchen/routing"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="kitchen.read">
+            <AdminSubpageShell>
+              <MenuStationRoutingPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/kitchen/history"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="kitchen.read">
+            <AdminSubpageShell>
+              <KitchenHistoryPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/kitchen/performance"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="kitchen.read">
+            <AdminSubpageShell>
+              <KitchenPerformancePage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/kitchen/food-ready"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']} requiredPermission="kitchen.read">
+            <AdminSubpageShell>
+              <FoodReadyPreviewPage />
             </AdminSubpageShell>
           </AuthorizedRoute>
         }

@@ -7,6 +7,10 @@ import {
   customerServiceRequestInputSchema,
   customerSpecialInstructionSchema,
   invoiceSettingsSchema,
+  kitchenItemAdvanceSchema,
+  kitchenPriorityUpdateSchema,
+  kitchenSettingsFormSchema,
+  kitchenStationFormSchema,
   manageRestaurantStatusSchema,
   menuAddonGroupFormSchema,
   menuCategoryFormSchema,
@@ -465,5 +469,46 @@ describe('@restropilot/validation', () => {
         notes: 'Table 4 summary',
       }).requestType
     ).toBe('REQUEST_BILL');
+  });
+
+  it('validates Day 11 kitchen stations, priority escalation reasons, item quantity advance, and settings thresholds', () => {
+    const station = kitchenStationFormSchema.parse({
+      name: 'Tandoor Station',
+      code: 'tandoor-01',
+      colorHex: '#FF7849',
+      defaultPrepMinutes: 18,
+    });
+    expect(station.code).toBe('TANDOOR-01');
+
+    expect(() =>
+      kitchenPriorityUpdateSchema.parse({
+        ticketId: '11111111-1111-4111-8111-111111111111',
+        priority: 'URGENT',
+        reason: 'x',
+      })
+    ).toThrow();
+
+    expect(
+      kitchenPriorityUpdateSchema.parse({
+        ticketId: '11111111-1111-4111-8111-111111111111',
+        priority: 'HIGH',
+        reason: 'Extended wait time check',
+      }).priority
+    ).toBe('HIGH');
+
+    expect(() =>
+      kitchenSettingsFormSchema.parse({
+        delayWarningMinutes: 20,
+        urgentDelayMinutes: 15,
+      })
+    ).toThrow();
+
+    expect(
+      kitchenItemAdvanceSchema.parse({
+        ticketItemId: '22222222-2222-4222-8222-222222222222',
+        targetStatus: 'READY',
+        deltaQuantity: 2,
+      }).deltaQuantity
+    ).toBe(2);
   });
 });

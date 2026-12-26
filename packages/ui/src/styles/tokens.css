@@ -280,3 +280,28 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #kot-printable-slip,
+  #kot-printable-slip * {
+    visibility: visible;
+  }
+
+  #kot-printable-slip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

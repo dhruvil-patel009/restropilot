@@ -7,6 +7,7 @@ import {
   saveBusinessProfile,
   saveCustomerMenuSettings,
   saveInvoiceSettings,
+  saveKitchenSettings,
   saveNotificationSettings,
   saveOnboardingProgress,
   saveOperatingHours,
@@ -99,6 +100,18 @@ export function useSettingsMutations() {
       mutationFn: (payload: Parameters<typeof saveCustomerMenuSettings>[1]) =>
         saveCustomerMenuSettings(activeRestaurantId!, payload),
       onSuccess: invalidate,
+    }),
+    saveKitchenSettings: useMutation({
+      mutationFn: (payload: Parameters<typeof saveKitchenSettings>[1]) =>
+        saveKitchenSettings(activeRestaurantId!, payload),
+      onSuccess: async () => {
+        await Promise.all([
+          invalidate(),
+          qc.invalidateQueries({
+            queryKey: ['kitchen-studio', user?.id ?? 'anon', activeRestaurantId ?? 'none'],
+          }),
+        ]);
+      },
     }),
   };
 }

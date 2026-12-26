@@ -177,3 +177,28 @@ export {
   OrderStatusBadge,
   ServiceRequestBadge,
 } from './components/orders/OrderStatusBadge';
+export {
+  KitchenLiveTimer,
+  useKitchenClockNow,
+  type KitchenLiveTimerProps,
+} from './components/kitchen/KitchenLiveTimer';
+export {
+  KitchenTicketCard,
+  type KitchenTicketCardProps,
+} from './components/kitchen/KitchenTicketCard';
+export {
+  KotPrintModal,
+  KotPrintPreview,
+  type KotPrintModalProps,
+  type KotPrintPreviewProps,
+  type RestroPilotDesktopPrintBridge,
+} from './components/kitchen/KotPrintPreview';
+export {
+  FoodReadyBoardView,
+  type FoodReadyBoardViewProps,
+} from './components/kitchen/FoodReadyBoardView';
+export {
+  KitchenLiveWorkspace,
+  type KitchenLiveWorkspaceProps,
+  type KitchenStaffOption,
+} from './components/kitchen/KitchenLiveWorkspace';

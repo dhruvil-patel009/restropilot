@@ -1,7 +1,12 @@
-import { createRestroPilotSupabaseClient } from '@restropilot/api-client';
+import {
+  createRestroPilotSupabaseClient,
+  setMenuCategoryKitchenStationRpc,
+  setMenuItemStationRoutesRpc,
+} from '@restropilot/api-client';
 import { getSupabaseEnv } from '@restropilot/config';
 import type { Json } from '@restropilot/types/database';
 import type {
+  KitchenStationRecord,
   MenuAddon,
   MenuAddonGroup,
   MenuCategory,
@@ -9,6 +14,7 @@ import type {
   MenuItemAddonGroupLink,
   MenuItemAvailabilityStatus,
   MenuItemImage,
+  MenuItemStationRouteRecord,
   MenuItemVariant,
   MenuSchedule,
   MenuTranslationMap,
@@ -69,6 +75,8 @@ export interface MenuStudioBundle {
   items: MenuItem[];
   addonGroups: MenuAddonGroup[];
   schedules: MenuSchedule[];
+  kitchenStations?: KitchenStationRecord[];
+  menuItemRoutes?: MenuItemStationRouteRecord[];
 }
 
 export const STARTER_CATEGORIES_PRESET: Array<{
@@ -238,6 +246,8 @@ export async function fetchMenuStudioBundle(restaurantId: string): Promise<MenuS
     imageRes,
     scheduleRes,
     itemScheduleRes,
+    stationsRes,
+    itemRoutesRes,
   ] = await Promise.all([
     client
       .from('restaurants')
@@ -308,6 +318,17 @@ export async function fetchMenuStudioBundle(restaurantId: string): Promise<MenuS
       .from('menu_item_schedules')
       .select('*')
       .eq('restaurant_id', restaurantId),
+    client
+      .from('kitchen_stations')
+      .select('*')
+      .eq('restaurant_id', restaurantId)
+      .is('deleted_at', null)
+      .order('display_order', { ascending: true }),
+    client
+      .from('menu_item_station_routes')
+      .select('*')
+      .eq('restaurant_id', restaurantId)
+      .order('sort_order', { ascending: true }),
   ]);
 
   if (restRes.error) throw new Error(restRes.error.message);
@@ -500,6 +521,7 @@ export async function fetchMenuStudioBundle(restaurantId: string): Promise<MenuS
     createdAt: c.created_at,
     updatedAt: c.updated_at,
     itemCount: itemCounts.get(c.id) ?? 0,
+    defaultKitchenStationId: c.default_kitchen_station_id ?? null,
     translations: (c.translations as MenuTranslationMap | null) ?? {},
   }));
 
@@ -539,6 +561,33 @@ export async function fetchMenuStudioBundle(restaurantId: string): Promise<MenuS
     intervals: Array.isArray(s.intervals) ? (s.intervals as unknown as TimeInterval[]) : [],
   }));
 
+  const kitchenStations: KitchenStationRecord[] = (stationsRes.data ?? []).map((s) => ({
+    id: s.id,
+    restaurantId: s.restaurant_id,
+    name: s.name,
+    code: s.code,
+    description: s.description,
+    colorHex: s.color_hex,
+    displayOrder: s.display_order,
+    defaultPrepMinutes: s.default_prep_minutes,
+    isActive: s.is_active,
+    isDefaultFallback: s.is_default_fallback,
+    deletedAt: s.deleted_at,
+    version: s.version,
+    createdAt: s.created_at,
+    updatedAt: s.updated_at,
+  }));
+
+  const menuItemRoutes: MenuItemStationRouteRecord[] = (itemRoutesRes.data ?? []).map((r) => ({
+    id: r.id,
+    restaurantId: r.restaurant_id,
+    menuItemId: r.menu_item_id,
+    stationId: r.station_id,
+    isPrimary: r.is_primary,
+    prepTimeOverrideMinutes: r.prep_time_override_minutes,
+    sortOrder: r.sort_order,
+  }));
+
   return {
     restaurant: {
       id: restRes.data.id,
@@ -570,6 +619,8 @@ export async function fetchMenuStudioBundle(restaurantId: string): Promise<MenuS
     items,
     addonGroups,
     schedules,
+    kitchenStations,
+    menuItemRoutes,
   };
 }
 
@@ -838,4 +889,25 @@ export async function saveMenuCategoryTranslations(
   });
   if (error) throw new Error(error.message);
   return data;
+}
+
+export async function saveCategoryDefaultStation(
+  restaurantId: string,
+  categoryId: string,
+  stationId: string | null
+) {
+  return setMenuCategoryKitchenStationRpc(getClient(), restaurantId, categoryId, stationId);
+}
+
+export async function saveItemKitchenRoutes(
+  restaurantId: string,
+  menuItemId: string,
+  routes: Array<{
+    stationId: string;
+    isPrimary: boolean;
+    prepTimeOverrideMinutes?: number | null;
+    sortOrder?: number;
+  }>
+) {
+  return setMenuItemStationRoutesRpc(getClient(), restaurantId, menuItemId, routes);
 }

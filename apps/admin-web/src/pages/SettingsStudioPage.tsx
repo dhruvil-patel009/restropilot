@@ -3,8 +3,11 @@ import {
   Bell,
   Building2,
   Check,
+  ChefHat,
   Clock,
+  Copy,
   CreditCard,
+  ExternalLink,
   Globe,
   Monitor,
   Moon,
@@ -12,6 +15,7 @@ import {
   Percent,
   QrCode,
   Receipt,
+  RefreshCw,
   ShieldCheck,
   ShoppingBag,
   Smartphone,
@@ -25,12 +29,19 @@ import { hasPermission } from '@restropilot/permissions';
 import {
   CUSTOMER_MENU_DISPLAY_STYLES,
   CUSTOMER_MENU_LANGUAGES,
+  KITCHEN_DISPLAY_DENSITIES,
+  KITCHEN_PAPER_SIZES,
+  KITCHEN_ROUTING_MODES,
   type CustomerMenuDisplayStyle,
   type CustomerMenuLanguage,
+  type KitchenDisplayDensity,
+  type KitchenPaperSize,
+  type KitchenRoutingMode,
   type OperatingDaySchedule,
 } from '@restropilot/types';
 import {
   DEFAULT_CUSTOMER_MENU_SETTINGS,
+  DEFAULT_KITCHEN_SETTINGS,
   DEFAULT_ORDERING_SETTINGS,
   formatCurrencyFromPaise,
   isRestaurantOpenAt,
@@ -42,6 +53,7 @@ import {
   businessProfileSchema,
   customerMenuSettingsSchema,
   invoiceSettingsSchema,
+  kitchenSettingsFormSchema,
   operatingDaySchema,
   orderingPolicySettingsSchema,
   regionalSettingsSchema,
@@ -89,6 +101,7 @@ const SETTINGS_NAV: SettingsNavItem[] = [
   { id: 'operating-hours', label: 'Operating Hours', icon: <Clock className="h-4 w-4" />, group: 'Workspace' },
   { id: 'customer-menu', label: 'Customer Menu', icon: <Smartphone className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'orders', label: 'Order Preferences', icon: <ShoppingBag className="h-4 w-4" />, group: 'Guest & Ordering' },
+  { id: 'kitchen', label: 'Kitchen & KDS', icon: <ChefHat className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'regional', label: 'Regional & Language', icon: <Globe className="h-4 w-4" />, group: 'Tax & Commerce' },
   { id: 'tax', label: 'GST & Tax', icon: <Percent className="h-4 w-4" />, group: 'Tax & Commerce' },
@@ -105,6 +118,7 @@ export function SettingsStudioPage() {
   const permissions = usePermissions();
   const { theme, themePreset, setTheme, setThemePreset } = useTheme();
   const canEdit = hasPermission(permissions, 'restaurant.update');
+  const canManageKitchen = hasPermission(permissions, 'kitchen.settings.manage');
 
   const { data, isLoading, error, refetch } = useSettingsBundle();
   const m = useSettingsMutations();
@@ -191,6 +205,31 @@ export function SettingsStudioPage() {
   const [customerMenuForm, setCustomerMenuForm] = React.useState({
     ...DEFAULT_CUSTOMER_MENU_SETTINGS,
   });
+  const [kitchenForm, setKitchenForm] = React.useState<{
+    defaultStationId: string | null;
+    ticketDisplayDensity: KitchenDisplayDensity;
+    defaultPrepMinutes: number;
+    delayWarningMinutes: number;
+    urgentDelayMinutes: number;
+    soundAlertsEnabled: boolean;
+    autoPrintOnAccept: boolean;
+    defaultPaperSize: KitchenPaperSize;
+    routingMode: KitchenRoutingMode;
+    foodReadyDisplayEnabled: boolean;
+    kitchenThemePreference: 'orbit-dark' | 'ivory-luxe' | 'midnight-ocean' | 'royal-graphite' | 'system';
+  }>({
+    defaultStationId: DEFAULT_KITCHEN_SETTINGS.defaultStationId,
+    ticketDisplayDensity: DEFAULT_KITCHEN_SETTINGS.ticketDisplayDensity,
+    defaultPrepMinutes: DEFAULT_KITCHEN_SETTINGS.defaultPrepMinutes,
+    delayWarningMinutes: DEFAULT_KITCHEN_SETTINGS.delayWarningMinutes,
+    urgentDelayMinutes: DEFAULT_KITCHEN_SETTINGS.urgentDelayMinutes,
+    soundAlertsEnabled: DEFAULT_KITCHEN_SETTINGS.soundAlertsEnabled,
+    autoPrintOnAccept: DEFAULT_KITCHEN_SETTINGS.autoPrintOnAccept,
+    defaultPaperSize: DEFAULT_KITCHEN_SETTINGS.defaultPaperSize,
+    routingMode: DEFAULT_KITCHEN_SETTINGS.routingMode,
+    foodReadyDisplayEnabled: DEFAULT_KITCHEN_SETTINGS.foodReadyDisplayEnabled,
+    kitchenThemePreference: DEFAULT_KITCHEN_SETTINGS.kitchenThemePreference,
+  });
   const [dirty, setDirty] = React.useState(false);
 
   React.useEffect(() => {
@@ -267,6 +306,22 @@ export function SettingsStudioPage() {
       soundEnabled: s?.sound_enabled ?? true,
     });
     setCustomerMenuForm(normalizeCustomerMenuSettings(s?.customer_menu_settings, s));
+    const ksData = (data as { kitchenSettings?: typeof kitchenForm } | undefined)?.kitchenSettings;
+    if (ksData) {
+      setKitchenForm({
+        defaultStationId: ksData.defaultStationId ?? null,
+        ticketDisplayDensity: ksData.ticketDisplayDensity ?? 'COMFORTABLE',
+        defaultPrepMinutes: ksData.defaultPrepMinutes ?? 15,
+        delayWarningMinutes: ksData.delayWarningMinutes ?? 12,
+        urgentDelayMinutes: ksData.urgentDelayMinutes ?? 20,
+        soundAlertsEnabled: ksData.soundAlertsEnabled ?? true,
+        autoPrintOnAccept: ksData.autoPrintOnAccept ?? false,
+        defaultPaperSize: ksData.defaultPaperSize ?? '80mm',
+        routingMode: ksData.routingMode ?? 'ITEM_THEN_CATEGORY_THEN_FALLBACK',
+        foodReadyDisplayEnabled: ksData.foodReadyDisplayEnabled ?? false,
+        kitchenThemePreference: ksData.kitchenThemePreference ?? 'orbit-dark',
+      });
+    }
     setDirty(false);
   }, [data]);
 
@@ -350,6 +405,9 @@ export function SettingsStudioPage() {
       } else if (section === 'customer-menu') {
         const parsed = customerMenuSettingsSchema.parse(customerMenuForm);
         await m.saveCustomerMenu.mutateAsync(parsed);
+      } else if (section === 'kitchen' && m.saveKitchenSettings) {
+        const parsed = kitchenSettingsFormSchema.parse(kitchenForm);
+        await m.saveKitchenSettings.mutateAsync(parsed);
       }
       setDirty(false);
       setToast({ title: 'Settings saved', desc: 'Configuration updated and audited.', tone: 'success' });
@@ -1011,6 +1069,298 @@ export function SettingsStudioPage() {
           </SettingsSection>
         ) : null}
 
+        {section === 'kitchen' ? (
+          <SettingsSection
+            title="Kitchen Display & Routing Preferences"
+            description="Configure default KOT routing rules, delay warning thresholds, thermal slip paper width, sound alerts, and optional waiting-area Food Ready Display."
+            action={
+              <Button size="sm" variant="outline" onClick={() => navigate('/kitchen')}>
+                Open Kitchen Command Center
+              </Button>
+            }
+          >
+            <div className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                  <label className="text-xs font-semibold">Default Fallback Station</label>
+                  <select
+                    disabled={!canManageKitchen}
+                    value={kitchenForm.defaultStationId ?? ''}
+                    onChange={(e) => {
+                      setKitchenForm((p) => ({
+                        ...p,
+                        defaultStationId: e.target.value || null,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    <option value="">First Default / Unassigned Fallback Queue</option>
+                    {((data as { kitchenStations?: Array<{ id: string; name: string; code: string; isActive: boolean }> }).kitchenStations ?? [])
+                      .filter((st) => st.isActive)
+                      .map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name} ({st.code})
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Station Routing Rule</label>
+                  <select
+                    disabled={!canManageKitchen}
+                    value={kitchenForm.routingMode}
+                    onChange={(e) => {
+                      setKitchenForm((p) => ({
+                        ...p,
+                        routingMode: e.target.value as KitchenRoutingMode,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    {KITCHEN_ROUTING_MODES.map((rm) => (
+                      <option key={rm} value={rm}>
+                        {rm.replace(/_/g, ' ')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Ticket Display Density</label>
+                  <select
+                    disabled={!canManageKitchen}
+                    value={kitchenForm.ticketDisplayDensity}
+                    onChange={(e) => {
+                      setKitchenForm((p) => ({
+                        ...p,
+                        ticketDisplayDensity: e.target.value as KitchenDisplayDensity,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    {KITCHEN_DISPLAY_DENSITIES.map((d) => (
+                      <option key={d} value={d}>
+                        {d.replace(/_/g, ' ')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Default Prep Duration (Min)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={180}
+                    disabled={!canManageKitchen}
+                    value={kitchenForm.defaultPrepMinutes}
+                    onChange={(e) => {
+                      setKitchenForm((p) => ({ ...p, defaultPrepMinutes: Number(e.target.value) }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Delay Warning Threshold (Min)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={180}
+                    disabled={!canManageKitchen}
+                    value={kitchenForm.delayWarningMinutes}
+                    onChange={(e) => {
+                      setKitchenForm((p) => ({
+                        ...p,
+                        delayWarningMinutes: Number(e.target.value),
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Urgent Delay Threshold (Min)</label>
+                  <input
+                    type="number"
+                    min={2}
+                    max={240}
+                    disabled={!canManageKitchen}
+                    value={kitchenForm.urgentDelayMinutes}
+                    onChange={(e) => {
+                      setKitchenForm((p) => ({ ...p, urgentDelayMinutes: Number(e.target.value) }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Default KOT Paper Size</label>
+                  <select
+                    disabled={!canManageKitchen}
+                    value={kitchenForm.defaultPaperSize}
+                    onChange={(e) => {
+                      setKitchenForm((p) => ({
+                        ...p,
+                        defaultPaperSize: e.target.value as KitchenPaperSize,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    {KITCHEN_PAPER_SIZES.map((ps) => (
+                      <option key={ps} value={ps}>
+                        {ps}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Kitchen Theme Preference</label>
+                  <select
+                    disabled={!canManageKitchen}
+                    value={kitchenForm.kitchenThemePreference}
+                    onChange={(e) => {
+                      setKitchenForm((p) => ({
+                        ...p,
+                        kitchenThemePreference: e.target.value as typeof p.kitchenThemePreference,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    <option value="orbit-dark">Orbit Dark (Recommended KDS)</option>
+                    <option value="midnight-ocean">Midnight Ocean</option>
+                    <option value="royal-graphite">Royal Graphite</option>
+                    <option value="ivory-luxe">Ivory Luxe (Bright Kitchen)</option>
+                    <option value="system">System Preference</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <PreferenceToggle
+                  label="Kitchen Audio Alerts"
+                  description="Play chime when new KOTs arrive or preparing dishes are cancelled."
+                  checked={kitchenForm.soundAlertsEnabled}
+                  disabled={!canManageKitchen}
+                  onChange={(v) => {
+                    setKitchenForm((p) => ({ ...p, soundAlertsEnabled: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Auto-Print / Prompt KOT on Order Accept"
+                  description="Prompts browser thermal slip print preview upon ticket generation (silent print in Day 17 Desktop)."
+                  checked={kitchenForm.autoPrintOnAccept}
+                  disabled={!canManageKitchen}
+                  onChange={(v) => {
+                    setKitchenForm((p) => ({ ...p, autoPrintOnAccept: v }));
+                    setDirty(true);
+                  }}
+                />
+              </div>
+
+              <div className="rounded-xl border bg-muted/20 p-4 space-y-3">
+                <PreferenceToggle
+                  label="Enable Public Food-Ready Waiting Screen"
+                  description="Publishes strictly order numbers and PREPARING / READY status for pickup screens—zero customer PII or internal items."
+                  checked={kitchenForm.foodReadyDisplayEnabled}
+                  disabled={!canManageKitchen}
+                  onChange={(v) => {
+                    setKitchenForm((p) => ({ ...p, foodReadyDisplayEnabled: v }));
+                    setDirty(true);
+                  }}
+                />
+
+                {(data as { kitchenSettings?: { foodReadyToken?: string | null } }).kitchenSettings
+                  ?.foodReadyToken ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3 text-xs">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-foreground">Restricted Food-Ready Screen Link</p>
+                      <p className="truncate font-mono text-[11px] text-muted-foreground">
+                        {`${(import.meta.env.VITE_CUSTOMER_APP_URL as string | undefined)?.replace(/\/+$/, '') || window.location.origin}/food-ready/${(data as { kitchenSettings?: { foodReadyToken?: string | null } }).kitchenSettings?.foodReadyToken}`}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const base =
+                            (import.meta.env.VITE_CUSTOMER_APP_URL as string | undefined)?.replace(
+                              /\/+$/,
+                              ''
+                            ) || window.location.origin;
+                          const tok = (data as { kitchenSettings?: { foodReadyToken?: string | null } })
+                            .kitchenSettings?.foodReadyToken;
+                          if (tok) {
+                            void navigator.clipboard?.writeText(`${base}/food-ready/${tok}`);
+                            setToast({
+                              title: 'Display URL copied',
+                              desc: 'Open this link on waiting-area displays.',
+                              tone: 'success',
+                            });
+                          }
+                        }}
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy URL</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => navigate('/kitchen/food-ready')}
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>Preview Board</span>
+                      </Button>
+                      {canManageKitchen && m.saveKitchenSettings ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          onClick={() =>
+                            void m.saveKitchenSettings
+                              ?.mutateAsync({
+                                ...kitchenForm,
+                                regenerateFoodReadyToken: true,
+                              })
+                              .then(() =>
+                                setToast({
+                                  title: 'Food-Ready link rotated',
+                                  desc: 'Previous display link was revoked cleanly.',
+                                  tone: 'success',
+                                })
+                              )
+                          }
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" />
+                          <span>Rotate Token</span>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Enable above and click Save Changes to generate an opaque waiting-area display URL.
+                  </p>
+                )}
+              </div>
+            </div>
+          </SettingsSection>
+        ) : null}
+
         {section === 'notifications' ? (
           <SettingsSection title="Notification Preferences" description="Preferences stored for upcoming real-time and push modules.">
             <div className="space-y-3">
@@ -1487,7 +1837,7 @@ export function SettingsStudioPage() {
           </SettingsSection>
         ) : null}
 
-        {canEdit &&
+        {(canEdit || (section === 'kitchen' && canManageKitchen)) &&
         section !== 'overview' &&
         section !== 'payments' &&
         section !== 'subscription' &&
@@ -1504,7 +1854,8 @@ export function SettingsStudioPage() {
               m.saveInvoice.isPending ||
               m.saveOrders.isPending ||
               m.saveNotifications.isPending ||
-              m.saveCustomerMenu.isPending
+              m.saveCustomerMenu.isPending ||
+              Boolean(m.saveKitchenSettings?.isPending)
             }
             onSave={() => void handleSaveSection()}
             onReset={() => {

@@ -37,3 +37,5 @@ export function createRestroPilotSupabaseClient(
 
   return cachedClient;
 }
+
+export * from './kitchen';

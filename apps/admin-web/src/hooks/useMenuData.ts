@@ -11,6 +11,8 @@ import {
   fetchMenuStudioBundle,
   reorderMenuCategories,
   restoreMenuCategory,
+  saveCategoryDefaultStation,
+  saveItemKitchenRoutes,
   saveMenuAddonGroup,
   saveMenuCategory,
   saveMenuCategoryTranslations,
@@ -125,6 +127,32 @@ export function useMenuMutations() {
       mutationFn: (args: { categoryId: string; translations: MenuTranslationMap }) =>
         saveMenuCategoryTranslations(activeRestaurantId!, args.categoryId, args.translations),
       onSuccess: invalidate,
+    }),
+    setCategoryStation: useMutation({
+      mutationFn: (args: { categoryId: string; stationId: string | null }) =>
+        saveCategoryDefaultStation(activeRestaurantId!, args.categoryId, args.stationId),
+      onSuccess: async () => {
+        await Promise.all([
+          invalidate(),
+          qc.invalidateQueries({
+            queryKey: ['kitchen-studio', user?.id ?? 'anon', activeRestaurantId ?? 'none'],
+          }),
+        ]);
+      },
+    }),
+    setItemStationRoutes: useMutation({
+      mutationFn: (args: {
+        menuItemId: string;
+        routes: Parameters<typeof saveItemKitchenRoutes>[2];
+      }) => saveItemKitchenRoutes(activeRestaurantId!, args.menuItemId, args.routes),
+      onSuccess: async () => {
+        await Promise.all([
+          invalidate(),
+          qc.invalidateQueries({
+            queryKey: ['kitchen-studio', user?.id ?? 'anon', activeRestaurantId ?? 'none'],
+          }),
+        ]);
+      },
     }),
   };
 }
