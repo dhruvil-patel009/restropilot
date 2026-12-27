@@ -219,3 +219,27 @@ export {
   ShiftCalendarGrid,
   type ShiftCalendarGridProps,
 } from './components/staff/ShiftCalendarGrid';
+export {
+  BatchStatusBadge,
+  InventoryAlertStatusBadge,
+  InventoryCountStatusBadge,
+  PurchaseOrderStatusBadge,
+  StockHealthBadge,
+  StockMovementTypeBadge,
+} from './components/inventory/InventoryStatusBadges';
+export {
+  StockHealthBar,
+  type StockHealthBarProps,
+} from './components/inventory/StockHealthBar';
+export {
+  IngredientCard,
+  type IngredientCardProps,
+} from './components/inventory/IngredientCard';
+export {
+  RecipeCostSummaryCard,
+  type RecipeCostSummaryCardProps,
+} from './components/inventory/RecipeCostSummaryCard';
+export {
+  BatchExpiryCard,
+  type BatchExpiryCardProps,
+} from './components/inventory/BatchExpiryCard';

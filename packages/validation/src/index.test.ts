@@ -38,6 +38,15 @@ import {
   transitionOrderStatusSchema,
   validateIntervalsNoOverlap,
   validateMenuImageFile,
+  goodsReceiptFormSchema,
+  inventoryItemConversionSchema,
+  inventoryItemFormSchema,
+  inventorySettingsFormSchema,
+  purchaseOrderFormSchema,
+  recipeFormSchema,
+  stockTransferSchema,
+  validateInventoryImageFile,
+  wastageFormSchema,
 } from './index';
 
 describe('@restropilot/validation', () => {
@@ -577,5 +586,88 @@ describe('@restropilot/validation', () => {
         shiftDate: '2026-12-26',
       }).shiftDate
     ).toBe('2026-12-26');
+  });
+
+  it('validates Day 13 inventory, conversion, PO, GRN, recipe, transfer, wastage, and settings schemas', () => {
+    const item = inventoryItemFormSchema.parse({
+      name: 'Fresh Paneer',
+      sku: 'ing-pan-01',
+      unit: 'g',
+      openingQuantity: 2000,
+      lowStockThreshold: 500,
+      maxStockLevel: 5000,
+      currentUnitCostPaise: 42,
+    });
+    expect(item.sku).toBe('ING-PAN-01');
+
+    expect(() =>
+      inventoryItemConversionSchema.parse({
+        inventoryItemId: '11111111-1111-4111-8111-111111111111',
+        fromUnitId: '22222222-2222-4222-8222-222222222222',
+        toUnitId: '22222222-2222-4222-8222-222222222222',
+        factor: 1000,
+      })
+    ).toThrow();
+
+    expect(() =>
+      stockTransferSchema.parse({
+        inventoryItemId: '11111111-1111-4111-8111-111111111111',
+        fromLocationId: '33333333-3333-4333-8333-333333333333',
+        toLocationId: '33333333-3333-4333-8333-333333333333',
+        quantity: 10,
+      })
+    ).toThrow();
+
+    const po = purchaseOrderFormSchema.parse({
+      supplierId: '11111111-1111-4111-8111-111111111111',
+      items: [
+        {
+          inventoryItemId: '22222222-2222-4222-8222-222222222222',
+          orderedQuantity: 10,
+          purchaseUnitCode: 'kg',
+          unitCostPaise: 32000,
+        },
+      ],
+    });
+    expect(po.action).toBe('SAVE_DRAFT');
+
+    expect(() =>
+      goodsReceiptFormSchema.parse({
+        purchaseOrderId: '11111111-1111-4111-8111-111111111111',
+        items: [
+          {
+            purchaseOrderItemId: '22222222-2222-4222-8222-222222222222',
+            receivedQuantity: 5,
+            manufacturingDate: '2026-12-20',
+            expiryDate: '2026-12-10',
+          },
+        ],
+      })
+    ).toThrow();
+
+    const recipe = recipeFormSchema.parse({
+      menuItemId: '11111111-1111-4111-8111-111111111111',
+      recipeName: 'Paneer Tikka',
+      ingredients: [
+        {
+          inventoryItemId: '22222222-2222-4222-8222-222222222222',
+          scopeType: 'BASE',
+          quantity: 150,
+        },
+      ],
+    });
+    expect(recipe.yieldQuantity).toBe(1);
+
+    expect(
+      wastageFormSchema.parse({
+        inventoryItemId: '11111111-1111-4111-8111-111111111111',
+        quantity: 200,
+        reason: 'SPOILAGE',
+      }).alreadyConsumedInPrep
+    ).toBe(false);
+
+    expect(inventorySettingsFormSchema.parse({}).consumptionTrigger).toBe('ON_PREP_START');
+    expect(validateInventoryImageFile({ type: 'image/webp', size: 102400 }).valid).toBe(true);
+    expect(validateInventoryImageFile({ type: 'image/gif', size: 1024 }).valid).toBe(false);
   });
 });

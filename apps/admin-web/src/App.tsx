@@ -122,7 +122,15 @@ import {
   StaffActivityHistoryPage,
   StaffPerformanceOverviewPage,
 } from './pages/staff/StaffActivityPerformancePage';
+import { InventoryCommandCenterPage } from './pages/inventory/InventoryCommandCenterPage';
+import { IngredientStudioPage } from './pages/inventory/IngredientStudioPage';
+import { StockOperationsPage } from './pages/inventory/StockOperationsPage';
+import { BatchesExpiryPage } from './pages/inventory/BatchesExpiryPage';
+import { SuppliersPurchasingPage } from './pages/inventory/SuppliersPurchasingPage';
+import { RecipeCostingStudioPage } from './pages/inventory/RecipeCostingStudioPage';
+import { InventoryReportsPage } from './pages/inventory/InventoryReportsPage';
 import { useOrderMutations, useOrderStudioBundle } from './hooks/useOrderData';
+import { useSettingsBundle } from './hooks/useSettingsData';
 
 interface AdminNavItem extends NavItem {
   requiredPermission?: Permission;
@@ -134,10 +142,11 @@ const NAV_ITEMS: AdminNavItem[] = [
   { id: 'kitchen', label: 'Kitchen Display', icon: <ChefHat className="h-4 w-4" />, requiredPermission: 'kitchen.read', group: 'Command & Live Ops' },
   { id: 'table-floor', label: 'Table & Floor Studio', icon: <Table2 className="h-4 w-4" />, requiredPermission: 'table.read', group: 'Command & Live Ops' },
   { id: 'staff', label: 'Staff & Waiter Studio', icon: <UserCheck className="h-4 w-4" />, requiredPermission: 'staff.read', group: 'Command & Live Ops' },
+  { id: 'inventory', label: 'Inventory Studio', icon: <Boxes className="h-4 w-4" />, requiredPermission: 'inventory.read', group: 'Command & Live Ops' },
   { id: 'menu-studio', label: 'Menu Studio', icon: <UtensilsCrossed className="h-4 w-4" />, requiredPermission: 'menu.read', group: 'Catalog & Guest Experience' },
+  { id: 'recipes', label: 'Recipe & Cost Studio', icon: <ChefHat className="h-4 w-4" />, requiredPermission: 'inventory.recipes.manage', group: 'Catalog & Guest Experience' },
+  { id: 'suppliers', label: 'Suppliers & POs', icon: <Truck className="h-4 w-4" />, requiredPermission: 'inventory.purchases.manage', group: 'Catalog & Guest Experience' },
   { id: 'billing', label: 'Billing & UPI', icon: <Receipt className="h-4 w-4" />, requiredPermission: 'invoice.read', badge: 'Day 14', group: 'Upcoming Modules' },
-  { id: 'inventory', label: 'Inventory', icon: <Boxes className="h-4 w-4" />, requiredPermission: 'inventory.read', badge: 'Day 13', group: 'Upcoming Modules' },
-  { id: 'suppliers', label: 'Suppliers', icon: <Truck className="h-4 w-4" />, requiredPermission: 'inventory.read', badge: 'Day 13', group: 'Upcoming Modules' },
   { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" />, requiredPermission: 'expense.manage', badge: 'Day 15', group: 'Upcoming Modules' },
   { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" />, requiredPermission: 'invoice.read', badge: 'Day 15', group: 'Upcoming Modules' },
   { id: 'reports', label: 'Reports', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'report.read', badge: 'Day 15', group: 'Upcoming Modules' },
@@ -264,6 +273,46 @@ function useOrbitCommands(
               group: 'Quick Actions',
               icon: <Eye className="h-4 w-4" />,
               onSelect: () => navigate('/menu/preview'),
+            },
+          ]
+        : []),
+      ...(hasPermission(permissions, 'inventory.read')
+        ? [
+            {
+              id: 'quick-inventory-center',
+              label: 'Open Inventory Command Center',
+              group: 'Quick Actions',
+              icon: <Boxes className="h-4 w-4" />,
+              onSelect: () => navigate('/inventory'),
+            },
+            {
+              id: 'quick-inventory-ops',
+              label: 'Stock IN / OUT, Audits & Wastage',
+              group: 'Quick Actions',
+              icon: <Activity className="h-4 w-4" />,
+              onSelect: () => navigate('/inventory/operations'),
+            },
+          ]
+        : []),
+      ...(hasPermission(permissions, 'inventory.recipes.manage')
+        ? [
+            {
+              id: 'quick-recipe-studio',
+              label: 'Recipe & Food Cost Studio',
+              group: 'Quick Actions',
+              icon: <ChefHat className="h-4 w-4" />,
+              onSelect: () => navigate('/inventory/recipes'),
+            },
+          ]
+        : []),
+      ...(hasPermission(permissions, 'inventory.purchases.manage')
+        ? [
+            {
+              id: 'quick-purchasing',
+              label: 'Suppliers & Goods Receiving (GRN)',
+              group: 'Quick Actions',
+              icon: <Truck className="h-4 w-4" />,
+              onSelect: () => navigate('/inventory/purchasing'),
             },
           ]
         : []),
@@ -467,6 +516,18 @@ function AdminDashboard() {
       }
       if (id === 'staff') {
         navigate('/staff');
+        return;
+      }
+      if (id === 'inventory') {
+        navigate('/inventory');
+        return;
+      }
+      if (id === 'recipes') {
+        navigate('/inventory/recipes');
+        return;
+      }
+      if (id === 'suppliers') {
+        navigate('/inventory/purchasing');
         return;
       }
       setActiveNav(id);
@@ -860,6 +921,14 @@ function AdminDashboard() {
                       <UtensilsCrossed className="h-3.5 w-3.5 text-primary" />
                       <span>Menu Catalog</span>
                     </Button>
+                    <Button variant="outline" size="sm" className="justify-start" onClick={() => navigate('/inventory')}>
+                      <Boxes className="h-3.5 w-3.5 text-primary" />
+                      <span>Inventory Studio</span>
+                    </Button>
+                    <Button variant="outline" size="sm" className="justify-start" onClick={() => navigate('/inventory/recipes')}>
+                      <ChefHat className="h-3.5 w-3.5 text-orbit-ember" />
+                      <span>Recipe Costing</span>
+                    </Button>
                     <Button variant="outline" size="sm" className="justify-start" onClick={() => navigate('/menu/preview')}>
                       <Eye className="h-3.5 w-3.5 text-orbit-ember" />
                       <span>Guest Preview</span>
@@ -872,11 +941,11 @@ function AdminDashboard() {
                   description={
                     hasLiveData
                       ? 'Top dishes by ordered quantity in selected date range'
-                      : 'Inventory COGS & billing analytics unlock in Day 13–15'
+                      : 'Billing, tax filing & P&L ledgers unlock in Day 14–15'
                   }
                   badge={
                     !hasLiveData ? (
-                      <StatusBadge label="Day 13+ Analytics" tone="info" dot={false} />
+                      <StatusBadge label="Day 14–15 Analytics" tone="info" dot={false} />
                     ) : undefined
                   }
                 >
@@ -1131,9 +1200,16 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
           ? 'kitchen'
           : location.pathname.startsWith('/staff')
             ? 'staff'
-            : location.pathname === '/settings/appearance'
-              ? 'appearance'
-              : 'settings';
+            : location.pathname.startsWith('/inventory/purchasing') ||
+                location.pathname.startsWith('/inventory/suppliers')
+              ? 'suppliers'
+              : location.pathname.startsWith('/inventory/recipes')
+                ? 'recipes'
+                : location.pathname.startsWith('/inventory')
+                  ? 'inventory'
+                  : location.pathname === '/settings/appearance'
+                    ? 'appearance'
+                    : 'settings';
 
   const handleSelectNav = React.useCallback(
     (id: string) => {
@@ -1151,6 +1227,12 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
         navigate('/kitchen');
       } else if (id === 'staff') {
         navigate('/staff');
+      } else if (id === 'inventory') {
+        navigate('/inventory');
+      } else if (id === 'recipes') {
+        navigate('/inventory/recipes');
+      } else if (id === 'suppliers') {
+        navigate('/inventory/purchasing');
       } else {
         navigate('/dashboard');
       }
@@ -1283,7 +1365,7 @@ export default function App() {
       <Route
         path="/dashboard"
         element={
-          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER', 'INVENTORY_MANAGER']}>
             <AdminDashboard />
           </AuthorizedRoute>
         }
@@ -1301,7 +1383,7 @@ export default function App() {
       <Route
         path="/settings"
         element={
-          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER']}>
             <AdminSubpageShell>
               <SettingsStudioPage />
             </AdminSubpageShell>
@@ -1311,7 +1393,7 @@ export default function App() {
       <Route
         path="/settings/:section"
         element={
-          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER']}>
             <AdminSubpageShell>
               <SettingsStudioPage />
             </AdminSubpageShell>
@@ -1697,7 +1779,162 @@ export default function App() {
         }
       />
       <Route path="/staff/settings" element={<Navigate to="/settings/staff" replace />} />
+      <Route
+        path="/inventory"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER']}
+            requiredPermission="inventory.read"
+          >
+            <AdminSubpageShell>
+              <InventoryRouteContext>
+                {({ restaurantName, currency }) => (
+                  <InventoryCommandCenterPage
+                    restaurantName={restaurantName}
+                    currency={currency}
+                  />
+                )}
+              </InventoryRouteContext>
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/inventory/items"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER']}
+            requiredPermission="inventory.read"
+          >
+            <AdminSubpageShell>
+              <InventoryRouteContext>
+                {({ restaurantName, currency }) => (
+                  <IngredientStudioPage
+                    restaurantName={restaurantName}
+                    currency={currency}
+                  />
+                )}
+              </InventoryRouteContext>
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/inventory/operations"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER']}
+            requiredPermission="inventory.read"
+          >
+            <AdminSubpageShell>
+              <InventoryRouteContext>
+                {({ restaurantName, currency }) => (
+                  <StockOperationsPage
+                    restaurantName={restaurantName}
+                    currency={currency}
+                  />
+                )}
+              </InventoryRouteContext>
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/inventory/batches"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER']}
+            requiredPermission="inventory.read"
+          >
+            <AdminSubpageShell>
+              <InventoryRouteContext>
+                {({ restaurantName, currency }) => (
+                  <BatchesExpiryPage
+                    restaurantName={restaurantName}
+                    currency={currency}
+                  />
+                )}
+              </InventoryRouteContext>
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/inventory/purchasing"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER']}
+            requiredPermission="inventory.purchases.manage"
+          >
+            <AdminSubpageShell>
+              <InventoryRouteContext>
+                {({ restaurantName, currency }) => (
+                  <SuppliersPurchasingPage
+                    restaurantName={restaurantName}
+                    currency={currency}
+                  />
+                )}
+              </InventoryRouteContext>
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route path="/inventory/suppliers" element={<Navigate to="/inventory/purchasing" replace />} />
+      <Route
+        path="/inventory/recipes"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER']}
+            requiredPermission="inventory.recipes.manage"
+          >
+            <AdminSubpageShell>
+              <InventoryRouteContext>
+                {({ restaurantName, currency }) => (
+                  <RecipeCostingStudioPage
+                    restaurantName={restaurantName}
+                    currency={currency}
+                  />
+                )}
+              </InventoryRouteContext>
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/inventory/reports"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER']}
+            requiredPermission="inventory.reports.read"
+          >
+            <AdminSubpageShell>
+              <InventoryRouteContext>
+                {({ restaurantName, currency }) => (
+                  <InventoryReportsPage
+                    restaurantName={restaurantName}
+                    currency={currency}
+                  />
+                )}
+              </InventoryRouteContext>
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route path="/inventory/settings" element={<Navigate to="/settings/inventory" replace />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
+}
+
+function InventoryRouteContext({
+  children,
+}: {
+  children: (ctx: { restaurantName: string; currency: string }) => React.ReactNode;
+}) {
+  const { activeMembership } = useTenant();
+  const { data: settingsData } = useSettingsBundle();
+  const restaurantName =
+    settingsData?.restaurant.name ?? activeMembership?.restaurantName ?? 'RestroPilot Kitchen';
+  const currency = settingsData?.restaurant.currency ?? 'INR';
+  return <>{children({ restaurantName, currency })}</>;
 }

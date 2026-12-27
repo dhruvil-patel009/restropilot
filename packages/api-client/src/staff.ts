@@ -801,7 +801,7 @@ export async function correctStaffAttendanceRpc(
     p_restaurant_id: restaurantId,
     p_attendance_id: attendanceId,
     p_check_in_at: checkInAt,
-    p_check_out_at: checkOutAt,
+    p_check_out_at: checkOutAt ?? undefined,
     p_break_minutes: breakMinutes,
     p_reason: reason,
   });

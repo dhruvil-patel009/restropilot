@@ -111,7 +111,21 @@ export const SUBSCRIPTION_STATUSES = [
 
 export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
 
-export const STOCK_MOVEMENT_TYPES = ['IN', 'OUT', 'ADJUSTMENT', 'WASTAGE'] as const;
+export const STOCK_MOVEMENT_TYPES = [
+  'IN',
+  'OUT',
+  'ADJUSTMENT',
+  'WASTAGE',
+  'OPENING_STOCK',
+  'PURCHASE_RECEIPT',
+  'RECIPE_CONSUMPTION',
+  'SUPPLIER_RETURN',
+  'TRANSFER_OUT',
+  'TRANSFER_IN',
+  'REVERSAL',
+  'RESERVATION',
+  'RESERVATION_RELEASE',
+] as const;
 
 export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
 
@@ -451,3 +465,4 @@ export * from './customerMenu';
 export * from './ordering';
 export * from './kitchen';
 export * from './staff';
+export * from './inventory';

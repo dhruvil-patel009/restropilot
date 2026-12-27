@@ -398,3 +398,4 @@ export * from './customerMenu';
 export * from './ordering';
 export * from './kitchen';
 export * from './staff';
+export * from './inventory';

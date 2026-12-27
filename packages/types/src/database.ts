@@ -1,5 +1,3 @@
-﻿Γöé
-Γû▓  Ignoring supabase/config.toml because supabase/config.jsonc takes precedence. Delete the file you don't use.
 export type Json =
   | string
   | number
@@ -301,43 +299,485 @@ export type Database = {
           },
         ]
       }
-      inventory_items: {
+      goods_receipt_items: {
+        Row: {
+          base_quantity: number
+          batch_id: string | null
+          batch_number: string | null
+          created_at: string
+          expiry_date: string | null
+          goods_receipt_id: string
+          id: string
+          inventory_item_id: string
+          line_total_paise: number
+          location_id: string
+          manufacturing_date: string | null
+          purchase_order_item_id: string | null
+          received_quantity: number
+          restaurant_id: string
+          unit_cost_paise: number
+        }
+        ComputedFields: never
+        Insert: {
+          base_quantity: number
+          batch_id?: string | null
+          batch_number?: string | null
+          created_at?: string
+          expiry_date?: string | null
+          goods_receipt_id: string
+          id?: string
+          inventory_item_id: string
+          line_total_paise?: number
+          location_id: string
+          manufacturing_date?: string | null
+          purchase_order_item_id?: string | null
+          received_quantity: number
+          restaurant_id: string
+          unit_cost_paise?: number
+        }
+        Update: {
+          base_quantity?: number
+          batch_id?: string | null
+          batch_number?: string | null
+          created_at?: string
+          expiry_date?: string | null
+          goods_receipt_id?: string
+          id?: string
+          inventory_item_id?: string
+          line_total_paise?: number
+          location_id?: string
+          manufacturing_date?: string | null
+          purchase_order_item_id?: string | null
+          received_quantity?: number
+          restaurant_id?: string
+          unit_cost_paise?: number
+        }
+        Relationships: []
+      }
+      goods_receipts: {
         Row: {
           created_at: string
-          current_quantity: number
+          grn_number: string
+          id: string
+          idempotency_key: string | null
+          notes: string | null
+          purchase_order_id: string | null
+          received_at: string
+          received_by: string | null
+          restaurant_id: string
+          supplier_id: string
+          total_cost_paise: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          grn_number: string
+          id?: string
+          idempotency_key?: string | null
+          notes?: string | null
+          purchase_order_id?: string | null
+          received_at?: string
+          received_by?: string | null
+          restaurant_id: string
+          supplier_id: string
+          total_cost_paise?: number
+        }
+        Update: {
+          created_at?: string
+          grn_number?: string
+          id?: string
+          idempotency_key?: string | null
+          notes?: string | null
+          purchase_order_id?: string | null
+          received_at?: string
+          received_by?: string | null
+          restaurant_id?: string
+          supplier_id?: string
+          total_cost_paise?: number
+        }
+        Relationships: []
+      }
+      inventory_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          alert_type: Database["public"]["Enums"]["inventory_alert_type"]
+          batch_id: string | null
+          created_at: string
+          dedup_key: string
+          id: string
+          inventory_item_id: string | null
+          menu_item_id: string | null
+          message: string
+          purchase_order_id: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          restaurant_id: string
+          status: Database["public"]["Enums"]["inventory_alert_status"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type: Database["public"]["Enums"]["inventory_alert_type"]
+          batch_id?: string | null
+          created_at?: string
+          dedup_key: string
+          id?: string
+          inventory_item_id?: string | null
+          menu_item_id?: string | null
+          message: string
+          purchase_order_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["inventory_alert_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: Database["public"]["Enums"]["inventory_alert_type"]
+          batch_id?: string | null
+          created_at?: string
+          dedup_key?: string
+          id?: string
+          inventory_item_id?: string | null
+          menu_item_id?: string | null
+          message?: string
+          purchase_order_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["inventory_alert_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_batches: {
+        Row: {
+          batch_number: string
+          created_at: string
+          expiry_date: string | null
+          goods_receipt_id: string | null
+          id: string
+          inventory_item_id: string
+          location_id: string
+          manufacturing_date: string | null
+          notes: string | null
+          original_quantity: number
+          received_date: string
+          remaining_quantity: number
+          reserved_quantity: number
+          restaurant_id: string
+          status: Database["public"]["Enums"]["inventory_batch_status"]
+          supplier_id: string | null
+          unit_cost_paise: number
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          batch_number: string
+          created_at?: string
+          expiry_date?: string | null
+          goods_receipt_id?: string | null
+          id?: string
+          inventory_item_id: string
+          location_id: string
+          manufacturing_date?: string | null
+          notes?: string | null
+          original_quantity: number
+          received_date?: string
+          remaining_quantity: number
+          reserved_quantity?: number
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["inventory_batch_status"]
+          supplier_id?: string | null
+          unit_cost_paise?: number
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          batch_number?: string
+          created_at?: string
+          expiry_date?: string | null
+          goods_receipt_id?: string | null
+          id?: string
+          inventory_item_id?: string
+          location_id?: string
+          manufacturing_date?: string | null
+          notes?: string | null
+          original_quantity?: number
+          received_date?: string
+          remaining_quantity?: number
+          reserved_quantity?: number
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["inventory_batch_status"]
+          supplier_id?: string | null
+          unit_cost_paise?: number
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      inventory_categories: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          description: string | null
           id: string
           is_active: boolean
-          low_stock_threshold: number
+          item_type: Database["public"]["Enums"]["inventory_item_type"]
           name: string
           restaurant_id: string
-          sku: string
-          unit: string
+          slug: string
+          sort_order: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
-          current_quantity?: number
+          deleted_at?: string | null
+          description?: string | null
           id?: string
           is_active?: boolean
-          low_stock_threshold?: number
+          item_type?: Database["public"]["Enums"]["inventory_item_type"]
           name: string
           restaurant_id: string
-          sku: string
-          unit: string
+          slug: string
+          sort_order?: number
           updated_at?: string
         }
         Update: {
           created_at?: string
-          current_quantity?: number
+          deleted_at?: string | null
+          description?: string | null
           id?: string
           is_active?: boolean
-          low_stock_threshold?: number
+          item_type?: Database["public"]["Enums"]["inventory_item_type"]
           name?: string
           restaurant_id?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_consumptions: {
+        Row: {
+          batch_id: string | null
+          consumed_base_quantity: number
+          created_at: string
+          created_by: string | null
+          event_stage: string
+          id: string
+          idempotency_key: string
+          inventory_item_id: string
+          kitchen_ticket_item_id: string | null
+          location_id: string | null
+          menu_item_id: string
+          notes: string | null
+          order_id: string
+          order_item_id: string
+          recipe_id: string | null
+          recipe_version: number | null
+          required_base_quantity: number
+          restaurant_id: string
+          shortage_quantity: number
+          stock_movement_id: string | null
+          total_cost_paise_snapshot: number
+          unit_cost_paise_snapshot: number
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id?: string | null
+          consumed_base_quantity: number
+          created_at?: string
+          created_by?: string | null
+          event_stage: string
+          id?: string
+          idempotency_key: string
+          inventory_item_id: string
+          kitchen_ticket_item_id?: string | null
+          location_id?: string | null
+          menu_item_id: string
+          notes?: string | null
+          order_id: string
+          order_item_id: string
+          recipe_id?: string | null
+          recipe_version?: number | null
+          required_base_quantity: number
+          restaurant_id: string
+          shortage_quantity?: number
+          stock_movement_id?: string | null
+          total_cost_paise_snapshot?: number
+          unit_cost_paise_snapshot?: number
+        }
+        Update: {
+          batch_id?: string | null
+          consumed_base_quantity?: number
+          created_at?: string
+          created_by?: string | null
+          event_stage?: string
+          id?: string
+          idempotency_key?: string
+          inventory_item_id?: string
+          kitchen_ticket_item_id?: string | null
+          location_id?: string | null
+          menu_item_id?: string
+          notes?: string | null
+          order_id?: string
+          order_item_id?: string
+          recipe_id?: string | null
+          recipe_version?: number | null
+          required_base_quantity?: number
+          restaurant_id?: string
+          shortage_quantity?: number
+          stock_movement_id?: string | null
+          total_cost_paise_snapshot?: number
+          unit_cost_paise_snapshot?: number
+        }
+        Relationships: []
+      }
+      inventory_item_unit_conversions: {
+        Row: {
+          created_at: string
+          factor: number
+          from_unit_id: string
+          id: string
+          inventory_item_id: string
+          notes: string | null
+          restaurant_id: string
+          to_unit_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          factor: number
+          from_unit_id: string
+          id?: string
+          inventory_item_id: string
+          notes?: string | null
+          restaurant_id: string
+          to_unit_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          factor?: number
+          from_unit_id?: string
+          id?: string
+          inventory_item_id?: string
+          notes?: string | null
+          restaurant_id?: string
+          to_unit_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_items: {
+        Row: {
+          average_cost_paise: number
+          base_unit_id: string | null
+          category_id: string | null
+          created_at: string
+          current_quantity: number
+          current_unit_cost_paise: number
+          default_location_id: string | null
+          deleted_at: string | null
+          expiry_warning_days: number
+          id: string
+          image_path: string | null
+          is_active: boolean
+          item_type: Database["public"]["Enums"]["inventory_item_type"]
+          last_purchase_cost_paise: number
+          low_stock_threshold: number
+          max_stock_level: number | null
+          name: string
+          notes: string | null
+          preferred_supplier_id: string | null
+          purchase_to_base_factor: number
+          purchase_unit: string | null
+          purchase_unit_id: string | null
+          reserved_quantity: number
+          restaurant_id: string
+          sku: string
+          track_batches: boolean
+          track_expiry: boolean
+          unit: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          average_cost_paise?: number
+          base_unit_id?: string | null
+          category_id?: string | null
+          created_at?: string
+          current_quantity?: number
+          current_unit_cost_paise?: number
+          default_location_id?: string | null
+          deleted_at?: string | null
+          expiry_warning_days?: number
+          id?: string
+          image_path?: string | null
+          is_active?: boolean
+          item_type?: Database["public"]["Enums"]["inventory_item_type"]
+          last_purchase_cost_paise?: number
+          low_stock_threshold?: number
+          max_stock_level?: number | null
+          name: string
+          notes?: string | null
+          preferred_supplier_id?: string | null
+          purchase_to_base_factor?: number
+          purchase_unit?: string | null
+          purchase_unit_id?: string | null
+          reserved_quantity?: number
+          restaurant_id: string
+          sku: string
+          track_batches?: boolean
+          track_expiry?: boolean
+          unit: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          average_cost_paise?: number
+          base_unit_id?: string | null
+          category_id?: string | null
+          created_at?: string
+          current_quantity?: number
+          current_unit_cost_paise?: number
+          default_location_id?: string | null
+          deleted_at?: string | null
+          expiry_warning_days?: number
+          id?: string
+          image_path?: string | null
+          is_active?: boolean
+          item_type?: Database["public"]["Enums"]["inventory_item_type"]
+          last_purchase_cost_paise?: number
+          low_stock_threshold?: number
+          max_stock_level?: number | null
+          name?: string
+          notes?: string | null
+          preferred_supplier_id?: string | null
+          purchase_to_base_factor?: number
+          purchase_unit?: string | null
+          purchase_unit_id?: string | null
+          reserved_quantity?: number
+          restaurant_id?: string
           sku?: string
+          track_batches?: boolean
+          track_expiry?: boolean
           unit?: string
           updated_at?: string
+          version?: number
         }
         Relationships: [
           {
@@ -348,6 +788,355 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      inventory_locations: {
+        Row: {
+          code: string
+          created_at: string
+          deleted_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean
+          is_default: boolean
+          location_type: string
+          name: string
+          restaurant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          location_type?: string
+          name: string
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          location_type?: string
+          name?: string
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_settings: {
+        Row: {
+          auto_consumption_enabled: boolean
+          batch_tracking_default: boolean
+          consumption_trigger: Database["public"]["Enums"]["inventory_consumption_trigger"]
+          created_at: string
+          default_location_id: string | null
+          default_valuation_method: Database["public"]["Enums"]["inventory_valuation_method"]
+          expiry_warning_days: number
+          id: string
+          insufficient_stock_policy: Database["public"]["Enums"]["inventory_shortage_policy"]
+          low_stock_threshold_multiplier: number
+          notify_expiry_enabled: boolean
+          notify_low_stock_enabled: boolean
+          notify_unmapped_recipe_enabled: boolean
+          purchase_approval_required: boolean
+          reserve_stock_on_order_accept: boolean
+          restaurant_id: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          auto_consumption_enabled?: boolean
+          batch_tracking_default?: boolean
+          consumption_trigger?: Database["public"]["Enums"]["inventory_consumption_trigger"]
+          created_at?: string
+          default_location_id?: string | null
+          default_valuation_method?: Database["public"]["Enums"]["inventory_valuation_method"]
+          expiry_warning_days?: number
+          id?: string
+          insufficient_stock_policy?: Database["public"]["Enums"]["inventory_shortage_policy"]
+          low_stock_threshold_multiplier?: number
+          notify_expiry_enabled?: boolean
+          notify_low_stock_enabled?: boolean
+          notify_unmapped_recipe_enabled?: boolean
+          purchase_approval_required?: boolean
+          reserve_stock_on_order_accept?: boolean
+          restaurant_id: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          auto_consumption_enabled?: boolean
+          batch_tracking_default?: boolean
+          consumption_trigger?: Database["public"]["Enums"]["inventory_consumption_trigger"]
+          created_at?: string
+          default_location_id?: string | null
+          default_valuation_method?: Database["public"]["Enums"]["inventory_valuation_method"]
+          expiry_warning_days?: number
+          id?: string
+          insufficient_stock_policy?: Database["public"]["Enums"]["inventory_shortage_policy"]
+          low_stock_threshold_multiplier?: number
+          notify_expiry_enabled?: boolean
+          notify_low_stock_enabled?: boolean
+          notify_unmapped_recipe_enabled?: boolean
+          purchase_approval_required?: boolean
+          reserve_stock_on_order_accept?: boolean
+          restaurant_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      inventory_stock_balances: {
+        Row: {
+          id: string
+          inventory_item_id: string
+          location_id: string
+          on_hand_quantity: number
+          reserved_quantity: number
+          restaurant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          inventory_item_id: string
+          location_id: string
+          on_hand_quantity?: number
+          reserved_quantity?: number
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          inventory_item_id?: string
+          location_id?: string
+          on_hand_quantity?: number
+          reserved_quantity?: number
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_stock_count_items: {
+        Row: {
+          adjustment_reason: string | null
+          counted_quantity: number
+          expected_quantity: number
+          id: string
+          inventory_item_id: string
+          item_version_snapshot: number
+          restaurant_id: string
+          stock_count_id: string
+          stock_movement_id: string | null
+          unit_cost_paise_snapshot: number
+          updated_at: string
+          variance_quantity: number
+        }
+        ComputedFields: never
+        Insert: {
+          adjustment_reason?: string | null
+          counted_quantity?: number
+          expected_quantity?: number
+          id?: string
+          inventory_item_id: string
+          item_version_snapshot?: number
+          restaurant_id: string
+          stock_count_id: string
+          stock_movement_id?: string | null
+          unit_cost_paise_snapshot?: number
+          updated_at?: string
+          variance_quantity?: never
+        }
+        Update: {
+          adjustment_reason?: string | null
+          counted_quantity?: number
+          expected_quantity?: number
+          id?: string
+          inventory_item_id?: string
+          item_version_snapshot?: number
+          restaurant_id?: string
+          stock_count_id?: string
+          stock_movement_id?: string | null
+          unit_cost_paise_snapshot?: number
+          updated_at?: string
+          variance_quantity?: never
+        }
+        Relationships: []
+      }
+      inventory_stock_counts: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          count_number: string
+          created_at: string
+          id: string
+          location_id: string | null
+          notes: string | null
+          restaurant_id: string
+          started_at: string
+          started_by: string | null
+          status: Database["public"]["Enums"]["inventory_count_status"]
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          count_number: string
+          created_at?: string
+          id?: string
+          location_id?: string | null
+          notes?: string | null
+          restaurant_id: string
+          started_at?: string
+          started_by?: string | null
+          status?: Database["public"]["Enums"]["inventory_count_status"]
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          count_number?: string
+          created_at?: string
+          id?: string
+          location_id?: string | null
+          notes?: string | null
+          restaurant_id?: string
+          started_at?: string
+          started_by?: string | null
+          status?: Database["public"]["Enums"]["inventory_count_status"]
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_units: {
+        Row: {
+          base_unit_code: string
+          code: string
+          conversion_factor_to_base: number
+          created_at: string
+          id: string
+          is_active: boolean
+          is_base_unit: boolean
+          is_system: boolean
+          name: string
+          restaurant_id: string
+          symbol: string
+          unit_family: Database["public"]["Enums"]["inventory_unit_family"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_unit_code: string
+          code: string
+          conversion_factor_to_base?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_base_unit?: boolean
+          is_system?: boolean
+          name: string
+          restaurant_id: string
+          symbol: string
+          unit_family: Database["public"]["Enums"]["inventory_unit_family"]
+          updated_at?: string
+        }
+        Update: {
+          base_unit_code?: string
+          code?: string
+          conversion_factor_to_base?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_base_unit?: boolean
+          is_system?: boolean
+          name?: string
+          restaurant_id?: string
+          symbol?: string
+          unit_family?: Database["public"]["Enums"]["inventory_unit_family"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_wastage: {
+        Row: {
+          already_consumed_in_prep: boolean
+          base_quantity: number
+          batch_id: string | null
+          created_at: string
+          estimated_cost_paise: number
+          id: string
+          inventory_item_id: string
+          location_id: string | null
+          notes: string | null
+          order_id: string | null
+          quantity: number
+          reason: Database["public"]["Enums"]["inventory_wastage_reason"]
+          recorded_at: string
+          recorded_by: string | null
+          restaurant_id: string
+          stock_movement_id: string | null
+          unit_code: string
+          unit_cost_paise_snapshot: number
+        }
+        ComputedFields: never
+        Insert: {
+          already_consumed_in_prep?: boolean
+          base_quantity: number
+          batch_id?: string | null
+          created_at?: string
+          estimated_cost_paise?: number
+          id?: string
+          inventory_item_id: string
+          location_id?: string | null
+          notes?: string | null
+          order_id?: string | null
+          quantity: number
+          reason: Database["public"]["Enums"]["inventory_wastage_reason"]
+          recorded_at?: string
+          recorded_by?: string | null
+          restaurant_id: string
+          stock_movement_id?: string | null
+          unit_code: string
+          unit_cost_paise_snapshot?: number
+        }
+        Update: {
+          already_consumed_in_prep?: boolean
+          base_quantity?: number
+          batch_id?: string | null
+          created_at?: string
+          estimated_cost_paise?: number
+          id?: string
+          inventory_item_id?: string
+          location_id?: string | null
+          notes?: string | null
+          order_id?: string | null
+          quantity?: number
+          reason?: Database["public"]["Enums"]["inventory_wastage_reason"]
+          recorded_at?: string
+          recorded_by?: string | null
+          restaurant_id?: string
+          stock_movement_id?: string | null
+          unit_code?: string
+          unit_cost_paise_snapshot?: number
+        }
+        Relationships: []
       }
       invoice_items: {
         Row: {
@@ -1839,23 +2628,32 @@ export type Database = {
       }
       order_counters: {
         Row: {
+          last_count_seq: number
+          last_grn_seq: number
           last_kot_seq: number
           last_order_seq: number
+          last_po_seq: number
           last_session_seq: number
           restaurant_id: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          last_count_seq?: number
+          last_grn_seq?: number
           last_kot_seq?: number
           last_order_seq?: number
+          last_po_seq?: number
           last_session_seq?: number
           restaurant_id: string
           updated_at?: string
         }
         Update: {
+          last_count_seq?: number
+          last_grn_seq?: number
           last_kot_seq?: number
           last_order_seq?: number
+          last_po_seq?: number
           last_session_seq?: number
           restaurant_id?: string
           updated_at?: string
@@ -2569,6 +3367,137 @@ export type Database = {
           },
         ]
       }
+      purchase_order_items: {
+        Row: {
+          base_conversion_factor: number
+          created_at: string
+          id: string
+          inventory_item_id: string
+          line_total_paise: number
+          notes: string | null
+          ordered_quantity: number
+          purchase_order_id: string
+          purchase_unit_code: string
+          received_quantity: number
+          restaurant_id: string
+          tax_rate_bps: number
+          unit_cost_paise: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_conversion_factor?: number
+          created_at?: string
+          id?: string
+          inventory_item_id: string
+          line_total_paise?: number
+          notes?: string | null
+          ordered_quantity: number
+          purchase_order_id: string
+          purchase_unit_code: string
+          received_quantity?: number
+          restaurant_id: string
+          tax_rate_bps?: number
+          unit_cost_paise?: number
+          updated_at?: string
+        }
+        Update: {
+          base_conversion_factor?: number
+          created_at?: string
+          id?: string
+          inventory_item_id?: string
+          line_total_paise?: number
+          notes?: string | null
+          ordered_quantity?: number
+          purchase_order_id?: string
+          purchase_unit_code?: string
+          received_quantity?: number
+          restaurant_id?: string
+          tax_rate_bps?: number
+          unit_cost_paise?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      purchase_orders: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          destination_location_id: string | null
+          expected_delivery_date: string | null
+          id: string
+          notes: string | null
+          ordered_at: string | null
+          po_number: string
+          received_at: string | null
+          restaurant_id: string
+          status: Database["public"]["Enums"]["purchase_order_status"]
+          subtotal_paise: number
+          supplier_id: string
+          tax_paise: number
+          total_paise: number
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          destination_location_id?: string | null
+          expected_delivery_date?: string | null
+          id?: string
+          notes?: string | null
+          ordered_at?: string | null
+          po_number: string
+          received_at?: string | null
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["purchase_order_status"]
+          subtotal_paise?: number
+          supplier_id: string
+          tax_paise?: number
+          total_paise?: number
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          destination_location_id?: string | null
+          expected_delivery_date?: string | null
+          id?: string
+          notes?: string | null
+          ordered_at?: string | null
+          po_number?: string
+          received_at?: string | null
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["purchase_order_status"]
+          subtotal_paise?: number
+          supplier_id?: string
+          tax_paise?: number
+          total_paise?: number
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       purchases: {
         Row: {
           created_at: string
@@ -2685,6 +3614,122 @@ export type Database = {
           request_count?: number
           scope?: string
           window_start?: string
+        }
+        Relationships: []
+      }
+      recipe_ingredients: {
+        Row: {
+          addon_id: string | null
+          conversion_factor_to_base: number
+          created_at: string
+          id: string
+          inventory_item_id: string
+          notes: string | null
+          override_mode: string
+          quantity: number
+          recipe_id: string
+          replaces_inventory_item_id: string | null
+          restaurant_id: string
+          scope_type: string
+          sort_order: number
+          unit_code: string
+          unit_id: string | null
+          variant_id: string | null
+          wastage_factor_pct: number
+        }
+        ComputedFields: never
+        Insert: {
+          addon_id?: string | null
+          conversion_factor_to_base?: number
+          created_at?: string
+          id?: string
+          inventory_item_id: string
+          notes?: string | null
+          override_mode?: string
+          quantity: number
+          recipe_id: string
+          replaces_inventory_item_id?: string | null
+          restaurant_id: string
+          scope_type?: string
+          sort_order?: number
+          unit_code: string
+          unit_id?: string | null
+          variant_id?: string | null
+          wastage_factor_pct?: number
+        }
+        Update: {
+          addon_id?: string | null
+          conversion_factor_to_base?: number
+          created_at?: string
+          id?: string
+          inventory_item_id?: string
+          notes?: string | null
+          override_mode?: string
+          quantity?: number
+          recipe_id?: string
+          replaces_inventory_item_id?: string | null
+          restaurant_id?: string
+          scope_type?: string
+          sort_order?: number
+          unit_code?: string
+          unit_id?: string | null
+          variant_id?: string | null
+          wastage_factor_pct?: number
+        }
+        Relationships: []
+      }
+      recipes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          estimated_cost_paise: number
+          expected_prep_minutes: number | null
+          id: string
+          is_active: boolean
+          menu_item_id: string
+          preparation_notes: string | null
+          recipe_name: string
+          restaurant_id: string
+          updated_at: string
+          version_number: number
+          yield_quantity: number
+          yield_unit: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          estimated_cost_paise?: number
+          expected_prep_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          menu_item_id: string
+          preparation_notes?: string | null
+          recipe_name: string
+          restaurant_id: string
+          updated_at?: string
+          version_number?: number
+          yield_quantity?: number
+          yield_unit?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          estimated_cost_paise?: number
+          expected_prep_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          menu_item_id?: string
+          preparation_notes?: string | null
+          recipe_name?: string
+          restaurant_id?: string
+          updated_at?: string
+          version_number?: number
+          yield_quantity?: number
+          yield_unit?: string
         }
         Relationships: []
       }
@@ -4151,37 +5196,73 @@ export type Database = {
       stock_movements: {
         Row: {
           balance_after: number
+          batch_id: string | null
           created_at: string
           id: string
+          idempotency_key: string | null
           inventory_item_id: string
+          location_id: string | null
           movement_type: Database["public"]["Enums"]["stock_movement_type"]
+          notes: string | null
+          original_quantity: number | null
+          previous_balance: number | null
           quantity_delta: number
           reason: string | null
           recorded_by: string | null
+          reference_id: string | null
+          reference_type: string | null
           restaurant_id: string
+          target_location_id: string | null
+          total_cost_paise: number | null
+          unit_code: string | null
+          unit_cost_paise: number | null
         }
         ComputedFields: never
         Insert: {
           balance_after: number
+          batch_id?: string | null
           created_at?: string
           id?: string
+          idempotency_key?: string | null
           inventory_item_id: string
+          location_id?: string | null
           movement_type: Database["public"]["Enums"]["stock_movement_type"]
+          notes?: string | null
+          original_quantity?: number | null
+          previous_balance?: number | null
           quantity_delta: number
           reason?: string | null
           recorded_by?: string | null
+          reference_id?: string | null
+          reference_type?: string | null
           restaurant_id: string
+          target_location_id?: string | null
+          total_cost_paise?: number | null
+          unit_code?: string | null
+          unit_cost_paise?: number | null
         }
         Update: {
           balance_after?: number
+          batch_id?: string | null
           created_at?: string
           id?: string
+          idempotency_key?: string | null
           inventory_item_id?: string
+          location_id?: string | null
           movement_type?: Database["public"]["Enums"]["stock_movement_type"]
+          notes?: string | null
+          original_quantity?: number | null
+          previous_balance?: number | null
           quantity_delta?: number
           reason?: string | null
           recorded_by?: string | null
+          reference_id?: string | null
+          reference_type?: string | null
           restaurant_id?: string
+          target_location_id?: string | null
+          total_cost_paise?: number | null
+          unit_code?: string | null
+          unit_cost_paise?: number | null
         }
         Relationships: [
           {
@@ -4394,37 +5475,58 @@ export type Database = {
       }
       suppliers: {
         Row: {
+          address: string | null
           contact_name: string | null
           created_at: string
+          deleted_at: string | null
           email: string | null
+          gstin: string | null
           id: string
           is_active: boolean
+          lead_time_days: number | null
           name: string
+          notes: string | null
+          payment_terms: string | null
           phone: string | null
           restaurant_id: string
+          supplied_categories: string[]
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          address?: string | null
           contact_name?: string | null
           created_at?: string
+          deleted_at?: string | null
           email?: string | null
+          gstin?: string | null
           id?: string
           is_active?: boolean
+          lead_time_days?: number | null
           name: string
+          notes?: string | null
+          payment_terms?: string | null
           phone?: string | null
           restaurant_id: string
+          supplied_categories?: string[]
           updated_at?: string
         }
         Update: {
+          address?: string | null
           contact_name?: string | null
           created_at?: string
+          deleted_at?: string | null
           email?: string | null
+          gstin?: string | null
           id?: string
           is_active?: boolean
+          lead_time_days?: number | null
           name?: string
+          notes?: string | null
+          payment_terms?: string | null
           phone?: string | null
           restaurant_id?: string
+          supplied_categories?: string[]
           updated_at?: string
         }
         Relationships: [
@@ -5833,6 +6935,177 @@ export type Database = {
         }
         Returns: Json
       }
+      adjust_inventory_stock_signed: {
+        Args: {
+          p_idempotency_key?: string
+          p_inventory_item_id: string
+          p_location_id?: string
+          p_reason?: string
+          p_restaurant_id: string
+          p_signed_delta: number
+        }
+        Returns: Json
+      }
+      approve_inventory_stock_count: {
+        Args: {
+          p_action?: string
+          p_restaurant_id: string
+          p_stock_count_id: string
+        }
+        Returns: Json
+      }
+      archive_or_restore_inventory_item: {
+        Args: {
+          p_action: string
+          p_item_id: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      create_inventory_stock_count: {
+        Args: {
+          p_items?: Json
+          p_location_id?: string
+          p_notes?: string
+          p_restaurant_id: string
+          p_submit_for_approval?: boolean
+        }
+        Returns: Json
+      }
+      quarantine_or_restore_batch: {
+        Args: {
+          p_action: string
+          p_batch_id: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      receive_purchase_order_goods: {
+        Args: {
+          p_idempotency_key?: string
+          p_items: Json
+          p_notes?: string
+          p_purchase_order_id: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      record_inventory_wastage: {
+        Args: {
+          p_already_consumed_in_prep?: boolean
+          p_batch_id?: string
+          p_idempotency_key?: string
+          p_inventory_item_id: string
+          p_location_id?: string
+          p_notes?: string
+          p_order_id?: string
+          p_quantity: number
+          p_reason: Database["public"]["Enums"]["inventory_wastage_reason"]
+          p_restaurant_id: string
+          p_unit_id?: string
+        }
+        Returns: Json
+      }
+      record_manual_stock_movement: {
+        Args: {
+          p_batch_id?: string
+          p_idempotency_key?: string
+          p_inventory_item_id: string
+          p_location_id?: string
+          p_movement_type: Database["public"]["Enums"]["stock_movement_type"]
+          p_quantity: number
+          p_reason?: string
+          p_restaurant_id: string
+          p_unit_cost_paise?: number
+          p_unit_id?: string
+        }
+        Returns: Json
+      }
+      retry_pending_order_consumption: {
+        Args: {
+          p_order_id: string
+          p_order_item_id: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      reverse_order_consumption: {
+        Args: {
+          p_consumption_id: string
+          p_idempotency_key?: string
+          p_reason: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      sync_inventory_batch_statuses: {
+        Args: { p_restaurant_id: string }
+        Returns: Json
+      }
+      transfer_inventory_stock: {
+        Args: {
+          p_from_location_id: string
+          p_idempotency_key?: string
+          p_inventory_item_id: string
+          p_quantity: number
+          p_reason?: string
+          p_restaurant_id: string
+          p_to_location_id: string
+          p_unit_id?: string
+        }
+        Returns: Json
+      }
+      update_inventory_alert_status: {
+        Args: {
+          p_alert_id: string
+          p_restaurant_id: string
+          p_status: Database["public"]["Enums"]["inventory_alert_status"]
+        }
+        Returns: Json
+      }
+      update_inventory_settings: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_inventory_category: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_inventory_item: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_inventory_item_conversion: {
+        Args: {
+          p_factor: number
+          p_from_unit_id: string
+          p_inventory_item_id: string
+          p_notes?: string
+          p_restaurant_id: string
+          p_to_unit_id: string
+        }
+        Returns: Json
+      }
+      upsert_inventory_location: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_inventory_unit: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_purchase_order: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_recipe_version: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_supplier: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       assignment_role_type: "PRIMARY" | "BACKUP"
@@ -5924,8 +7197,69 @@ export type Database = {
         | "CASHIER"
         | "INVENTORY"
         | "SUPPORT"
+      inventory_alert_status: "OPEN" | "ACKNOWLEDGED" | "RESOLVED"
+      inventory_alert_type:
+        | "LOW_STOCK"
+        | "OUT_OF_STOCK"
+        | "EXPIRING_SOON"
+        | "EXPIRED_BATCH"
+        | "PENDING_DELIVERY"
+        | "STOCK_DISCREPANCY"
+        | "UNMAPPED_RECIPE"
+      inventory_batch_status:
+        | "AVAILABLE"
+        | "EXPIRING_SOON"
+        | "EXPIRED"
+        | "QUARANTINED"
+        | "DEPLETED"
+      inventory_consumption_trigger: "ON_PREP_START" | "ON_ORDER_ACCEPT"
+      inventory_count_status:
+        | "DRAFT"
+        | "IN_PROGRESS"
+        | "PENDING_APPROVAL"
+        | "APPROVED"
+        | "CANCELLED"
+      inventory_item_type:
+        | "INGREDIENT"
+        | "BEVERAGE"
+        | "PACKAGING"
+        | "CLEANING"
+        | "SUPPLY"
+      inventory_shortage_policy:
+        | "ALLOW_SHORTAGE_WARNING"
+        | "DEDUCT_AVAILABLE_ONLY"
+        | "STRICT_BLOCK"
+      inventory_unit_family: "WEIGHT" | "VOLUME" | "COUNT"
+      inventory_valuation_method: "WEIGHTED_AVERAGE" | "FIFO" | "FEFO"
+      inventory_wastage_reason:
+        | "EXPIRED"
+        | "DAMAGED"
+        | "SPOILAGE"
+        | "PREP_WASTE"
+        | "CANCELLED_FOOD"
+        | "DISCREPANCY"
+        | "OTHER"
+      purchase_order_status:
+        | "DRAFT"
+        | "ORDERED"
+        | "PARTIALLY_RECEIVED"
+        | "RECEIVED"
+        | "CANCELLED"
       staff_employment_status: "ACTIVE" | "INACTIVE" | "ON_LEAVE" | "TERMINATED"
-      stock_movement_type: "IN" | "OUT" | "ADJUSTMENT" | "WASTAGE"
+      stock_movement_type:
+        | "IN"
+        | "OUT"
+        | "ADJUSTMENT"
+        | "WASTAGE"
+        | "OPENING_STOCK"
+        | "PURCHASE_RECEIPT"
+        | "RECIPE_CONSUMPTION"
+        | "SUPPLIER_RETURN"
+        | "TRANSFER_OUT"
+        | "TRANSFER_IN"
+        | "REVERSAL"
+        | "RESERVATION"
+        | "RESERVATION_RELEASE"
       subscription_status:
         | "TRIALING"
         | "ACTIVE"
@@ -6185,8 +7519,77 @@ export const Constants = {
         "INVENTORY",
         "SUPPORT",
       ],
+      inventory_alert_status: ["OPEN", "ACKNOWLEDGED", "RESOLVED"],
+      inventory_alert_type: [
+        "LOW_STOCK",
+        "OUT_OF_STOCK",
+        "EXPIRING_SOON",
+        "EXPIRED_BATCH",
+        "PENDING_DELIVERY",
+        "STOCK_DISCREPANCY",
+        "UNMAPPED_RECIPE",
+      ],
+      inventory_batch_status: [
+        "AVAILABLE",
+        "EXPIRING_SOON",
+        "EXPIRED",
+        "QUARANTINED",
+        "DEPLETED",
+      ],
+      inventory_consumption_trigger: ["ON_PREP_START", "ON_ORDER_ACCEPT"],
+      inventory_count_status: [
+        "DRAFT",
+        "IN_PROGRESS",
+        "PENDING_APPROVAL",
+        "APPROVED",
+        "CANCELLED",
+      ],
+      inventory_item_type: [
+        "INGREDIENT",
+        "BEVERAGE",
+        "PACKAGING",
+        "CLEANING",
+        "SUPPLY",
+      ],
+      inventory_shortage_policy: [
+        "ALLOW_SHORTAGE_WARNING",
+        "DEDUCT_AVAILABLE_ONLY",
+        "STRICT_BLOCK",
+      ],
+      inventory_unit_family: ["WEIGHT", "VOLUME", "COUNT"],
+      inventory_valuation_method: ["WEIGHTED_AVERAGE", "FIFO", "FEFO"],
+      inventory_wastage_reason: [
+        "EXPIRED",
+        "DAMAGED",
+        "SPOILAGE",
+        "PREP_WASTE",
+        "CANCELLED_FOOD",
+        "DISCREPANCY",
+        "OTHER",
+      ],
+      purchase_order_status: [
+        "DRAFT",
+        "ORDERED",
+        "PARTIALLY_RECEIVED",
+        "RECEIVED",
+        "CANCELLED",
+      ],
       staff_employment_status: ["ACTIVE", "INACTIVE", "ON_LEAVE", "TERMINATED"],
-      stock_movement_type: ["IN", "OUT", "ADJUSTMENT", "WASTAGE"],
+      stock_movement_type: [
+        "IN",
+        "OUT",
+        "ADJUSTMENT",
+        "WASTAGE",
+        "OPENING_STOCK",
+        "PURCHASE_RECEIPT",
+        "RECIPE_CONSUMPTION",
+        "SUPPLIER_RETURN",
+        "TRANSFER_OUT",
+        "TRANSFER_IN",
+        "REVERSAL",
+        "RESERVATION",
+        "RESERVATION_RELEASE",
+      ],
       subscription_status: [
         "TRIALING",
         "ACTIVE",

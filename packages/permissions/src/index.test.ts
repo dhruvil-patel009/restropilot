@@ -87,4 +87,26 @@ describe('@restropilot/permissions role-permission matrix', () => {
     expect(ROLE_PERMISSION_MATRIX.INVENTORY_MANAGER).toContain('inventory.manage');
     expect(ROLE_PERMISSION_MATRIX.INVENTORY_MANAGER).not.toContain('staff.manage');
   });
+
+  it('enforces Day 13 Inventory, Recipe Costing, Purchasing, Audit & Report RBAC boundaries', () => {
+    for (const privileged of ['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER'] as const) {
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.adjust');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.suppliers.manage');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.purchases.manage');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.recipes.manage');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.costing.read');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.audit.manage');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.reports.read');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.settings.manage');
+    }
+
+    for (const restricted of ['WAITER', 'KITCHEN_STAFF', 'CASHIER', 'CUSTOMER'] as const) {
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.costing.read');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.suppliers.manage');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.purchases.manage');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.adjust');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.reports.read');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.settings.manage');
+    }
+  });
 });

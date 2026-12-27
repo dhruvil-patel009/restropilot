@@ -6,6 +6,7 @@ import {
   saveBrandingSettings,
   saveBusinessProfile,
   saveCustomerMenuSettings,
+  saveInventorySettings,
   saveInvoiceSettings,
   saveKitchenSettings,
   saveNotificationSettings,
@@ -122,6 +123,18 @@ export function useSettingsMutations() {
           invalidate(),
           qc.invalidateQueries({
             queryKey: ['staff-command'],
+          }),
+        ]);
+      },
+    }),
+    saveInventorySettings: useMutation({
+      mutationFn: (payload: Parameters<typeof saveInventorySettings>[1]) =>
+        saveInventorySettings(activeRestaurantId!, payload),
+      onSuccess: async () => {
+        await Promise.all([
+          invalidate(),
+          qc.invalidateQueries({
+            queryKey: ['inventory-studio'],
           }),
         ]);
       },

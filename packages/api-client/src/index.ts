@@ -40,3 +40,4 @@ export function createRestroPilotSupabaseClient(
 
 export * from './kitchen';
 export * from './staff';
+export * from './inventory';

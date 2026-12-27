@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LayoutDashboard } from 'lucide-react';
 import {
   AppShell,
+  BatchExpiryCard,
+  BatchStatusBadge,
   BentoCard,
   BentoGrid,
   BottomSheet,
@@ -19,6 +21,7 @@ import {
   FoodMenuCard,
   FoodDeliveryQueueCard,
   FoodReadyBoardView,
+  IngredientCard,
   KitchenLiveTimer,
   KitchenTicketCard,
   KotPrintPreview,
@@ -33,6 +36,7 @@ import {
   OrderTicket,
   PageHeader,
   QrCodeCardPreview,
+  RecipeCostSummaryCard,
   ResponsiveModal,
   SearchInput,
   SegmentedControl,
@@ -43,6 +47,8 @@ import {
   StaffAvailabilityBadge,
   StaffProfileCard,
   StatCard,
+  StockHealthBadge,
+  StockHealthBar,
   StatusBadge,
   TableFloorCard,
   TableShapeVisual,
@@ -663,5 +669,115 @@ describe('@restropilot/ui Emerald Command Center components', () => {
       screen.getByRole('button', { name: /Assign shift to Aarav Patel on 2026-12-26/i })
     );
     expect(onQuickAssign).toHaveBeenCalledWith('u-1', '2026-12-26');
+  });
+
+  it('renders Day 13 Inventory badges, health bar, ingredient card, recipe costing & batch expiry cards', () => {
+    const onQuickMove = vi.fn();
+    const onQuarantineToggle = vi.fn();
+    render(
+      <div>
+        <StockHealthBadge currentQuantity={4} lowStockThreshold={5} />
+        <BatchStatusBadge status="EXPIRING_SOON" />
+        <StockHealthBar currentQuantity={8} reservedQuantity={2} lowStockThreshold={5} maxStockLevel={20} unitCode="kg" />
+        <IngredientCard
+          item={{
+            id: 'ing-1',
+            restaurantId: 'rest-1',
+            sku: 'TOM-01',
+            name: 'Roma Tomatoes',
+            categoryId: null,
+            itemType: 'INGREDIENT',
+            imagePath: null,
+            unit: 'kg',
+            baseUnitId: null,
+            purchaseUnitId: null,
+            purchaseUnit: 'kg',
+            purchaseToBaseFactor: 1,
+            currentQuantity: 8,
+            reservedQuantity: 2,
+            availableQuantity: 6,
+            lowStockThreshold: 5,
+            maxStockLevel: 20,
+            preferredSupplierId: null,
+            defaultLocationId: null,
+            trackBatches: true,
+            trackExpiry: true,
+            expiryWarningDays: 5,
+            currentUnitCostPaise: 4500,
+            averageCostPaise: 4500,
+            lastPurchaseCostPaise: 4500,
+            estimatedValuationPaise: 36000,
+            notes: null,
+            isActive: true,
+            deletedAt: null,
+            version: 1,
+            createdAt: '2026-12-27T00:00:00Z',
+            updatedAt: '2026-12-27T00:00:00Z',
+          }}
+          categoryName="Vegetables"
+          canManage
+          onQuickMove={onQuickMove}
+        />
+        <RecipeCostSummaryCard
+          menuItemName="Paneer Tikka"
+          sellingPricePaise={28000}
+          taxRateBps={500}
+          costBreakdown={{
+            recipeId: 'rec-1',
+            yieldQuantity: 1,
+            totalBatchCostPaise: 7000,
+            costPerServingPaise: 7000,
+            lines: [
+              {
+                inventoryItemId: 'ing-1',
+                ingredientName: 'Roma Tomatoes',
+                baseUnitCode: 'kg',
+                scopeType: 'BASE',
+                grossBaseQuantity: 0.2,
+                wastageAdjustedBaseQuantity: 0.22,
+                unitCostPaise: 4500,
+                lineCostPaise: 990,
+              },
+            ],
+          }}
+        />
+        <BatchExpiryCard
+          batch={{
+            id: 'bat-1',
+            restaurantId: 'rest-1',
+            inventoryItemId: 'ing-1',
+            locationId: 'loc-1',
+            supplierId: null,
+            goodsReceiptId: null,
+            batchNumber: 'LOT-2026-12',
+            manufacturingDate: '2026-12-20',
+            receivedDate: '2026-12-21',
+            expiryDate: '2026-12-29',
+            originalQuantity: 10,
+            remainingQuantity: 8,
+            reservedQuantity: 0,
+            unitCostPaise: 4500,
+            status: 'EXPIRING_SOON',
+            notes: null,
+            version: 1,
+            createdAt: '2026-12-21T00:00:00Z',
+            updatedAt: '2026-12-21T00:00:00Z',
+          }}
+          ingredientName="Roma Tomatoes"
+          unitCode="kg"
+          canManage
+          onQuarantineToggle={onQuarantineToggle}
+        />
+      </div>
+    );
+
+    expect(screen.getByText('Low Stock')).toBeInTheDocument();
+    expect(screen.getAllByText('Expiring Soon').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('Roma Tomatoes').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/Ingredient gross margin reflects recipe ingredient cost only/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Stock IN/OUT' }));
+    expect(onQuickMove).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Quarantine Batch' }));
+    expect(onQuarantineToggle).toHaveBeenCalled();
   });
 });
