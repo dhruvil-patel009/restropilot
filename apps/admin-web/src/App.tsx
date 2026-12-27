@@ -129,6 +129,16 @@ import { BatchesExpiryPage } from './pages/inventory/BatchesExpiryPage';
 import { SuppliersPurchasingPage } from './pages/inventory/SuppliersPurchasingPage';
 import { RecipeCostingStudioPage } from './pages/inventory/RecipeCostingStudioPage';
 import { InventoryReportsPage } from './pages/inventory/InventoryReportsPage';
+import { BillingCommandCenterPage } from './pages/billing/BillingCommandCenterPage';
+import { SmartPosWorkspacePage } from './pages/billing/SmartPosWorkspacePage';
+import { TableBillingPage } from './pages/billing/TableBillingPage';
+import { InvoiceWorkspacePage } from './pages/billing/InvoiceWorkspacePage';
+import { CashRegisterPage } from './pages/billing/CashRegisterPage';
+import { RefundsCreditNotesPage } from './pages/billing/RefundsCreditNotesPage';
+import {
+  BillingReportsPage,
+  CustomersBillingPage,
+} from './pages/billing/BillingCustomersReportsPage';
 import { useOrderMutations, useOrderStudioBundle } from './hooks/useOrderData';
 import { useSettingsBundle } from './hooks/useSettingsData';
 
@@ -143,13 +153,13 @@ const NAV_ITEMS: AdminNavItem[] = [
   { id: 'table-floor', label: 'Table & Floor Studio', icon: <Table2 className="h-4 w-4" />, requiredPermission: 'table.read', group: 'Command & Live Ops' },
   { id: 'staff', label: 'Staff & Waiter Studio', icon: <UserCheck className="h-4 w-4" />, requiredPermission: 'staff.read', group: 'Command & Live Ops' },
   { id: 'inventory', label: 'Inventory Studio', icon: <Boxes className="h-4 w-4" />, requiredPermission: 'inventory.read', group: 'Command & Live Ops' },
+  { id: 'billing', label: 'Billing & Smart POS', icon: <Receipt className="h-4 w-4" />, requiredPermission: 'invoice.read', group: 'Command & Live Ops' },
   { id: 'menu-studio', label: 'Menu Studio', icon: <UtensilsCrossed className="h-4 w-4" />, requiredPermission: 'menu.read', group: 'Catalog & Guest Experience' },
   { id: 'recipes', label: 'Recipe & Cost Studio', icon: <ChefHat className="h-4 w-4" />, requiredPermission: 'inventory.recipes.manage', group: 'Catalog & Guest Experience' },
   { id: 'suppliers', label: 'Suppliers & POs', icon: <Truck className="h-4 w-4" />, requiredPermission: 'inventory.purchases.manage', group: 'Catalog & Guest Experience' },
-  { id: 'billing', label: 'Billing & UPI', icon: <Receipt className="h-4 w-4" />, requiredPermission: 'invoice.read', badge: 'Day 14', group: 'Upcoming Modules' },
+  { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" />, requiredPermission: 'customer.read', group: 'Catalog & Guest Experience' },
+  { id: 'reports', label: 'Billing Reports', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'billing.reports.read', group: 'Catalog & Guest Experience' },
   { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" />, requiredPermission: 'expense.manage', badge: 'Day 15', group: 'Upcoming Modules' },
-  { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" />, requiredPermission: 'invoice.read', badge: 'Day 15', group: 'Upcoming Modules' },
-  { id: 'reports', label: 'Reports', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'report.read', badge: 'Day 15', group: 'Upcoming Modules' },
   { id: 'settings', label: 'Business Studio', icon: <Settings className="h-4 w-4" />, requiredPermission: 'restaurant.update', group: 'Configuration' },
   { id: 'appearance', label: 'Orbit Appearance', icon: <Palette className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Configuration' },
 ];
@@ -172,6 +182,48 @@ function useOrbitCommands(
     }));
 
     const quickCommands: CommandItem[] = [
+      ...(hasPermission(permissions, 'invoice.read')
+        ? [
+            {
+              id: 'quick-billing-hub',
+              label: 'Open Billing & UPI Command Center',
+              group: 'Quick Actions',
+              icon: <Receipt className="h-4 w-4" />,
+              shortcut: 'BIL',
+              onSelect: () => navigate('/billing'),
+            },
+          ]
+        : []),
+      ...(hasPermission(permissions, 'invoice.create')
+        ? [
+            {
+              id: 'quick-smart-pos',
+              label: 'Open Smart Touchscreen POS',
+              group: 'Quick Actions',
+              icon: <PlusCircle className="h-4 w-4" />,
+              shortcut: 'POS',
+              onSelect: () => navigate('/billing/pos'),
+            },
+            {
+              id: 'quick-table-billing',
+              label: 'Table & Session Billing Queue',
+              group: 'Quick Actions',
+              icon: <Receipt className="h-4 w-4" />,
+              onSelect: () => navigate('/billing/tables'),
+            },
+          ]
+        : []),
+      ...(hasPermission(permissions, 'billing.register.manage')
+        ? [
+            {
+              id: 'quick-cash-drawer',
+              label: 'Open Cash Register & Shift Drawer',
+              group: 'Quick Actions',
+              icon: <Wallet className="h-4 w-4" />,
+              onSelect: () => navigate('/billing/registers'),
+            },
+          ]
+        : []),
       ...(hasPermission(permissions, 'order.create')
         ? [
             {
@@ -530,6 +582,18 @@ function AdminDashboard() {
         navigate('/inventory/purchasing');
         return;
       }
+      if (id === 'billing') {
+        navigate('/billing');
+        return;
+      }
+      if (id === 'customers') {
+        navigate('/billing/customers');
+        return;
+      }
+      if (id === 'reports') {
+        navigate('/billing/reports');
+        return;
+      }
       setActiveNav(id);
     },
     [navigate]
@@ -548,7 +612,12 @@ function AdminDashboard() {
       unreadNotifications={unreadCount}
       quickActionsSlot={
         <>
-          {hasPermission(permissions, 'order.create') ? (
+          {hasPermission(permissions, 'invoice.create') ? (
+            <Button size="sm" variant="glow" onClick={() => navigate('/billing/pos')}>
+              <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Smart POS</span>
+            </Button>
+          ) : hasPermission(permissions, 'order.create') ? (
             <Button size="sm" variant="glow" onClick={() => navigate('/orders/manual')}>
               <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Manual POS</span>
@@ -1200,9 +1269,15 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
           ? 'kitchen'
           : location.pathname.startsWith('/staff')
             ? 'staff'
-            : location.pathname.startsWith('/inventory/purchasing') ||
-                location.pathname.startsWith('/inventory/suppliers')
-              ? 'suppliers'
+            : location.pathname.startsWith('/billing/customers')
+              ? 'customers'
+              : location.pathname.startsWith('/billing/reports')
+                ? 'reports'
+                : location.pathname.startsWith('/billing')
+                  ? 'billing'
+                  : location.pathname.startsWith('/inventory/purchasing') ||
+                      location.pathname.startsWith('/inventory/suppliers')
+                    ? 'suppliers'
               : location.pathname.startsWith('/inventory/recipes')
                 ? 'recipes'
                 : location.pathname.startsWith('/inventory')
@@ -1233,6 +1308,12 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
         navigate('/inventory/recipes');
       } else if (id === 'suppliers') {
         navigate('/inventory/purchasing');
+      } else if (id === 'billing') {
+        navigate('/billing');
+      } else if (id === 'customers') {
+        navigate('/billing/customers');
+      } else if (id === 'reports') {
+        navigate('/billing/reports');
       } else {
         navigate('/dashboard');
       }
@@ -1253,7 +1334,12 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
       unreadNotifications={unreadCount}
       quickActionsSlot={
         <>
-          {hasPermission(permissions, 'order.create') ? (
+          {hasPermission(permissions, 'invoice.create') ? (
+            <Button size="sm" variant="glow" onClick={() => navigate('/billing/pos')}>
+              <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Smart POS</span>
+            </Button>
+          ) : hasPermission(permissions, 'order.create') ? (
             <Button size="sm" variant="glow" onClick={() => navigate('/orders/manual')}>
               <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Manual POS</span>
@@ -1921,6 +2007,123 @@ export default function App() {
         }
       />
       <Route path="/inventory/settings" element={<Navigate to="/settings/inventory" replace />} />
+      <Route
+        path="/billing"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}
+            requiredPermission="invoice.read"
+          >
+            <AdminSubpageShell>
+              <BillingCommandCenterPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/billing/pos"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}
+            requiredPermission="order.create"
+          >
+            <AdminSubpageShell>
+              <SmartPosWorkspacePage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/billing/tables"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}
+            requiredPermission="invoice.create"
+          >
+            <AdminSubpageShell>
+              <TableBillingPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/billing/invoices"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}
+            requiredPermission="invoice.read"
+          >
+            <AdminSubpageShell>
+              <InvoiceWorkspacePage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/billing/invoices/:invoiceId"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}
+            requiredPermission="invoice.read"
+          >
+            <AdminSubpageShell>
+              <InvoiceWorkspacePage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/billing/registers"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}
+            requiredPermission="billing.register.manage"
+          >
+            <AdminSubpageShell>
+              <CashRegisterPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/billing/refunds"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}
+            requiredPermission="billing.refund.create"
+          >
+            <AdminSubpageShell>
+              <RefundsCreditNotesPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/billing/customers"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}
+            requiredPermission="customer.read"
+          >
+            <AdminSubpageShell>
+              <CustomersBillingPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/billing/reports"
+        element={
+          <AuthorizedRoute
+            allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}
+            requiredPermission="billing.reports.read"
+          >
+            <AdminSubpageShell>
+              <BillingReportsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );

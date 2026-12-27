@@ -84,18 +84,31 @@ export type OrderSource = (typeof ORDER_SOURCES)[number];
 export const INVOICE_STATUSES = [
   'DRAFT',
   'ISSUED',
+  'FINALIZED',
   'PAYMENT_PENDING',
   'PAID',
   'VOID',
+  'CREDITED',
 ] as const;
 
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
 
-export const PAYMENT_METHODS = ['CASH', 'UPI', 'CARD'] as const;
+export const PAYMENT_METHODS = ['CASH', 'UPI', 'CARD', 'OTHER'] as const;
 
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
-export const PAYMENT_STATUSES = ['PENDING', 'VERIFIED', 'REJECTED', 'REFUNDED'] as const;
+export const PAYMENT_STATUSES = [
+  'PENDING',
+  'INITIATED',
+  'AWAITING_VERIFICATION',
+  'VERIFIED',
+  'CONFIRMED',
+  'FAILED',
+  'CANCELLED',
+  'REJECTED',
+  'PARTIALLY_REFUNDED',
+  'REFUNDED',
+] as const;
 
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
@@ -466,3 +479,4 @@ export * from './ordering';
 export * from './kitchen';
 export * from './staff';
 export * from './inventory';
+export * from './billing';

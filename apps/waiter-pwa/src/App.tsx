@@ -917,7 +917,7 @@ export function WaiterWorkspace() {
                       ) : null}
                       {req.requestType === 'REQUEST_BILL' ? (
                         <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
-                          Operational bill alert — final invoice settlement opens in Day 14.
+                          Guest requested the bill — alert routed to Cashier &amp; Billing Desk for GST invoice &amp; UPI QR settlement.
                         </p>
                       ) : null}
                       <div className="flex flex-wrap gap-2">

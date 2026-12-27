@@ -243,3 +243,19 @@ export {
   BatchExpiryCard,
   type BatchExpiryCardProps,
 } from './components/inventory/BatchExpiryCard';
+export {
+  InvoiceStatusBadge,
+  PaymentMethodBadge,
+  PaymentRecordStatusBadge,
+  RefundStatusBadge,
+  RegisterSessionBadge,
+  SettlementStatusBadge,
+} from './components/billing/BillingStatusBadges';
+export {
+  UpiQrPaymentCard,
+  type UpiQrPaymentCardProps,
+} from './components/billing/UpiQrPaymentCard';
+export {
+  ReceiptDocumentView,
+  type ReceiptDocumentViewProps,
+} from './components/billing/ReceiptDocumentView';

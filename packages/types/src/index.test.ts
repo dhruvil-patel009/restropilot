@@ -32,9 +32,9 @@ describe('@restropilot/types shared status contracts', () => {
     expect(ORDER_STATUSES).toContain('PREPARING');
     expect(TABLE_STATUSES).toContain('BILLING_LOCKED');
     expect(SESSION_STATUSES).toContain('ACTIVE');
-    expect(INVOICE_STATUSES).toContain('PAID');
-    expect(PAYMENT_METHODS).toEqual(['CASH', 'UPI', 'CARD']);
-    expect(PAYMENT_STATUSES).toContain('VERIFIED');
+    expect(INVOICE_STATUSES).toContain('FINALIZED');
+    expect(PAYMENT_METHODS).toEqual(['CASH', 'UPI', 'CARD', 'OTHER']);
+    expect(PAYMENT_STATUSES).toContain('CONFIRMED');
   });
 
   it('defines Day 13 inventory unit families, PO lifecycle, batch statuses, and movement types', () => {

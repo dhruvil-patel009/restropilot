@@ -105,6 +105,10 @@ import {
 } from '@restropilot/ui';
 import { useSettingsBundle, useSettingsMutations } from '../hooks/useSettingsData';
 import { uploadBrandingAsset } from '../services/settingsService';
+import {
+  BillingPolicySettingsSection,
+  PaymentUpiSettingsSection,
+} from '../components/billing/SettingsBillingPanels';
 
 const SETTINGS_NAV: SettingsNavItem[] = [
   { id: 'overview', label: 'Business Studio', icon: <Sparkles className="h-4 w-4" />, group: 'Workspace' },
@@ -120,7 +124,8 @@ const SETTINGS_NAV: SettingsNavItem[] = [
   { id: 'regional', label: 'Regional & Language', icon: <Globe className="h-4 w-4" />, group: 'Tax & Commerce' },
   { id: 'tax', label: 'GST & Tax', icon: <Percent className="h-4 w-4" />, group: 'Tax & Commerce' },
   { id: 'invoice', label: 'Invoice & Receipt', icon: <Receipt className="h-4 w-4" />, group: 'Tax & Commerce' },
-  { id: 'payments', label: 'Payment Settings', icon: <QrCode className="h-4 w-4" />, group: 'Tax & Commerce' },
+  { id: 'payments', label: 'Payment & Direct UPI', icon: <QrCode className="h-4 w-4" />, group: 'Tax & Commerce' },
+  { id: 'billing', label: 'Billing & POS Policy', icon: <CreditCard className="h-4 w-4" />, group: 'Tax & Commerce' },
   { id: 'subscription', label: 'Subscription', icon: <CreditCard className="h-4 w-4" />, group: 'Tax & Commerce' },
   { id: 'appearance', label: 'Orbit Appearance', icon: <Palette className="h-4 w-4" />, group: 'Orbit OS' },
   { id: 'security', label: 'Security & RBAC', icon: <ShieldCheck className="h-4 w-4" />, group: 'Orbit OS' },
@@ -135,6 +140,8 @@ export function SettingsStudioPage() {
   const canManageKitchen = hasPermission(permissions, 'kitchen.settings.manage');
   const canManageStaffSettings = hasPermission(permissions, 'staff.settings.manage');
   const canManageInventorySettings = hasPermission(permissions, 'inventory.settings.manage');
+  const canManagePaymentSettings = hasPermission(permissions, 'payment.settings.manage');
+  const canManageBillingSettings = hasPermission(permissions, 'billing.settings.manage');
 
   const { data, isLoading, error, refetch } = useSettingsBundle();
   const m = useSettingsMutations();
@@ -2112,20 +2119,17 @@ export function SettingsStudioPage() {
         ) : null}
 
         {section === 'payments' ? (
-          <SettingsSection title="Payment Settings Foundation" description="Direct merchant UPI QR configuration belongs to Day 21; manual verification belongs to Day 22.">
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between rounded-lg border p-3.5">
-                <span className="font-medium">Merchant UPI Configuration</span>
-                <StatusBadge
-                  label={data.paymentSettingsSummary ? 'Configured' : 'Not Configured (Day 21)'}
-                  tone={data.paymentSettingsSummary ? 'success' : 'warning'}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                RestroPilot uses direct merchant UPI QRs without third-party payment gateways and never collects UPI PINs.
-              </p>
-            </div>
-          </SettingsSection>
+          <PaymentUpiSettingsSection
+            canManage={canManagePaymentSettings}
+            onToast={(t) => setToast(t)}
+          />
+        ) : null}
+
+        {section === 'billing' ? (
+          <BillingPolicySettingsSection
+            canManage={canManageBillingSettings}
+            onToast={(t) => setToast(t)}
+          />
         ) : null}
 
         {section === 'subscription' ? (
@@ -2307,6 +2311,7 @@ export function SettingsStudioPage() {
           (section === 'inventory' && canManageInventorySettings)) &&
         section !== 'overview' &&
         section !== 'payments' &&
+        section !== 'billing' &&
         section !== 'subscription' &&
         section !== 'appearance' &&
         section !== 'security' ? (

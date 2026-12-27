@@ -180,6 +180,25 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(req, 200, (data ?? {}) as Record<string, unknown>);
   }
 
+  if (action === 'bill-preview') {
+    const credToken = typeof body.credToken === 'string' ? body.credToken.trim() : '';
+    if (!credToken) {
+      return jsonResponse(req, 401, {
+        code: 'SESSION_AUTH_REQUIRED',
+        error: 'Session credential is required to inspect table bill preview.',
+      });
+    }
+    const { data, error } = await serviceClient.rpc('get_customer_session_bill_preview', {
+      p_qr_token: qrToken,
+      p_cred_token: credToken,
+      p_client_ip_hash: ipHash,
+    });
+    if (error) {
+      return mapRpcError(req, error.message);
+    }
+    return jsonResponse(req, 200, { ok: true, billPreview: data ?? null });
+  }
+
   return jsonResponse(req, 400, {
     code: 'UNKNOWN_ACTION',
     error: 'Unsupported customer-ordering action.',

@@ -9,9 +9,19 @@ import {
   UtensilsCrossed,
   XCircle,
 } from 'lucide-react';
-import type { CustomerMenuLanguage, CustomerTrackedOrder } from '@restropilot/types';
+import type {
+  CustomerMenuLanguage,
+  CustomerTrackedOrder,
+  PublicCustomerBillPreview,
+} from '@restropilot/types';
 import { formatCurrencyFromPaise } from '@restropilot/utils';
-import { Button, ResponsiveModal, StatusBadge } from '@restropilot/ui';
+import {
+  Button,
+  ResponsiveModal,
+  SettlementStatusBadge,
+  StatusBadge,
+  UpiQrPaymentCard,
+} from '@restropilot/ui';
 import { getCustomerUiMessages } from '../../i18n/messages';
 
 const STATUS_STEP_INDEX: Record<string, number> = {
@@ -58,6 +68,7 @@ export function CustomerOrderTrackingSheet({
   sessionCode,
   language,
   orders,
+  billPreview,
   justConfirmedOrderNumber,
   isRefreshing,
   onRefresh,
@@ -71,6 +82,7 @@ export function CustomerOrderTrackingSheet({
   sessionCode?: string | null;
   language: CustomerMenuLanguage;
   orders: readonly CustomerTrackedOrder[];
+  billPreview?: PublicCustomerBillPreview | null;
   justConfirmedOrderNumber?: string | null;
   isRefreshing: boolean;
   onRefresh: () => void;
@@ -304,6 +316,92 @@ export function CustomerOrderTrackingSheet({
             {t.orderMoreFood}
           </Button>
         </div>
+
+        {billPreview ? (
+          <section className="space-y-3 rounded-2xl border bg-muted/25 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-heading text-sm font-bold text-foreground">
+                  {billPreview.hasFinalizedInvoice
+                    ? `Tax Invoice ${billPreview.invoiceNumber}`
+                    : 'Running Table Estimate'}
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  {billPreview.hasFinalizedInvoice
+                    ? 'Verified restaurant invoice for your table session'
+                    : 'Final GST invoice & UPI QR will appear once staff prepares your bill'}
+                </p>
+              </div>
+              {billPreview.settlementStatus ? (
+                <SettlementStatusBadge status={billPreview.settlementStatus} />
+              ) : null}
+            </div>
+
+            {billPreview.hasFinalizedInvoice ? (
+              <div className="space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="font-mono">
+                    {formatCurrencyFromPaise(billPreview.subtotalPaise ?? 0)}
+                  </span>
+                </div>
+                {(billPreview.discountPaise ?? 0) > 0 ? (
+                  <div className="flex justify-between text-emerald-700">
+                    <span>Discounts</span>
+                    <span className="font-mono">
+                      -{formatCurrencyFromPaise(billPreview.discountPaise ?? 0)}
+                    </span>
+                  </div>
+                ) : null}
+                {(billPreview.taxPaise ?? 0) > 0 ? (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">GST / Tax</span>
+                    <span className="font-mono">
+                      {formatCurrencyFromPaise(billPreview.taxPaise ?? 0)}
+                    </span>
+                  </div>
+                ) : null}
+                <div className="flex justify-between border-t pt-1.5 text-sm font-bold">
+                  <span>Grand Total</span>
+                  <span className="font-mono">
+                    {formatCurrencyFromPaise(billPreview.totalPaise ?? 0)}
+                  </span>
+                </div>
+                <div className="flex justify-between font-semibold text-amber-700 dark:text-amber-300">
+                  <span>Balance Due</span>
+                  <span className="font-mono">
+                    {formatCurrencyFromPaise(billPreview.outstandingPaise ?? 0)}
+                  </span>
+                </div>
+
+                {(billPreview.outstandingPaise ?? 0) > 0 && billPreview.upiUri ? (
+                  <UpiQrPaymentCard
+                    payeeName={billPreview.merchantPayeeName || restaurantName}
+                    upiId={
+                      new URLSearchParams(billPreview.upiUri.split('?')[1] ?? '').get('pa') ?? ''
+                    }
+                    amountPaise={billPreview.outstandingPaise ?? 0}
+                    transactionRef={
+                      new URLSearchParams(billPreview.upiUri.split('?')[1] ?? '').get('tr') ??
+                      billPreview.invoiceNumber ??
+                      'INV'
+                    }
+                    upiUri={billPreview.upiUri}
+                    invoiceNumber={billPreview.invoiceNumber ?? 'Invoice'}
+                    instructions="Show your UPI confirmation screen to your server/cashier so they can verify and close your table."
+                  />
+                ) : null}
+              </div>
+            ) : (
+              <div className="flex justify-between text-xs font-semibold">
+                <span className="text-muted-foreground">Estimated Running Total</span>
+                <span className="font-mono">
+                  {formatCurrencyFromPaise(billPreview.estimatedTotalPaise ?? 0)}
+                </span>
+              </div>
+            )}
+          </section>
+        ) : null}
       </div>
     </ResponsiveModal>
   );

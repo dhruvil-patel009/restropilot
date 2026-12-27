@@ -5,6 +5,14 @@ import {
   AppShell,
   BatchExpiryCard,
   BatchStatusBadge,
+  InvoiceStatusBadge,
+  PaymentMethodBadge,
+  PaymentRecordStatusBadge,
+  ReceiptDocumentView,
+  RefundStatusBadge,
+  RegisterSessionBadge,
+  SettlementStatusBadge,
+  UpiQrPaymentCard,
   BentoCard,
   BentoGrid,
   BottomSheet,
@@ -779,5 +787,118 @@ describe('@restropilot/ui Emerald Command Center components', () => {
     expect(onQuickMove).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Quarantine Batch' }));
     expect(onQuarantineToggle).toHaveBeenCalled();
+  });
+
+  it('renders Day 14 Billing badges, UPI QR payment card, and Tax Receipt document', () => {
+    render(
+      <div>
+        <InvoiceStatusBadge status="FINALIZED" />
+        <SettlementStatusBadge status="UNPAID" />
+        <PaymentMethodBadge method="UPI" />
+        <PaymentRecordStatusBadge status="AWAITING_VERIFICATION" />
+        <RegisterSessionBadge status="OPEN" />
+        <RefundStatusBadge status="CONFIRMED" />
+        <UpiQrPaymentCard
+          payeeName="RestroPilot Bistro"
+          upiId="restro@sbi"
+          amountPaise={52500}
+          transactionRef="RPINV2026120001"
+          upiUri="upi://pay?pa=restro@sbi&pn=RestroPilot%20Bistro&am=525.00&cu=INR&tr=RPINV2026120001"
+          invoiceNumber="RP/2026-27/000001"
+        />
+        <ReceiptDocumentView
+          restaurantName="RestroPilot Bistro"
+          format="80mm"
+          invoice={{
+            invoiceNumber: 'RP/2026-27/000001',
+            status: 'FINALIZED',
+            settlementStatus: 'UNPAID',
+            billingMode: 'DINE_IN',
+            tableLabelSnapshot: 'Table T-04',
+            cashierNameSnapshot: 'Meera Cashier',
+            customerNameSnapshot: 'Kabir Mehta',
+            customerPhoneSnapshot: '+919825011122',
+            customerGstinSnapshot: null,
+            taxSupplyType: 'INTRA_STATE',
+            gstEnabledSnapshot: true,
+            taxInclusiveSnapshot: false,
+            supplierGstinSnapshot: '24AAACR5055K1Z5',
+            supplierLegalNameSnapshot: 'RestroPilot Hospitality LLP',
+            supplierAddressSnapshot: 'CG Road, Ahmedabad',
+            subtotalPaise: 50000,
+            itemDiscountTotalPaise: 0,
+            invoiceDiscountTotalPaise: 0,
+            discountPaise: 0,
+            taxableSubtotalPaise: 50000,
+            cgstTotalPaise: 1250,
+            sgstTotalPaise: 1250,
+            igstTotalPaise: 0,
+            taxPaise: 2500,
+            serviceChargePaise: 0,
+            roundOffPaise: 0,
+            totalPaise: 52500,
+            paidPaise: 0,
+            refundedPaise: 0,
+            outstandingPaise: 52500,
+            upiUriSnapshot: 'upi://pay?pa=restro@sbi&am=525.00&cu=INR&tr=RPINV2026120001',
+            finalizedAt: '2026-12-27T12:00:00Z',
+            issuedAt: '2026-12-27T12:00:00Z',
+            paidAt: null,
+            reprintCount: 1,
+            items: [
+              {
+                id: 'ii-1',
+                restaurantId: 'r1',
+                invoiceId: 'inv-1',
+                orderItemId: null,
+                menuItemId: null,
+                itemNameSnapshot: 'Paneer Tikka',
+                variantNameSnapshot: 'Half',
+                addonsSummarySnapshot: [{ groupName: 'Dip', addonName: 'Mint Chutney' }],
+                hsnSacCode: '996331',
+                taxRateBps: 500,
+                taxInclusive: false,
+                taxExempt: false,
+                unitPricePaise: 25000,
+                quantity: 2,
+                lineTotalPaise: 50000,
+                grossLinePaise: 50000,
+                itemDiscountPaise: 0,
+                allocatedInvoiceDiscountPaise: 0,
+                taxableValuePaise: 50000,
+                cgstPaise: 1250,
+                sgstPaise: 1250,
+                igstPaise: 0,
+                totalTaxPaise: 2500,
+                netLineTotalPaise: 52500,
+                createdAt: '2026-12-27T12:00:00Z',
+              },
+            ],
+            taxDetails: [
+              {
+                id: 'td-1',
+                restaurantId: 'r1',
+                invoiceId: 'inv-1',
+                hsnSacCode: '996331',
+                taxRateBps: 500,
+                taxSupplyType: 'INTRA_STATE',
+                taxablePaise: 50000,
+                cgstPaise: 1250,
+                sgstPaise: 1250,
+                igstPaise: 0,
+                totalTaxPaise: 2500,
+              },
+            ],
+          }}
+        />
+      </div>
+    );
+
+    expect(screen.getByText('Finalized')).toBeInTheDocument();
+    expect(screen.getByText('Direct UPI Payment QR')).toBeInTheDocument();
+    expect(screen.getByText(/Scanning or displaying this QR/i)).toBeInTheDocument();
+    expect(screen.getByText(/UNPAID TAX INVOICE — PAYMENT DUE/i)).toBeInTheDocument();
+    expect(screen.getByText(/REPRINT #1/i)).toBeInTheDocument();
+    expect(screen.getByText(/Paneer Tikka \(Half\)/i)).toBeInTheDocument();
   });
 });
