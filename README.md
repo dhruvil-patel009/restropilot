@@ -10,7 +10,7 @@ RestroPilot is a modern multi-tenant restaurant management system featuring QR-b
 
 Designed for restaurants, cafés, fast-food shops and dining halls, RestroPilot connects the entire dining experience through a single restaurant-scoped backend.
 
-> **Project status:** **Day 17 Windows Desktop Software, Native POS & EXE Installer Active** (`RestroPilot Desktop` v1.0.0 Electron shell, hardened preload/IPC, Orbit OS splash screen, System Tray, Thermal/A4 Printer Management Studio, Multi-window KDS & Customer Bill Display, Native Notifications, Desktop Settings Studio `/desktop`, and NSIS/Portable Windows x64 `.exe` packaging) atop Day 1–16 foundations. See [docs/DESKTOP_APPLICATION.md](docs/DESKTOP_APPLICATION.md), [docs/NOTIFICATIONS_AND_AUTOMATION.md](docs/NOTIFICATIONS_AND_AUTOMATION.md), [docs/BUSINESS_INTELLIGENCE.md](docs/BUSINESS_INTELLIGENCE.md), and [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md).
+> **Project status:** **Day 18 Android Mobile Application, Native Notifications & APK Build Active** (`RestroPilot` Android v1.0.0 Expo + React Native app, Orbit Dark & Ivory Luxe mobile UI, chunked `expo-secure-store`, role-based workspaces for Owner/Manager/Waiter/Kitchen/Cashier/Inventory, Direct UPI QR, PDF/WhatsApp receipts, Camera QR Scanner, Expo Notifications, and Gradle APK build) atop Day 1–17 foundations. See [docs/MOBILE_APPLICATION.md](docs/MOBILE_APPLICATION.md), [docs/DESKTOP_APPLICATION.md](docs/DESKTOP_APPLICATION.md), [docs/NOTIFICATIONS_AND_AUTOMATION.md](docs/NOTIFICATIONS_AND_AUTOMATION.md), [docs/BUSINESS_INTELLIGENCE.md](docs/BUSINESS_INTELLIGENCE.md), and [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md).
 
 ## Contents
 

@@ -6,6 +6,12 @@ node_modules/
 dist/
 dist-electron/
 release/
+apps/mobile/android/
+apps/mobile/.expo/
+*.apk
+*.aab
+*.keystore
+*.jks
 build/
 .turbo/
 .vite/
