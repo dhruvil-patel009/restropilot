@@ -401,3 +401,26 @@ export async function upsertSubscriptionPlan(input: SubscriptionPlanFormInput) {
   if (error) throw new Error(error.message);
   return data;
 }
+
+export interface SuperAdminPlatformAnalytics {
+  totalRestaurants: number;
+  activeRestaurants: number;
+  pendingRestaurants: number;
+  suspendedRestaurants: number;
+  activeSubscriptions: number;
+  trialSubscriptions: number;
+  expiring7d: number;
+  expiring30d: number;
+  estimatedMrrPaise: number;
+  planDistribution: Array<{ planCode: string; count: number }>;
+  onboardingTrend: Array<{ month: string; count: number }>;
+}
+
+export async function fetchSuperAdminPlatformAnalytics(): Promise<SuperAdminPlatformAnalytics> {
+  const client = getClient();
+  const { data, error } = await client.rpc('get_super_admin_platform_analytics');
+  if (error) {
+    throw new Error(error.message);
+  }
+  return data as unknown as SuperAdminPlatformAnalytics;
+}

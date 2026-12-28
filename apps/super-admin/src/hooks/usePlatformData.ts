@@ -112,3 +112,11 @@ export function usePlatformMutations() {
     }),
   };
 }
+
+export function useSuperAdminPlatformAnalytics() {
+  return useQuery({
+    queryKey: ['platform', 'analytics-summary'],
+    queryFn: () => import('../services/platformService').then((m) => m.fetchSuperAdminPlatformAnalytics()),
+    staleTime: 60_000,
+  });
+}

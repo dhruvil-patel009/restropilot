@@ -400,3 +400,32 @@ export * from './kitchen';
 export * from './staff';
 export * from './inventory';
 export * from './billing';
+
+export {
+  ALLOWED_CHART_TYPES,
+  ALLOWED_REPORT_CATEGORIES,
+  ALLOWED_REPORT_DIMENSIONS,
+  ALLOWED_REPORT_METRICS,
+  buildCsvExport,
+  buildSpreadsheetXmlExport,
+  classifyMenuItem,
+  computeFinancialSummary,
+  computeGrowthComparison,
+  generateSmartInsights,
+  resolveAnalyticsDateRange,
+  sanitizeSpreadsheetCell,
+  validateReportDefinition,
+  type AnalyticsDatePreset,
+  type CustomReportDefinitionInput,
+  type DateWindow,
+  type FinancialInput,
+  type FinancialSummaryMetrics,
+  type GrowthComparison,
+  type InsightThresholds,
+  type MenuEngineeringCategory,
+  type MenuItemEngineeringInput,
+  type ReportCategory,
+  type ReportExportMetadata,
+  type SmartInsightDraft,
+  type SmartInsightRuleInput,
+} from './analytics';

@@ -711,37 +711,73 @@ export type Database = {
       expenses: {
         Row: {
           amount_paise: number
+          approval_status: string
+          approved_at: string | null
+          approved_by: string | null
           category: string
+          category_id: string | null
+          correction_of_id: string | null
           created_at: string
+          dedupe_hash: string | null
+          deleted_at: string | null
           description: string
+          expense_type: string
           id: string
           incurred_at: string
+          notes: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
           recorded_by: string | null
           restaurant_id: string
+          title: string | null
           updated_at: string
+          vendor_reference: string | null
         }
         ComputedFields: never
         Insert: {
           amount_paise: number
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           category: string
+          category_id?: string | null
+          correction_of_id?: string | null
           created_at?: string
+          dedupe_hash?: string | null
+          deleted_at?: string | null
           description: string
+          expense_type?: string
           id?: string
           incurred_at?: string
+          notes?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"]
           recorded_by?: string | null
           restaurant_id: string
+          title?: string | null
           updated_at?: string
+          vendor_reference?: string | null
         }
         Update: {
           amount_paise?: number
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           category?: string
+          category_id?: string | null
+          correction_of_id?: string | null
           created_at?: string
+          dedupe_hash?: string | null
+          deleted_at?: string | null
           description?: string
+          expense_type?: string
           id?: string
           incurred_at?: string
+          notes?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"]
           recorded_by?: string | null
           restaurant_id?: string
+          title?: string | null
           updated_at?: string
+          vendor_reference?: string | null
         }
         Relationships: [
           {
@@ -752,6 +788,368 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      expense_categories: {
+        Row: {
+          id: string
+          restaurant_id: string
+          name: string
+          slug: string
+          expense_type: string
+          description: string | null
+          is_system: boolean
+          is_active: boolean
+          sort_order: number
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          name: string
+          slug: string
+          expense_type?: string
+          description?: string | null
+          is_system?: boolean
+          is_active?: boolean
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          name?: string
+          slug?: string
+          expense_type?: string
+          description?: string | null
+          is_system?: boolean
+          is_active?: boolean
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      expense_attachments: {
+        Row: {
+          id: string
+          restaurant_id: string
+          expense_id: string
+          storage_path: string
+          file_name: string
+          mime_type: string
+          file_size_bytes: number
+          uploaded_by: string | null
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          expense_id: string
+          storage_path: string
+          file_name: string
+          mime_type: string
+          file_size_bytes: number
+          uploaded_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          expense_id?: string
+          storage_path?: string
+          file_name?: string
+          mime_type?: string
+          file_size_bytes?: number
+          uploaded_by?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      menu_item_recipes: {
+        Row: {
+          id: string
+          restaurant_id: string
+          menu_item_id: string
+          variant_id: string | null
+          inventory_item_id: string
+          quantity_required: number
+          unit: string
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          menu_item_id: string
+          variant_id?: string | null
+          inventory_item_id: string
+          quantity_required: number
+          unit: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          menu_item_id?: string
+          variant_id?: string | null
+          inventory_item_id?: string
+          quantity_required?: number
+          unit?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      analytics_settings: {
+        Row: {
+          id: string
+          restaurant_id: string
+          business_day_cutoff_hour: number
+          inventory_valuation_method: string
+          menu_eng_popularity_threshold_pct: number
+          menu_eng_margin_threshold_pct: number
+          kds_delay_threshold_minutes: number
+          insight_sales_spike_pct: number
+          insight_sales_drop_pct: number
+          insight_food_cost_warn_pct: number
+          insight_wastage_warn_pct: number
+          insight_expense_spike_pct: number
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          business_day_cutoff_hour?: number
+          inventory_valuation_method?: string
+          menu_eng_popularity_threshold_pct?: number
+          menu_eng_margin_threshold_pct?: number
+          kds_delay_threshold_minutes?: number
+          insight_sales_spike_pct?: number
+          insight_sales_drop_pct?: number
+          insight_food_cost_warn_pct?: number
+          insight_wastage_warn_pct?: number
+          insight_expense_spike_pct?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          business_day_cutoff_hour?: number
+          inventory_valuation_method?: string
+          menu_eng_popularity_threshold_pct?: number
+          menu_eng_margin_threshold_pct?: number
+          kds_delay_threshold_minutes?: number
+          insight_sales_spike_pct?: number
+          insight_sales_drop_pct?: number
+          insight_food_cost_warn_pct?: number
+          insight_wastage_warn_pct?: number
+          insight_expense_spike_pct?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dashboard_preferences: {
+        Row: {
+          id: string
+          restaurant_id: string
+          user_id: string
+          preferred_date_range: string
+          preferred_chart_type: string
+          widget_layout: Json
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          user_id: string
+          preferred_date_range?: string
+          preferred_chart_type?: string
+          widget_layout?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          user_id?: string
+          preferred_date_range?: string
+          preferred_chart_type?: string
+          widget_layout?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      saved_reports: {
+        Row: {
+          id: string
+          restaurant_id: string
+          created_by: string | null
+          name: string
+          description: string | null
+          category: string
+          definition: Json
+          is_shared: boolean
+          is_template: boolean
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          created_by?: string | null
+          name: string
+          description?: string | null
+          category: string
+          definition: Json
+          is_shared?: boolean
+          is_template?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          created_by?: string | null
+          name?: string
+          description?: string | null
+          category?: string
+          definition?: Json
+          is_shared?: boolean
+          is_template?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      report_export_jobs: {
+        Row: {
+          id: string
+          restaurant_id: string
+          requested_by: string | null
+          report_name: string
+          export_format: string
+          status: string
+          filters: Json
+          row_count: number
+          file_size_bytes: number
+          storage_path: string | null
+          expires_at: string | null
+          error_message: string | null
+          created_at: string
+          completed_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          requested_by?: string | null
+          report_name: string
+          export_format: string
+          status?: string
+          filters?: Json
+          row_count?: number
+          file_size_bytes?: number
+          storage_path?: string | null
+          expires_at?: string | null
+          error_message?: string | null
+          created_at?: string
+          completed_at?: string | null
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          requested_by?: string | null
+          report_name?: string
+          export_format?: string
+          status?: string
+          filters?: Json
+          row_count?: number
+          file_size_bytes?: number
+          storage_path?: string | null
+          expires_at?: string | null
+          error_message?: string | null
+          created_at?: string
+          completed_at?: string | null
+        }
+        Relationships: []
+      }
+      business_insights: {
+        Row: {
+          id: string
+          restaurant_id: string
+          rule_key: string
+          category: string
+          severity: string
+          title: string
+          explanation: string
+          supporting_metric_label: string
+          supporting_metric_value: string
+          comparison_period: string | null
+          recommended_action: string
+          target_route: string
+          dedupe_key: string
+          status: string
+          acknowledged_by: string | null
+          acknowledged_at: string | null
+          generated_at: string
+          expires_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          rule_key: string
+          category: string
+          severity?: string
+          title: string
+          explanation: string
+          supporting_metric_label: string
+          supporting_metric_value: string
+          comparison_period?: string | null
+          recommended_action: string
+          target_route: string
+          dedupe_key: string
+          status?: string
+          acknowledged_by?: string | null
+          acknowledged_at?: string | null
+          generated_at?: string
+          expires_at?: string | null
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          rule_key?: string
+          category?: string
+          severity?: string
+          title?: string
+          explanation?: string
+          supporting_metric_label?: string
+          supporting_metric_value?: string
+          comparison_period?: string | null
+          recommended_action?: string
+          target_route?: string
+          dedupe_key?: string
+          status?: string
+          acknowledged_by?: string | null
+          acknowledged_at?: string | null
+          generated_at?: string
+          expires_at?: string | null
+        }
+        Relationships: []
       }
       feedback: {
         Row: {
@@ -8164,6 +8562,32 @@ export type Database = {
       get_platform_dashboard_metrics: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      get_restaurant_analytics_summary: {
+        Args: { p_restaurant_id: string; p_start_at: string; p_end_at: string }
+        Returns: Json
+      }
+      get_super_admin_platform_analytics: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      upsert_restaurant_expense: {
+        Args: {
+          p_restaurant_id: string
+          p_expense_id?: string | null
+          p_title?: string | null
+          p_category?: string
+          p_category_id?: string | null
+          p_expense_type?: string
+          p_amount_paise?: number
+          p_incurred_at?: string
+          p_payment_method?: Database["public"]["Enums"]["payment_method"]
+          p_vendor_reference?: string | null
+          p_description?: string
+          p_notes?: string | null
+          p_dedupe_hash?: string | null
+        }
+        Returns: string
       }
       get_public_customer_menu_by_token: {
         Args: { p_client_ip_hash?: string; p_token: string }

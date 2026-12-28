@@ -1,5 +1,5 @@
 import type { OrderStatus, PaymentMethod, TableStatus } from '@restropilot/types';
-import type { DateRangePreset, NotificationItem, RestaurantOption } from '@restropilot/ui';
+import type { NotificationItem, RestaurantOption } from '@restropilot/ui';
 
 export const PREVIEW_RESTAURANTS: RestaurantOption[] = [
   { id: '11111111-1111-4111-8111-111111111111', name: 'Emerald Spice Kitchen (Preview)' },
@@ -14,7 +14,7 @@ export interface PreviewKpiSet {
   pendingPaymentsPaise: number;
 }
 
-export const PREVIEW_KPI_BY_RANGE: Record<DateRangePreset, PreviewKpiSet> = {
+export const PREVIEW_KPI_BY_RANGE: Record<'today' | '7d' | '30d' | 'month', PreviewKpiSet> = {
   today: {
     billedSalesPaise: 4285000,
     collectedPaymentsPaise: 3840000,

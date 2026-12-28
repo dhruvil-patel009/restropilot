@@ -15,12 +15,14 @@ import {
   StatCard,
   StatusBadge,
 } from '@restropilot/ui';
-import { usePlatformDashboard } from '../hooks/usePlatformData';
+import { formatCurrencyFromPaise } from '@restropilot/utils';
+import { usePlatformDashboard, useSuperAdminPlatformAnalytics } from '../hooks/usePlatformData';
 
 const PLAN_COLORS = ['#8B5CF6', '#FF7849', '#24A874', '#0EA5E9', '#F59E0B'];
 
 export function PlatformDashboardPage() {
   const { data, isLoading, error, refetch } = usePlatformDashboard();
+  const analyticsQuery = useSuperAdminPlatformAnalytics();
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6">
@@ -118,6 +120,35 @@ export function PlatformDashboardPage() {
               icon={<Mail className="h-5 w-5" />}
             />
           </section>
+
+          {analyticsQuery.data ? (
+            <BentoCard
+              title="Platform Subscription & Activation Analytics"
+              description="Aggregated RestroPilot subscription metrics only (distinct from tenant restaurant sales; no tenant PII exposed)."
+              highlight="primary"
+            >
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-lg border p-3 text-xs">
+                  <p className="text-muted-foreground">Est. Active Plan MRR (Normalized)</p>
+                  <p className="mt-1 font-heading text-lg font-bold">
+                    {formatCurrencyFromPaise(analyticsQuery.data.estimatedMrrPaise)}
+                  </p>
+                </div>
+                <div className="rounded-lg border p-3 text-xs">
+                  <p className="text-muted-foreground">Expiring Within 30 Days</p>
+                  <p className="mt-1 font-heading text-lg font-bold">{analyticsQuery.data.expiring30d}</p>
+                </div>
+                <div className="rounded-lg border p-3 text-xs">
+                  <p className="text-muted-foreground">Activation Rate</p>
+                  <p className="mt-1 font-heading text-lg font-bold">
+                    {analyticsQuery.data.totalRestaurants > 0
+                      ? `${Math.round((analyticsQuery.data.activeRestaurants * 100) / analyticsQuery.data.totalRestaurants)}%`
+                      : '0%'}
+                  </p>
+                </div>
+              </div>
+            </BentoCard>
+          ) : null}
 
           <BentoGrid columns={12}>
             <BentoCard

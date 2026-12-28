@@ -480,3 +480,104 @@ export * from './kitchen';
 export * from './staff';
 export * from './inventory';
 export * from './billing';
+
+// --- Day 15: Business Intelligence, Expenses & Reporting Contracts ---
+
+export type ExpenseType = 'OPERATING' | 'CAPITAL' | 'INVENTORY_ADJUSTMENT';
+export type ExpenseApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CORRECTED';
+export type ExportFormat = 'CSV' | 'XLSX' | 'PDF';
+export type ExportJobStatus = 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+export type InsightSeverity = 'INFO' | 'POSITIVE' | 'WARNING' | 'CRITICAL';
+export type InsightStatus = 'ACTIVE' | 'ACKNOWLEDGED' | 'DISMISSED';
+
+export interface RestaurantExpense {
+  id: string;
+  restaurantId: string;
+  title: string;
+  category: string;
+  categoryId: string | null;
+  expenseType: ExpenseType;
+  amountPaise: number;
+  incurredAt: string;
+  paymentMethod: PaymentMethod;
+  vendorReference: string | null;
+  description: string;
+  approvalStatus: ExpenseApprovalStatus;
+  notes: string | null;
+  recordedBy: string | null;
+  createdAt: string;
+}
+
+export interface ExpenseCategory {
+  id: string;
+  restaurantId: string;
+  name: string;
+  slug: string;
+  expenseType: ExpenseType;
+  description: string | null;
+  isSystem: boolean;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface BusinessInsight {
+  id: string;
+  restaurantId: string;
+  ruleKey: string;
+  category: string;
+  severity: InsightSeverity;
+  title: string;
+  explanation: string;
+  supportingMetricLabel: string;
+  supportingMetricValue: string;
+  comparisonPeriod: string | null;
+  recommendedAction: string;
+  targetRoute: string;
+  status: InsightStatus;
+  generatedAt: string;
+}
+
+export interface SavedReportRecord {
+  id: string;
+  restaurantId: string;
+  name: string;
+  description: string | null;
+  category: string;
+  definition: Record<string, unknown>;
+  isShared: boolean;
+  isTemplate: boolean;
+  updatedAt: string;
+}
+
+export interface ReportExportJob {
+  id: string;
+  restaurantId: string;
+  reportName: string;
+  exportFormat: ExportFormat;
+  status: ExportJobStatus;
+  rowCount: number;
+  fileSizeBytes: number;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export interface AnalyticsSettingsRecord {
+  restaurantId: string;
+  businessDayCutoffHour: number;
+  inventoryValuationMethod: 'WEIGHTED_AVERAGE' | 'FIFO' | 'FEFO';
+  menuEngPopularityThresholdPct: number;
+  menuEngMarginThresholdPct: number;
+  kdsDelayThresholdMinutes: number;
+  insightSalesSpikePct: number;
+  insightSalesDropPct: number;
+  insightFoodCostWarnPct: number;
+  insightWastageWarnPct: number;
+  insightExpenseSpikePct: number;
+}
+
+export interface DashboardWidgetPreference {
+  id: string;
+  label: string;
+  visible: boolean;
+  order: number;
+}

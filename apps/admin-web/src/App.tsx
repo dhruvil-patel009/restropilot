@@ -139,6 +139,26 @@ import {
   BillingReportsPage,
   CustomersBillingPage,
 } from './pages/billing/BillingCustomersReportsPage';
+import { BiFilterProvider } from './hooks/useAnalyticsData';
+import { ExecutiveDashboardPage } from './pages/bi/ExecutiveDashboardPage';
+import {
+  GstAndCashRegisterPage,
+  InventorySuppliersWastagePage,
+  MenuIntelligencePage,
+  OperationsTablesKitchenStaffPage,
+  OrderAnalyticsPage,
+  PaymentAnalyticsPage,
+  ProfitabilityStudioPage,
+  SalesRevenueAnalyticsPage,
+} from './pages/bi/BiSubReportsPages';
+import { ExpenseManagementPage } from './pages/bi/ExpenseManagementPages';
+import { CustomReportBuilderPage } from './pages/bi/CustomReportBuilderPage';
+import {
+  AnalyticsSettingsPage,
+  DashboardCustomizationPage,
+  ReportExportCenterPage,
+  SmartBusinessInsightsPage,
+} from './pages/bi/ExportCenterInsightsSettingsPages';
 import { useOrderMutations, useOrderStudioBundle } from './hooks/useOrderData';
 import { useSettingsBundle } from './hooks/useSettingsData';
 
@@ -159,7 +179,8 @@ const NAV_ITEMS: AdminNavItem[] = [
   { id: 'suppliers', label: 'Suppliers & POs', icon: <Truck className="h-4 w-4" />, requiredPermission: 'inventory.purchases.manage', group: 'Catalog & Guest Experience' },
   { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" />, requiredPermission: 'customer.read', group: 'Catalog & Guest Experience' },
   { id: 'reports', label: 'Billing Reports', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'billing.reports.read', group: 'Catalog & Guest Experience' },
-  { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" />, requiredPermission: 'expense.manage', badge: 'Day 15', group: 'Upcoming Modules' },
+  { id: 'bi-studio', label: 'BI & Analytics Studio', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'report.read', group: 'Command & Live Ops' },
+  { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" />, requiredPermission: 'expense.manage', group: 'Command & Live Ops' },
   { id: 'settings', label: 'Business Studio', icon: <Settings className="h-4 w-4" />, requiredPermission: 'restaurant.update', group: 'Configuration' },
   { id: 'appearance', label: 'Orbit Appearance', icon: <Palette className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Configuration' },
 ];
@@ -421,7 +442,7 @@ function AdminDashboard() {
   const supabaseEnv = getSupabaseEnv(import.meta.env);
   const { data: liveOrderData } = useOrderStudioBundle();
   const orderMutations = useOrderMutations();
-  const kpi = PREVIEW_KPI_BY_RANGE[dateRange];
+  const kpi = PREVIEW_KPI_BY_RANGE[dateRange as keyof typeof PREVIEW_KPI_BY_RANGE] ?? PREVIEW_KPI_BY_RANGE.today;
   const activeNavItem =
     visibleNavItems.find((n) => n.id === activeNav) ?? visibleNavItems[0] ?? NAV_ITEMS[0]!;
 
@@ -592,6 +613,14 @@ function AdminDashboard() {
       }
       if (id === 'reports') {
         navigate('/billing/reports');
+        return;
+      }
+      if (id === 'bi-studio') {
+        navigate('/reports');
+        return;
+      }
+      if (id === 'expenses') {
+        navigate('/reports/expenses');
         return;
       }
       setActiveNav(id);
@@ -1314,6 +1343,10 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
         navigate('/billing/customers');
       } else if (id === 'reports') {
         navigate('/billing/reports');
+      } else if (id === 'bi-studio') {
+        navigate('/reports');
+      } else if (id === 'expenses') {
+        navigate('/reports/expenses');
       } else {
         navigate('/dashboard');
       }
@@ -1411,7 +1444,8 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <Routes>
+    <BiFilterProvider>
+      <Routes>
       <Route
         path="/login"
         element={
@@ -2124,8 +2158,259 @@ export default function App() {
           </AuthorizedRoute>
         }
       />
+      <Route
+        path="/reports"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminSubpageShell>
+              <ExecutiveDashboardPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/sales"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminSubpageShell>
+              <SalesRevenueAnalyticsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/orders"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminSubpageShell>
+              <OrderAnalyticsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/payments"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminSubpageShell>
+              <PaymentAnalyticsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/profitability"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <ProfitabilityStudioPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/expenses"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <ExpenseManagementPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/menu-intelligence"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <MenuIntelligencePage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/menu-engineering"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <MenuIntelligencePage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/food-cost"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <InventorySuppliersWastagePage mode="food-cost" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/inventory"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <InventorySuppliersWastagePage mode="inventory" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/suppliers"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <InventorySuppliersWastagePage mode="suppliers" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/wastage"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <InventorySuppliersWastagePage mode="wastage" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/customers"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <OperationsTablesKitchenStaffPage mode="customers" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/tables"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminSubpageShell>
+              <OperationsTablesKitchenStaffPage mode="tables" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/peak-hours"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <OperationsTablesKitchenStaffPage mode="peak-hours" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/kitchen"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <OperationsTablesKitchenStaffPage mode="kitchen" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/staff"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <OperationsTablesKitchenStaffPage mode="staff" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/gst"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminSubpageShell>
+              <GstAndCashRegisterPage mode="gst" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/invoices"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminSubpageShell>
+              <GstAndCashRegisterPage mode="invoices" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/cash-register"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminSubpageShell>
+              <GstAndCashRegisterPage mode="cash-register" />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/builder"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <CustomReportBuilderPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/exports"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminSubpageShell>
+              <ReportExportCenterPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/insights"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <SmartBusinessInsightsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/customize"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <AdminSubpageShell>
+              <DashboardCustomizationPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/reports/settings"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <AnalyticsSettingsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
+    </BiFilterProvider>
   );
 }
 

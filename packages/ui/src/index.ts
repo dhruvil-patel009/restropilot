@@ -259,3 +259,14 @@ export {
   ReceiptDocumentView,
   type ReceiptDocumentViewProps,
 } from './components/billing/ReceiptDocumentView';
+
+export {
+  TrendAreaChart,
+  DonutBreakdownChart,
+  PeakHourHeatmap,
+  type TrendPoint,
+  type TrendAreaChartProps,
+  type DonutSlice,
+  type DonutBreakdownChartProps,
+  type HeatmapCell,
+} from './components/analytics/BiCharts';
