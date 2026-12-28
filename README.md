@@ -10,7 +10,7 @@ RestroPilot is a modern multi-tenant restaurant management system featuring QR-b
 
 Designed for restaurants, cafés, fast-food shops and dining halls, RestroPilot connects the entire dining experience through a single restaurant-scoped backend.
 
-> **Project status:** **Day 12 Advanced Waiter & Staff Management Active** atop Day 1–11 foundations (`Orbit Dark`, `Ivory Luxe`, `Midnight Ocean`, `Royal Graphite` multi-theme engine, Bento Command Center, `Ctrl+K` Command Palette, 3-zone Manual POS Terminal, Customer Digital Menu & Live Order Tracking, **Multi-Station Kitchen Display System**, and **Staff Command Center, Table/Section Assignment Studio, Timezone-Aware Overnight Shift & Attendance Logs, Food-Ready Waiter Delivery & Mobile-First Orbit Waiter PWA**). Day 13+ will add automated inventory deduction, transactional GST invoicing, and direct UPI settlement. See [docs/STAFF_AND_WAITER_MANAGEMENT.md](docs/STAFF_AND_WAITER_MANAGEMENT.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), [docs/KITCHEN_DISPLAY_SYSTEM.md](docs/KITCHEN_DISPLAY_SYSTEM.md), [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md), [docs/CUSTOMER_ORDER_MANAGEMENT.md](docs/CUSTOMER_ORDER_MANAGEMENT.md), [docs/CUSTOMER_DIGITAL_MENU.md](docs/CUSTOMER_DIGITAL_MENU.md), [docs/MENU_MANAGEMENT.md](docs/MENU_MANAGEMENT.md), [docs/TABLE_AND_FLOOR_STUDIO.md](docs/TABLE_AND_FLOOR_STUDIO.md), and [docs/QR_SYSTEM.md](docs/QR_SYSTEM.md).
+> **Project status:** **Day 14 Advanced Billing, GST, Smart POS & Direct UPI QR Studio Active** atop Day 1–13 foundations (`Orbit Dark`, `Ivory Luxe`, `Midnight Ocean`, `Royal Graphite` multi-theme engine, Bento Command Center, `Ctrl+K` Command Palette, Smart Touchscreen POS for Dine-In / Counter / Takeaway, Configurable GST Engine & Tax Slabs, Direct Merchant UPI QR Payment Desk with Manual UTR Verification, Split Billing, Cash Drawer Shift Reconciliation, Refunds & Sequential Credit Notes, Expiring Public Digital Receipts (`/receipt/:token`), Multi-Station KDS, Staff & Waiter PWA, and Inventory & Recipe Cost Studio). Day 15+ will add expense tracking and advanced desktop packaging. See [docs/BILLING_POS_AND_UPI.md](docs/BILLING_POS_AND_UPI.md), [docs/INVENTORY_AND_RECIPE_MANAGEMENT.md](docs/INVENTORY_AND_RECIPE_MANAGEMENT.md), [docs/STAFF_AND_WAITER_MANAGEMENT.md](docs/STAFF_AND_WAITER_MANAGEMENT.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), [docs/KITCHEN_DISPLAY_SYSTEM.md](docs/KITCHEN_DISPLAY_SYSTEM.md), [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md), [docs/CUSTOMER_ORDER_MANAGEMENT.md](docs/CUSTOMER_ORDER_MANAGEMENT.md), [docs/CUSTOMER_DIGITAL_MENU.md](docs/CUSTOMER_DIGITAL_MENU.md), [docs/MENU_MANAGEMENT.md](docs/MENU_MANAGEMENT.md), [docs/TABLE_AND_FLOOR_STUDIO.md](docs/TABLE_AND_FLOOR_STUDIO.md), and [docs/QR_SYSTEM.md](docs/QR_SYSTEM.md).
 
 ## Contents
 
@@ -43,8 +43,8 @@ Designed for restaurants, cafés, fast-food shops and dining halls, RestroPilot 
 | Billing | Unique final invoice, immutable item snapshots, tax, discounts and PDF |
 | Payments | Direct merchant UPI QR, cash/card recording and manual receipt verification |
 | Receipt sharing | PDF download, thermal printing and manual WhatsApp sharing with consent |
-| Inventory | Manual stock IN/OUT, adjustments, wastage and low-stock alerts |
-| Suppliers and expenses | Purchase history, supplier records and expense categories |
+| Inventory | Ingredients, unit conversions, storage locations, FEFO batches, expiry, wastage, cycle audits, versioned recipes & auto deduction |
+| Suppliers and expenses | Verified vendor directory, Purchase Orders (`DRAFT -> ORDERED -> PARTIALLY_RECEIVED -> RECEIVED`), GRNs & expense categories |
 | Analytics | Sales, collected payments, table turnover, menu performance and CSV/PDF exports |
 | Windows desktop | Electron-based admin/cashier interface and printing bridge |
 
@@ -80,9 +80,9 @@ Generate a unique bill with an amount-prefilled merchant UPI QR. Demo QR codes a
 
 ![Direct UPI billing](docs/images/upi-billing.png)
 
-### Inventory and low-stock monitoring
+### Inventory intelligence, procurement and recipe costing
 
-Track raw materials, manual stock movements and low-stock thresholds. Recipe-based deduction is deferred.
+Track raw ingredients and non-food supplies, storage transfers, supplier POs, physical GRNs with FEFO batch expiry, cycle audits, versioned recipes, food cost percentages, and automatic kitchen deductions.
 
 ![Inventory dashboard](docs/images/inventory.png)
 
@@ -141,7 +141,7 @@ This is an illustrative payment address. Funds go directly to the merchant accou
 | Tenant and auth | `restaurants`, `restaurant_settings`, `restaurant_payment_settings`, `profiles`, `restaurant_members`, `subscriptions` |
 | Menu and tables | `restaurant_floors`, `restaurant_sections`, `restaurant_tables`, `table_layouts`, `table_qr_codes`, `table_status_history`, `table_sessions`, `menu_categories`, `menu_items`, `menu_item_variants`, `menu_addon_groups`, `menu_addons`, `menu_schedules` |
 | Orders and billing | `orders`, `order_items`, `order_status_history`, `invoices`, `invoice_items`, `payments` |
-| Customers and inventory | `customers`, `feedback`, `inventory_items`, `stock_movements`, `suppliers`, `purchases`, `purchase_items`, `expenses` |
+| Customers and inventory | `customers`, `feedback`, `inventory_categories`, `inventory_units`, `inventory_locations`, `inventory_items`, `inventory_stock_balances`, `inventory_batches`, `stock_movements`, `suppliers`, `purchase_orders`, `goods_receipts`, `recipes`, `recipe_ingredients`, `inventory_consumptions`, `inventory_wastage`, `inventory_stock_counts`, `inventory_alerts`, `inventory_settings`, `expenses` |
 | Events and security | `notifications`, `push_subscriptions`, `audit_logs` |
 
 Use UUID keys, restaurant-scoped foreign keys, UTC timestamps, integer paise for money and exact decimal stock quantities. Enforce one active session per table, one final invoice per session and unique invoice numbers per restaurant. Use row locks and idempotency for concurrent writes.

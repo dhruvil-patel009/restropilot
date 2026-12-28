@@ -87,4 +87,64 @@ describe('@restropilot/permissions role-permission matrix', () => {
     expect(ROLE_PERMISSION_MATRIX.INVENTORY_MANAGER).toContain('inventory.manage');
     expect(ROLE_PERMISSION_MATRIX.INVENTORY_MANAGER).not.toContain('staff.manage');
   });
+
+  it('enforces Day 13 Inventory, Recipe Costing, Purchasing, Audit & Report RBAC boundaries', () => {
+    for (const privileged of ['RESTAURANT_ADMIN', 'MANAGER', 'INVENTORY_MANAGER'] as const) {
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.adjust');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.suppliers.manage');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.purchases.manage');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.recipes.manage');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.costing.read');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.audit.manage');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.reports.read');
+      expect(ROLE_PERMISSION_MATRIX[privileged]).toContain('inventory.settings.manage');
+    }
+
+    for (const restricted of ['WAITER', 'KITCHEN_STAFF', 'CASHIER', 'CUSTOMER'] as const) {
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.costing.read');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.suppliers.manage');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.purchases.manage');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.adjust');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.reports.read');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('inventory.settings.manage');
+    }
+  });
+
+  it('enforces Day 14 POS, Billing, Cash Register, Refunds & Customer RBAC boundaries', () => {
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('menu.read');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('order.create');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('invoice.create');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('payment.confirm');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('billing.discount.apply');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('billing.register.manage');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('billing.refund.create');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('customer.read');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('customer.manage');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).toContain('billing.reports.read');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('billing.invoice.void');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('billing.refund.approve');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('billing.discount.approve');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('billing.settings.manage');
+    expect(ROLE_PERMISSION_MATRIX.CASHIER).not.toContain('subscription.manage');
+
+    for (const priv of ['RESTAURANT_ADMIN', 'MANAGER'] as const) {
+      expect(ROLE_PERMISSION_MATRIX[priv]).toContain('billing.invoice.void');
+      expect(ROLE_PERMISSION_MATRIX[priv]).toContain('billing.refund.approve');
+      expect(ROLE_PERMISSION_MATRIX[priv]).toContain('billing.discount.approve');
+      expect(ROLE_PERMISSION_MATRIX[priv]).toContain('billing.reports.read');
+    }
+
+    expect(ROLE_PERMISSION_MATRIX.RESTAURANT_ADMIN).toContain('billing.settings.manage');
+    expect(ROLE_PERMISSION_MATRIX.RESTAURANT_ADMIN).toContain('payment.settings.manage');
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).not.toContain('billing.settings.manage');
+    expect(ROLE_PERMISSION_MATRIX.MANAGER).not.toContain('payment.settings.manage');
+
+    for (const restricted of ['WAITER', 'KITCHEN_STAFF', 'INVENTORY_MANAGER', 'CUSTOMER'] as const) {
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('billing.invoice.void');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('billing.refund.approve');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('billing.register.manage');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('billing.settings.manage');
+      expect(ROLE_PERMISSION_MATRIX[restricted]).not.toContain('payment.confirm');
+    }
+  });
 });

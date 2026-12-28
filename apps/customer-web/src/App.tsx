@@ -13,6 +13,7 @@ import {
 } from '@restropilot/ui';
 import { CustomerQrLandingPage } from './pages/CustomerQrLandingPage';
 import { PublicFoodReadyPage } from './pages/PublicFoodReadyPage';
+import { PublicDigitalReceiptPage } from './pages/PublicDigitalReceiptPage';
 
 interface MenuItemPreview {
   id: string;
@@ -303,6 +304,7 @@ export default function App() {
     <Routes>
       <Route path="/q/:token/*" element={<CustomerQrLandingPage />} />
       <Route path="/food-ready/:token" element={<PublicFoodReadyPage />} />
+      <Route path="/receipt/:token" element={<PublicDigitalReceiptPage />} />
       <Route path="*" element={<CustomerMenuPreview />} />
     </Routes>
   );

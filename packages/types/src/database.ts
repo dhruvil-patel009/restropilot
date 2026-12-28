@@ -1,5 +1,3 @@
-﻿Γöé
-Γû▓  Ignoring supabase/config.toml because supabase/config.jsonc takes precedence. Delete the file you don't use.
 export type Json =
   | string
   | number
@@ -86,37 +84,544 @@ export type Database = {
           },
         ]
       }
-      customers: {
+      billing_audit_logs: {
         Row: {
-          consent_marketing: boolean
+          actor_user_id: string | null
           created_at: string
-          email: string | null
-          full_name: string
+          event_type: string
           id: string
-          phone: string | null
+          invoice_id: string | null
+          payload: NonNullable<Json>
+          payment_id: string | null
+          refund_id: string | null
+          register_session_id: string | null
+          restaurant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          invoice_id?: string | null
+          payload?: NonNullable<Json>
+          payment_id?: string | null
+          refund_id?: string | null
+          register_session_id?: string | null
+          restaurant_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          invoice_id?: string | null
+          payload?: NonNullable<Json>
+          payment_id?: string | null
+          refund_id?: string | null
+          register_session_id?: string | null
+          restaurant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_audit_logs_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "billing_audit_logs_restaurant_id_invoice_id_fkey"
+            columns: ["restaurant_id", "invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      billing_settings: {
+        Row: {
+          allow_partial_session_invoices: boolean
+          allow_session_close_with_unpaid_override: boolean
+          auto_lock_session_on_finalize: boolean
+          created_at: string
+          default_print_format: Database["public"]["Enums"]["receipt_print_format"]
+          enable_counter_pos: boolean
+          enable_takeaway_pos: boolean
+          id: string
+          max_cashier_discount_paise: number
+          max_cashier_discount_pct: number
+          receipt_link_ttl_hours: number
+          require_manager_approval_above_limit: boolean
+          require_register_for_cash: boolean
+          restaurant_id: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          allow_partial_session_invoices?: boolean
+          allow_session_close_with_unpaid_override?: boolean
+          auto_lock_session_on_finalize?: boolean
+          created_at?: string
+          default_print_format?: Database["public"]["Enums"]["receipt_print_format"]
+          enable_counter_pos?: boolean
+          enable_takeaway_pos?: boolean
+          id?: string
+          max_cashier_discount_paise?: number
+          max_cashier_discount_pct?: number
+          receipt_link_ttl_hours?: number
+          require_manager_approval_above_limit?: boolean
+          require_register_for_cash?: boolean
+          restaurant_id: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          allow_partial_session_invoices?: boolean
+          allow_session_close_with_unpaid_override?: boolean
+          auto_lock_session_on_finalize?: boolean
+          created_at?: string
+          default_print_format?: Database["public"]["Enums"]["receipt_print_format"]
+          enable_counter_pos?: boolean
+          enable_takeaway_pos?: boolean
+          id?: string
+          max_cashier_discount_paise?: number
+          max_cashier_discount_pct?: number
+          receipt_link_ttl_hours?: number
+          require_manager_approval_above_limit?: boolean
+          require_register_for_cash?: boolean
+          restaurant_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_settings_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: true
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cash_movements: {
+        Row: {
+          balance_after_paise: number
+          created_at: string
+          id: string
+          movement_kind: Database["public"]["Enums"]["cash_movement_kind"]
+          payment_id: string | null
+          reason: string
+          recorded_by: string | null
+          refund_id: string | null
+          register_session_id: string
+          restaurant_id: string
+          signed_amount_paise: number
+        }
+        ComputedFields: never
+        Insert: {
+          balance_after_paise?: number
+          created_at?: string
+          id?: string
+          movement_kind: Database["public"]["Enums"]["cash_movement_kind"]
+          payment_id?: string | null
+          reason: string
+          recorded_by?: string | null
+          refund_id?: string | null
+          register_session_id: string
+          restaurant_id: string
+          signed_amount_paise: number
+        }
+        Update: {
+          balance_after_paise?: number
+          created_at?: string
+          id?: string
+          movement_kind?: Database["public"]["Enums"]["cash_movement_kind"]
+          payment_id?: string | null
+          reason?: string
+          recorded_by?: string | null
+          refund_id?: string | null
+          register_session_id?: string
+          restaurant_id?: string
+          signed_amount_paise?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_movements_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_movements_restaurant_id_payment_id_fkey"
+            columns: ["restaurant_id", "payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "cash_movements_restaurant_id_refund_id_fkey"
+            columns: ["restaurant_id", "refund_id"]
+            isOneToOne: false
+            referencedRelation: "refunds"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "cash_movements_restaurant_id_register_session_id_fkey"
+            columns: ["restaurant_id", "register_session_id"]
+            isOneToOne: false
+            referencedRelation: "cash_register_sessions"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      cash_register_sessions: {
+        Row: {
+          cash_in_paise: number
+          cash_out_paise: number
+          cash_refunds_paise: number
+          cash_sales_paise: number
+          cashier_user_id: string
+          closed_at: string | null
+          closed_by: string | null
+          closing_notes: string | null
+          counted_closing_paise: number | null
+          created_at: string
+          discrepancy_paise: number | null
+          expected_closing_paise: number
+          id: string
+          manager_reviewed_at: string | null
+          manager_reviewed_by: string | null
+          opened_at: string
+          opening_float_paise: number
+          opening_notes: string | null
+          register_id: string
+          restaurant_id: string
+          status: Database["public"]["Enums"]["cash_register_session_status"]
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          cash_in_paise?: number
+          cash_out_paise?: number
+          cash_refunds_paise?: number
+          cash_sales_paise?: number
+          cashier_user_id: string
+          closed_at?: string | null
+          closed_by?: string | null
+          closing_notes?: string | null
+          counted_closing_paise?: number | null
+          created_at?: string
+          discrepancy_paise?: number | null
+          expected_closing_paise?: number
+          id?: string
+          manager_reviewed_at?: string | null
+          manager_reviewed_by?: string | null
+          opened_at?: string
+          opening_float_paise?: number
+          opening_notes?: string | null
+          register_id: string
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["cash_register_session_status"]
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          cash_in_paise?: number
+          cash_out_paise?: number
+          cash_refunds_paise?: number
+          cash_sales_paise?: number
+          cashier_user_id?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          closing_notes?: string | null
+          counted_closing_paise?: number | null
+          created_at?: string
+          discrepancy_paise?: number | null
+          expected_closing_paise?: number
+          id?: string
+          manager_reviewed_at?: string | null
+          manager_reviewed_by?: string | null
+          opened_at?: string
+          opening_float_paise?: number
+          opening_notes?: string | null
+          register_id?: string
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["cash_register_session_status"]
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_register_sessions_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_register_sessions_restaurant_id_register_id_fkey"
+            columns: ["restaurant_id", "register_id"]
+            isOneToOne: false
+            referencedRelation: "cash_registers"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      cash_registers: {
+        Row: {
+          code: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          is_active: boolean
+          is_default: boolean
+          location_label: string | null
+          name: string
           restaurant_id: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          consent_marketing?: boolean
+          code: string
           created_at?: string
-          email?: string | null
-          full_name: string
+          deleted_at?: string | null
           id?: string
-          phone?: string | null
+          is_active?: boolean
+          is_default?: boolean
+          location_label?: string | null
+          name: string
           restaurant_id: string
           updated_at?: string
         }
         Update: {
-          consent_marketing?: boolean
+          code?: string
           created_at?: string
-          email?: string | null
-          full_name?: string
+          deleted_at?: string | null
           id?: string
-          phone?: string | null
+          is_active?: boolean
+          is_default?: boolean
+          location_label?: string | null
+          name?: string
           restaurant_id?: string
           updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_registers_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      credit_note_items: {
+        Row: {
+          cgst_paise: number
+          created_at: string
+          credit_note_id: string
+          id: string
+          igst_paise: number
+          invoice_item_id: string | null
+          item_name_snapshot: string
+          quantity: number
+          restaurant_id: string
+          sgst_paise: number
+          taxable_value_paise: number
+          total_paise: number
+        }
+        ComputedFields: never
+        Insert: {
+          cgst_paise?: number
+          created_at?: string
+          credit_note_id: string
+          id?: string
+          igst_paise?: number
+          invoice_item_id?: string | null
+          item_name_snapshot: string
+          quantity: number
+          restaurant_id: string
+          sgst_paise?: number
+          taxable_value_paise?: number
+          total_paise?: number
+        }
+        Update: {
+          cgst_paise?: number
+          created_at?: string
+          credit_note_id?: string
+          id?: string
+          igst_paise?: number
+          invoice_item_id?: string | null
+          item_name_snapshot?: string
+          quantity?: number
+          restaurant_id?: string
+          sgst_paise?: number
+          taxable_value_paise?: number
+          total_paise?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_note_items_restaurant_id_credit_note_id_fkey"
+            columns: ["restaurant_id", "credit_note_id"]
+            isOneToOne: false
+            referencedRelation: "credit_notes"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "credit_note_items_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credit_note_items_restaurant_id_invoice_item_id_fkey"
+            columns: ["restaurant_id", "invoice_item_id"]
+            isOneToOne: false
+            referencedRelation: "invoice_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      credit_notes: {
+        Row: {
+          cgst_paise: number
+          created_at: string
+          credit_note_number: string
+          financial_year_code: string
+          id: string
+          igst_paise: number
+          invoice_id: string
+          issued_at: string
+          issued_by: string | null
+          reason: string
+          refund_id: string | null
+          restaurant_id: string
+          round_off_paise: number
+          sgst_paise: number
+          subtotal_paise: number
+          tax_total_paise: number
+          total_paise: number
+        }
+        ComputedFields: never
+        Insert: {
+          cgst_paise?: number
+          created_at?: string
+          credit_note_number: string
+          financial_year_code?: string
+          id?: string
+          igst_paise?: number
+          invoice_id: string
+          issued_at?: string
+          issued_by?: string | null
+          reason: string
+          refund_id?: string | null
+          restaurant_id: string
+          round_off_paise?: number
+          sgst_paise?: number
+          subtotal_paise?: number
+          tax_total_paise?: number
+          total_paise: number
+        }
+        Update: {
+          cgst_paise?: number
+          created_at?: string
+          credit_note_number?: string
+          financial_year_code?: string
+          id?: string
+          igst_paise?: number
+          invoice_id?: string
+          issued_at?: string
+          issued_by?: string | null
+          reason?: string
+          refund_id?: string | null
+          restaurant_id?: string
+          round_off_paise?: number
+          sgst_paise?: number
+          subtotal_paise?: number
+          tax_total_paise?: number
+          total_paise?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_notes_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credit_notes_restaurant_id_invoice_id_fkey"
+            columns: ["restaurant_id", "invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "credit_notes_restaurant_id_refund_id_fkey"
+            columns: ["restaurant_id", "refund_id"]
+            isOneToOne: false
+            referencedRelation: "refunds"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      customers: {
+        Row: {
+          consent_marketing: boolean
+          created_at: string
+          deleted_at: string | null
+          email: string | null
+          full_name: string
+          gstin: string | null
+          id: string
+          last_visited_at: string | null
+          notes: string | null
+          phone: string | null
+          restaurant_id: string
+          tags: string[]
+          total_spent_paise: number
+          updated_at: string
+          visit_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          consent_marketing?: boolean
+          created_at?: string
+          deleted_at?: string | null
+          email?: string | null
+          full_name: string
+          gstin?: string | null
+          id?: string
+          last_visited_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          restaurant_id: string
+          tags?: string[]
+          total_spent_paise?: number
+          updated_at?: string
+          visit_count?: number
+        }
+        Update: {
+          consent_marketing?: boolean
+          created_at?: string
+          deleted_at?: string | null
+          email?: string | null
+          full_name?: string
+          gstin?: string | null
+          id?: string
+          last_visited_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          restaurant_id?: string
+          tags?: string[]
+          total_spent_paise?: number
+          updated_at?: string
+          visit_count?: number
         }
         Relationships: [
           {
@@ -301,45 +806,753 @@ export type Database = {
           },
         ]
       }
-      inventory_items: {
+      goods_receipt_items: {
+        Row: {
+          base_quantity: number
+          batch_id: string | null
+          batch_number: string | null
+          created_at: string
+          expiry_date: string | null
+          goods_receipt_id: string
+          id: string
+          inventory_item_id: string
+          line_total_paise: number
+          location_id: string
+          manufacturing_date: string | null
+          purchase_order_item_id: string | null
+          received_quantity: number
+          restaurant_id: string
+          unit_cost_paise: number
+        }
+        ComputedFields: never
+        Insert: {
+          base_quantity: number
+          batch_id?: string | null
+          batch_number?: string | null
+          created_at?: string
+          expiry_date?: string | null
+          goods_receipt_id: string
+          id?: string
+          inventory_item_id: string
+          line_total_paise?: number
+          location_id: string
+          manufacturing_date?: string | null
+          purchase_order_item_id?: string | null
+          received_quantity: number
+          restaurant_id: string
+          unit_cost_paise?: number
+        }
+        Update: {
+          base_quantity?: number
+          batch_id?: string | null
+          batch_number?: string | null
+          created_at?: string
+          expiry_date?: string | null
+          goods_receipt_id?: string
+          id?: string
+          inventory_item_id?: string
+          line_total_paise?: number
+          location_id?: string
+          manufacturing_date?: string | null
+          purchase_order_item_id?: string | null
+          received_quantity?: number
+          restaurant_id?: string
+          unit_cost_paise?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goods_receipt_items_restaurant_id_batch_id_fkey"
+            columns: ["restaurant_id", "batch_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_batches"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "goods_receipt_items_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "goods_receipt_items_restaurant_id_goods_receipt_id_fkey"
+            columns: ["restaurant_id", "goods_receipt_id"]
+            isOneToOne: false
+            referencedRelation: "goods_receipts"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "goods_receipt_items_restaurant_id_inventory_item_id_fkey"
+            columns: ["restaurant_id", "inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "goods_receipt_items_restaurant_id_location_id_fkey"
+            columns: ["restaurant_id", "location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "goods_receipt_items_restaurant_id_purchase_order_item_id_fkey"
+            columns: ["restaurant_id", "purchase_order_item_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_order_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      goods_receipts: {
         Row: {
           created_at: string
-          current_quantity: number
+          grn_number: string
+          id: string
+          idempotency_key: string | null
+          notes: string | null
+          purchase_order_id: string | null
+          received_at: string
+          received_by: string | null
+          restaurant_id: string
+          supplier_id: string
+          total_cost_paise: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          grn_number: string
+          id?: string
+          idempotency_key?: string | null
+          notes?: string | null
+          purchase_order_id?: string | null
+          received_at?: string
+          received_by?: string | null
+          restaurant_id: string
+          supplier_id: string
+          total_cost_paise?: number
+        }
+        Update: {
+          created_at?: string
+          grn_number?: string
+          id?: string
+          idempotency_key?: string | null
+          notes?: string | null
+          purchase_order_id?: string | null
+          received_at?: string
+          received_by?: string | null
+          restaurant_id?: string
+          supplier_id?: string
+          total_cost_paise?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goods_receipts_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "goods_receipts_restaurant_id_purchase_order_id_fkey"
+            columns: ["restaurant_id", "purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "goods_receipts_restaurant_id_supplier_id_fkey"
+            columns: ["restaurant_id", "supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      inventory_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          alert_type: Database["public"]["Enums"]["inventory_alert_type"]
+          batch_id: string | null
+          created_at: string
+          dedup_key: string
+          id: string
+          inventory_item_id: string | null
+          menu_item_id: string | null
+          message: string
+          purchase_order_id: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          restaurant_id: string
+          status: Database["public"]["Enums"]["inventory_alert_status"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type: Database["public"]["Enums"]["inventory_alert_type"]
+          batch_id?: string | null
+          created_at?: string
+          dedup_key: string
+          id?: string
+          inventory_item_id?: string | null
+          menu_item_id?: string | null
+          message: string
+          purchase_order_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["inventory_alert_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: Database["public"]["Enums"]["inventory_alert_type"]
+          batch_id?: string | null
+          created_at?: string
+          dedup_key?: string
+          id?: string
+          inventory_item_id?: string | null
+          menu_item_id?: string | null
+          message?: string
+          purchase_order_id?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["inventory_alert_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_alerts_restaurant_id_batch_id_fkey"
+            columns: ["restaurant_id", "batch_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_batches"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_alerts_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_alerts_restaurant_id_inventory_item_id_fkey"
+            columns: ["restaurant_id", "inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_alerts_restaurant_id_menu_item_id_fkey"
+            columns: ["restaurant_id", "menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_alerts_restaurant_id_purchase_order_id_fkey"
+            columns: ["restaurant_id", "purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      inventory_batches: {
+        Row: {
+          batch_number: string
+          created_at: string
+          expiry_date: string | null
+          goods_receipt_id: string | null
+          id: string
+          inventory_item_id: string
+          location_id: string
+          manufacturing_date: string | null
+          notes: string | null
+          original_quantity: number
+          received_date: string
+          remaining_quantity: number
+          reserved_quantity: number
+          restaurant_id: string
+          status: Database["public"]["Enums"]["inventory_batch_status"]
+          supplier_id: string | null
+          unit_cost_paise: number
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          batch_number: string
+          created_at?: string
+          expiry_date?: string | null
+          goods_receipt_id?: string | null
+          id?: string
+          inventory_item_id: string
+          location_id: string
+          manufacturing_date?: string | null
+          notes?: string | null
+          original_quantity: number
+          received_date?: string
+          remaining_quantity: number
+          reserved_quantity?: number
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["inventory_batch_status"]
+          supplier_id?: string | null
+          unit_cost_paise?: number
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          batch_number?: string
+          created_at?: string
+          expiry_date?: string | null
+          goods_receipt_id?: string | null
+          id?: string
+          inventory_item_id?: string
+          location_id?: string
+          manufacturing_date?: string | null
+          notes?: string | null
+          original_quantity?: number
+          received_date?: string
+          remaining_quantity?: number
+          reserved_quantity?: number
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["inventory_batch_status"]
+          supplier_id?: string | null
+          unit_cost_paise?: number
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_batches_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_batches_restaurant_id_goods_receipt_id_fkey"
+            columns: ["restaurant_id", "goods_receipt_id"]
+            isOneToOne: false
+            referencedRelation: "goods_receipts"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_batches_restaurant_id_inventory_item_id_fkey"
+            columns: ["restaurant_id", "inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_batches_restaurant_id_location_id_fkey"
+            columns: ["restaurant_id", "location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_batches_restaurant_id_supplier_id_fkey"
+            columns: ["restaurant_id", "supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      inventory_categories: {
+        Row: {
+          created_at: string
+          deleted_at: string | null
+          description: string | null
           id: string
           is_active: boolean
-          low_stock_threshold: number
+          item_type: Database["public"]["Enums"]["inventory_item_type"]
           name: string
           restaurant_id: string
-          sku: string
-          unit: string
+          slug: string
+          sort_order: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
-          current_quantity?: number
+          deleted_at?: string | null
+          description?: string | null
           id?: string
           is_active?: boolean
-          low_stock_threshold?: number
+          item_type?: Database["public"]["Enums"]["inventory_item_type"]
           name: string
           restaurant_id: string
-          sku: string
-          unit: string
+          slug: string
+          sort_order?: number
           updated_at?: string
         }
         Update: {
           created_at?: string
-          current_quantity?: number
+          deleted_at?: string | null
+          description?: string | null
           id?: string
           is_active?: boolean
-          low_stock_threshold?: number
+          item_type?: Database["public"]["Enums"]["inventory_item_type"]
           name?: string
           restaurant_id?: string
-          sku?: string
-          unit?: string
+          slug?: string
+          sort_order?: number
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "inventory_categories_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_consumptions: {
+        Row: {
+          batch_id: string | null
+          consumed_base_quantity: number
+          created_at: string
+          created_by: string | null
+          event_stage: string
+          id: string
+          idempotency_key: string
+          inventory_item_id: string
+          kitchen_ticket_item_id: string | null
+          location_id: string | null
+          menu_item_id: string
+          notes: string | null
+          order_id: string
+          order_item_id: string
+          recipe_id: string | null
+          recipe_version: number | null
+          required_base_quantity: number
+          restaurant_id: string
+          shortage_quantity: number
+          stock_movement_id: string | null
+          total_cost_paise_snapshot: number
+          unit_cost_paise_snapshot: number
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id?: string | null
+          consumed_base_quantity: number
+          created_at?: string
+          created_by?: string | null
+          event_stage: string
+          id?: string
+          idempotency_key: string
+          inventory_item_id: string
+          kitchen_ticket_item_id?: string | null
+          location_id?: string | null
+          menu_item_id: string
+          notes?: string | null
+          order_id: string
+          order_item_id: string
+          recipe_id?: string | null
+          recipe_version?: number | null
+          required_base_quantity: number
+          restaurant_id: string
+          shortage_quantity?: number
+          stock_movement_id?: string | null
+          total_cost_paise_snapshot?: number
+          unit_cost_paise_snapshot?: number
+        }
+        Update: {
+          batch_id?: string | null
+          consumed_base_quantity?: number
+          created_at?: string
+          created_by?: string | null
+          event_stage?: string
+          id?: string
+          idempotency_key?: string
+          inventory_item_id?: string
+          kitchen_ticket_item_id?: string | null
+          location_id?: string | null
+          menu_item_id?: string
+          notes?: string | null
+          order_id?: string
+          order_item_id?: string
+          recipe_id?: string | null
+          recipe_version?: number | null
+          required_base_quantity?: number
+          restaurant_id?: string
+          shortage_quantity?: number
+          stock_movement_id?: string | null
+          total_cost_paise_snapshot?: number
+          unit_cost_paise_snapshot?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_consumptions_restaurant_id_batch_id_fkey"
+            columns: ["restaurant_id", "batch_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_batches"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_consumptions_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_consumptions_restaurant_id_inventory_item_id_fkey"
+            columns: ["restaurant_id", "inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_consumptions_restaurant_id_location_id_fkey"
+            columns: ["restaurant_id", "location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_consumptions_restaurant_id_order_id_fkey"
+            columns: ["restaurant_id", "order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_consumptions_restaurant_id_order_item_id_fkey"
+            columns: ["restaurant_id", "order_item_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_consumptions_restaurant_id_recipe_id_fkey"
+            columns: ["restaurant_id", "recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_consumptions_stock_movement_id_fkey"
+            columns: ["stock_movement_id"]
+            isOneToOne: false
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_item_unit_conversions: {
+        Row: {
+          created_at: string
+          factor: number
+          from_unit_id: string
+          id: string
+          inventory_item_id: string
+          notes: string | null
+          restaurant_id: string
+          to_unit_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          factor: number
+          from_unit_id: string
+          id?: string
+          inventory_item_id: string
+          notes?: string | null
+          restaurant_id: string
+          to_unit_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          factor?: number
+          from_unit_id?: string
+          id?: string
+          inventory_item_id?: string
+          notes?: string | null
+          restaurant_id?: string
+          to_unit_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_item_unit_conversio_restaurant_id_inventory_item_fkey"
+            columns: ["restaurant_id", "inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_item_unit_conversions_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_item_unit_conversions_restaurant_id_from_unit_id_fkey"
+            columns: ["restaurant_id", "from_unit_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_units"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_item_unit_conversions_restaurant_id_to_unit_id_fkey"
+            columns: ["restaurant_id", "to_unit_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_units"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      inventory_items: {
+        Row: {
+          average_cost_paise: number
+          base_unit_id: string | null
+          category_id: string | null
+          created_at: string
+          current_quantity: number
+          current_unit_cost_paise: number
+          default_location_id: string | null
+          deleted_at: string | null
+          expiry_warning_days: number
+          id: string
+          image_path: string | null
+          is_active: boolean
+          item_type: Database["public"]["Enums"]["inventory_item_type"]
+          last_purchase_cost_paise: number
+          low_stock_threshold: number
+          max_stock_level: number | null
+          name: string
+          notes: string | null
+          preferred_supplier_id: string | null
+          purchase_to_base_factor: number
+          purchase_unit: string | null
+          purchase_unit_id: string | null
+          reserved_quantity: number
+          restaurant_id: string
+          sku: string
+          track_batches: boolean
+          track_expiry: boolean
+          unit: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          average_cost_paise?: number
+          base_unit_id?: string | null
+          category_id?: string | null
+          created_at?: string
+          current_quantity?: number
+          current_unit_cost_paise?: number
+          default_location_id?: string | null
+          deleted_at?: string | null
+          expiry_warning_days?: number
+          id?: string
+          image_path?: string | null
+          is_active?: boolean
+          item_type?: Database["public"]["Enums"]["inventory_item_type"]
+          last_purchase_cost_paise?: number
+          low_stock_threshold?: number
+          max_stock_level?: number | null
+          name: string
+          notes?: string | null
+          preferred_supplier_id?: string | null
+          purchase_to_base_factor?: number
+          purchase_unit?: string | null
+          purchase_unit_id?: string | null
+          reserved_quantity?: number
+          restaurant_id: string
+          sku: string
+          track_batches?: boolean
+          track_expiry?: boolean
+          unit: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          average_cost_paise?: number
+          base_unit_id?: string | null
+          category_id?: string | null
+          created_at?: string
+          current_quantity?: number
+          current_unit_cost_paise?: number
+          default_location_id?: string | null
+          deleted_at?: string | null
+          expiry_warning_days?: number
+          id?: string
+          image_path?: string | null
+          is_active?: boolean
+          item_type?: Database["public"]["Enums"]["inventory_item_type"]
+          last_purchase_cost_paise?: number
+          low_stock_threshold?: number
+          max_stock_level?: number | null
+          name?: string
+          notes?: string | null
+          preferred_supplier_id?: string | null
+          purchase_to_base_factor?: number
+          purchase_unit?: string | null
+          purchase_unit_id?: string | null
+          reserved_quantity?: number
+          restaurant_id?: string
+          sku?: string
+          track_batches?: boolean
+          track_expiry?: boolean
+          unit?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_inventory_items_base_unit"
+            columns: ["restaurant_id", "base_unit_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_units"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "fk_inventory_items_category"
+            columns: ["restaurant_id", "category_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_categories"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "fk_inventory_items_location"
+            columns: ["restaurant_id", "default_location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "fk_inventory_items_purchase_unit"
+            columns: ["restaurant_id", "purchase_unit_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_units"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "fk_inventory_items_supplier"
+            columns: ["restaurant_id", "preferred_supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["restaurant_id", "id"]
+          },
           {
             foreignKeyName: "inventory_items_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -349,40 +1562,684 @@ export type Database = {
           },
         ]
       }
-      invoice_items: {
+      inventory_locations: {
         Row: {
+          code: string
           created_at: string
+          deleted_at: string | null
+          description: string | null
           id: string
-          invoice_id: string
-          item_name_snapshot: string
-          line_total_paise: number
-          order_item_id: string | null
-          quantity: number
+          is_active: boolean
+          is_default: boolean
+          location_type: string
+          name: string
           restaurant_id: string
-          unit_price_paise: number
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
+          code: string
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          location_type?: string
+          name: string
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          location_type?: string
+          name?: string
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_locations_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_settings: {
+        Row: {
+          auto_consumption_enabled: boolean
+          batch_tracking_default: boolean
+          consumption_trigger: Database["public"]["Enums"]["inventory_consumption_trigger"]
+          created_at: string
+          default_location_id: string | null
+          default_valuation_method: Database["public"]["Enums"]["inventory_valuation_method"]
+          expiry_warning_days: number
+          id: string
+          insufficient_stock_policy: Database["public"]["Enums"]["inventory_shortage_policy"]
+          low_stock_threshold_multiplier: number
+          notify_expiry_enabled: boolean
+          notify_low_stock_enabled: boolean
+          notify_unmapped_recipe_enabled: boolean
+          purchase_approval_required: boolean
+          reserve_stock_on_order_accept: boolean
+          restaurant_id: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          auto_consumption_enabled?: boolean
+          batch_tracking_default?: boolean
+          consumption_trigger?: Database["public"]["Enums"]["inventory_consumption_trigger"]
+          created_at?: string
+          default_location_id?: string | null
+          default_valuation_method?: Database["public"]["Enums"]["inventory_valuation_method"]
+          expiry_warning_days?: number
+          id?: string
+          insufficient_stock_policy?: Database["public"]["Enums"]["inventory_shortage_policy"]
+          low_stock_threshold_multiplier?: number
+          notify_expiry_enabled?: boolean
+          notify_low_stock_enabled?: boolean
+          notify_unmapped_recipe_enabled?: boolean
+          purchase_approval_required?: boolean
+          reserve_stock_on_order_accept?: boolean
+          restaurant_id: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          auto_consumption_enabled?: boolean
+          batch_tracking_default?: boolean
+          consumption_trigger?: Database["public"]["Enums"]["inventory_consumption_trigger"]
+          created_at?: string
+          default_location_id?: string | null
+          default_valuation_method?: Database["public"]["Enums"]["inventory_valuation_method"]
+          expiry_warning_days?: number
+          id?: string
+          insufficient_stock_policy?: Database["public"]["Enums"]["inventory_shortage_policy"]
+          low_stock_threshold_multiplier?: number
+          notify_expiry_enabled?: boolean
+          notify_low_stock_enabled?: boolean
+          notify_unmapped_recipe_enabled?: boolean
+          purchase_approval_required?: boolean
+          reserve_stock_on_order_accept?: boolean
+          restaurant_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_settings_restaurant_id_default_location_id_fkey"
+            columns: ["restaurant_id", "default_location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_settings_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: true
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_stock_balances: {
+        Row: {
+          id: string
+          inventory_item_id: string
+          location_id: string
+          on_hand_quantity: number
+          reserved_quantity: number
+          restaurant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          inventory_item_id: string
+          location_id: string
+          on_hand_quantity?: number
+          reserved_quantity?: number
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          inventory_item_id?: string
+          location_id?: string
+          on_hand_quantity?: number
+          reserved_quantity?: number
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_stock_balances_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_stock_balances_restaurant_id_inventory_item_id_fkey"
+            columns: ["restaurant_id", "inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_stock_balances_restaurant_id_location_id_fkey"
+            columns: ["restaurant_id", "location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      inventory_stock_count_items: {
+        Row: {
+          adjustment_reason: string | null
+          counted_quantity: number
+          expected_quantity: number
+          id: string
+          inventory_item_id: string
+          item_version_snapshot: number
+          restaurant_id: string
+          stock_count_id: string
+          stock_movement_id: string | null
+          unit_cost_paise_snapshot: number
+          updated_at: string
+          variance_quantity: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          adjustment_reason?: string | null
+          counted_quantity?: number
+          expected_quantity?: number
+          id?: string
+          inventory_item_id: string
+          item_version_snapshot?: number
+          restaurant_id: string
+          stock_count_id: string
+          stock_movement_id?: string | null
+          unit_cost_paise_snapshot?: number
+          updated_at?: string
+          variance_quantity?: never
+        }
+        Update: {
+          adjustment_reason?: string | null
+          counted_quantity?: number
+          expected_quantity?: number
+          id?: string
+          inventory_item_id?: string
+          item_version_snapshot?: number
+          restaurant_id?: string
+          stock_count_id?: string
+          stock_movement_id?: string | null
+          unit_cost_paise_snapshot?: number
+          updated_at?: string
+          variance_quantity?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_stock_count_items_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_stock_count_items_restaurant_id_inventory_item_i_fkey"
+            columns: ["restaurant_id", "inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_stock_count_items_restaurant_id_stock_count_id_fkey"
+            columns: ["restaurant_id", "stock_count_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_stock_counts"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_stock_count_items_stock_movement_id_fkey"
+            columns: ["stock_movement_id"]
+            isOneToOne: false
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_stock_counts: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          count_number: string
+          created_at: string
+          id: string
+          location_id: string | null
+          notes: string | null
+          restaurant_id: string
+          started_at: string
+          started_by: string | null
+          status: Database["public"]["Enums"]["inventory_count_status"]
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          count_number: string
           created_at?: string
           id?: string
+          location_id?: string | null
+          notes?: string | null
+          restaurant_id: string
+          started_at?: string
+          started_by?: string | null
+          status?: Database["public"]["Enums"]["inventory_count_status"]
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          count_number?: string
+          created_at?: string
+          id?: string
+          location_id?: string | null
+          notes?: string | null
+          restaurant_id?: string
+          started_at?: string
+          started_by?: string | null
+          status?: Database["public"]["Enums"]["inventory_count_status"]
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_stock_counts_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_stock_counts_restaurant_id_location_id_fkey"
+            columns: ["restaurant_id", "location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      inventory_units: {
+        Row: {
+          base_unit_code: string
+          code: string
+          conversion_factor_to_base: number
+          created_at: string
+          id: string
+          is_active: boolean
+          is_base_unit: boolean
+          is_system: boolean
+          name: string
+          restaurant_id: string
+          symbol: string
+          unit_family: Database["public"]["Enums"]["inventory_unit_family"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_unit_code: string
+          code: string
+          conversion_factor_to_base?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_base_unit?: boolean
+          is_system?: boolean
+          name: string
+          restaurant_id: string
+          symbol: string
+          unit_family: Database["public"]["Enums"]["inventory_unit_family"]
+          updated_at?: string
+        }
+        Update: {
+          base_unit_code?: string
+          code?: string
+          conversion_factor_to_base?: number
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_base_unit?: boolean
+          is_system?: boolean
+          name?: string
+          restaurant_id?: string
+          symbol?: string
+          unit_family?: Database["public"]["Enums"]["inventory_unit_family"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_units_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventory_wastage: {
+        Row: {
+          already_consumed_in_prep: boolean
+          base_quantity: number
+          batch_id: string | null
+          created_at: string
+          estimated_cost_paise: number
+          id: string
+          inventory_item_id: string
+          location_id: string | null
+          notes: string | null
+          order_id: string | null
+          quantity: number
+          reason: Database["public"]["Enums"]["inventory_wastage_reason"]
+          recorded_at: string
+          recorded_by: string | null
+          restaurant_id: string
+          stock_movement_id: string | null
+          unit_code: string
+          unit_cost_paise_snapshot: number
+        }
+        ComputedFields: never
+        Insert: {
+          already_consumed_in_prep?: boolean
+          base_quantity: number
+          batch_id?: string | null
+          created_at?: string
+          estimated_cost_paise?: number
+          id?: string
+          inventory_item_id: string
+          location_id?: string | null
+          notes?: string | null
+          order_id?: string | null
+          quantity: number
+          reason: Database["public"]["Enums"]["inventory_wastage_reason"]
+          recorded_at?: string
+          recorded_by?: string | null
+          restaurant_id: string
+          stock_movement_id?: string | null
+          unit_code: string
+          unit_cost_paise_snapshot?: number
+        }
+        Update: {
+          already_consumed_in_prep?: boolean
+          base_quantity?: number
+          batch_id?: string | null
+          created_at?: string
+          estimated_cost_paise?: number
+          id?: string
+          inventory_item_id?: string
+          location_id?: string | null
+          notes?: string | null
+          order_id?: string | null
+          quantity?: number
+          reason?: Database["public"]["Enums"]["inventory_wastage_reason"]
+          recorded_at?: string
+          recorded_by?: string | null
+          restaurant_id?: string
+          stock_movement_id?: string | null
+          unit_code?: string
+          unit_cost_paise_snapshot?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_wastage_restaurant_id_batch_id_fkey"
+            columns: ["restaurant_id", "batch_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_batches"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_wastage_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_wastage_restaurant_id_inventory_item_id_fkey"
+            columns: ["restaurant_id", "inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_wastage_restaurant_id_location_id_fkey"
+            columns: ["restaurant_id", "location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_wastage_restaurant_id_order_id_fkey"
+            columns: ["restaurant_id", "order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "inventory_wastage_stock_movement_id_fkey"
+            columns: ["stock_movement_id"]
+            isOneToOne: false
+            referencedRelation: "stock_movements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoice_counters: {
+        Row: {
+          financial_year_code: string
+          last_credit_note_seq: number
+          last_draft_seq: number
+          last_invoice_seq: number
+          last_refund_seq: number
+          restaurant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          financial_year_code: string
+          last_credit_note_seq?: number
+          last_draft_seq?: number
+          last_invoice_seq?: number
+          last_refund_seq?: number
+          restaurant_id: string
+          updated_at?: string
+        }
+        Update: {
+          financial_year_code?: string
+          last_credit_note_seq?: number
+          last_draft_seq?: number
+          last_invoice_seq?: number
+          last_refund_seq?: number
+          restaurant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_counters_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoice_discounts: {
+        Row: {
+          applied_by: string | null
+          approved_by: string | null
+          computed_discount_paise: number
+          created_at: string
+          discount_value: number
+          id: string
           invoice_id: string
+          invoice_item_id: string | null
+          reason: string
+          restaurant_id: string
+          scope: Database["public"]["Enums"]["discount_scope"]
+          value_type: Database["public"]["Enums"]["discount_value_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          applied_by?: string | null
+          approved_by?: string | null
+          computed_discount_paise?: number
+          created_at?: string
+          discount_value: number
+          id?: string
+          invoice_id: string
+          invoice_item_id?: string | null
+          reason: string
+          restaurant_id: string
+          scope: Database["public"]["Enums"]["discount_scope"]
+          value_type: Database["public"]["Enums"]["discount_value_type"]
+        }
+        Update: {
+          applied_by?: string | null
+          approved_by?: string | null
+          computed_discount_paise?: number
+          created_at?: string
+          discount_value?: number
+          id?: string
+          invoice_id?: string
+          invoice_item_id?: string | null
+          reason?: string
+          restaurant_id?: string
+          scope?: Database["public"]["Enums"]["discount_scope"]
+          value_type?: Database["public"]["Enums"]["discount_value_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_discounts_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_discounts_restaurant_id_invoice_id_fkey"
+            columns: ["restaurant_id", "invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "invoice_discounts_restaurant_id_invoice_item_id_fkey"
+            columns: ["restaurant_id", "invoice_item_id"]
+            isOneToOne: false
+            referencedRelation: "invoice_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      invoice_items: {
+        Row: {
+          addons_summary_snapshot: NonNullable<Json>
+          allocated_invoice_discount_paise: number
+          cgst_paise: number
+          created_at: string
+          gross_line_paise: number
+          hsn_sac_code: string | null
+          id: string
+          igst_paise: number
+          invoice_id: string
+          item_discount_paise: number
           item_name_snapshot: string
           line_total_paise: number
+          menu_item_id: string | null
+          net_line_total_paise: number
+          order_item_id: string | null
+          quantity: number
+          restaurant_id: string
+          sgst_paise: number
+          tax_exempt: boolean
+          tax_inclusive: boolean
+          tax_rate_bps: number
+          taxable_value_paise: number
+          total_tax_paise: number
+          unit_price_paise: number
+          variant_name_snapshot: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          addons_summary_snapshot?: NonNullable<Json>
+          allocated_invoice_discount_paise?: number
+          cgst_paise?: number
+          created_at?: string
+          gross_line_paise?: number
+          hsn_sac_code?: string | null
+          id?: string
+          igst_paise?: number
+          invoice_id: string
+          item_discount_paise?: number
+          item_name_snapshot: string
+          line_total_paise: number
+          menu_item_id?: string | null
+          net_line_total_paise?: number
           order_item_id?: string | null
           quantity: number
           restaurant_id: string
+          sgst_paise?: number
+          tax_exempt?: boolean
+          tax_inclusive?: boolean
+          tax_rate_bps?: number
+          taxable_value_paise?: number
+          total_tax_paise?: number
           unit_price_paise: number
+          variant_name_snapshot?: string | null
         }
         Update: {
+          addons_summary_snapshot?: NonNullable<Json>
+          allocated_invoice_discount_paise?: number
+          cgst_paise?: number
           created_at?: string
+          gross_line_paise?: number
+          hsn_sac_code?: string | null
           id?: string
+          igst_paise?: number
           invoice_id?: string
+          item_discount_paise?: number
           item_name_snapshot?: string
           line_total_paise?: number
+          menu_item_id?: string | null
+          net_line_total_paise?: number
           order_item_id?: string | null
           quantity?: number
           restaurant_id?: string
+          sgst_paise?: number
+          tax_exempt?: boolean
+          tax_inclusive?: boolean
+          tax_rate_bps?: number
+          taxable_value_paise?: number
+          total_tax_paise?: number
           unit_price_paise?: number
+          variant_name_snapshot?: string | null
         }
         Relationships: [
           {
@@ -408,69 +2265,339 @@ export type Database = {
           },
         ]
       }
-      invoices: {
+      invoice_splits: {
         Row: {
+          allocated_discount_paise: number
+          allocated_round_off_paise: number
+          allocated_subtotal_paise: number
+          allocated_tax_paise: number
+          allocated_total_paise: number
           created_at: string
-          customer_id: string | null
-          discount_paise: number
           id: string
-          idempotency_key: string | null
-          invoice_number: string
-          issued_at: string | null
-          merchant_payee_name_snapshot: string | null
-          merchant_upi_id_snapshot: string | null
-          paid_at: string | null
+          invoice_id: string
+          item_allocations: NonNullable<Json>
+          label: string
+          paid_paise: number
           restaurant_id: string
-          session_id: string
-          status: Database["public"]["Enums"]["invoice_status"]
-          subtotal_paise: number
-          tax_paise: number
-          total_paise: number
+          split_index: number
+          split_mode: Database["public"]["Enums"]["split_mode"]
+          status: string
           updated_at: string
-          upi_uri_snapshot: string | null
+          upi_transaction_ref: string | null
+          upi_uri: string | null
         }
         ComputedFields: never
         Insert: {
+          allocated_discount_paise?: number
+          allocated_round_off_paise?: number
+          allocated_subtotal_paise?: number
+          allocated_tax_paise?: number
+          allocated_total_paise: number
           created_at?: string
+          id?: string
+          invoice_id: string
+          item_allocations?: NonNullable<Json>
+          label: string
+          paid_paise?: number
+          restaurant_id: string
+          split_index: number
+          split_mode: Database["public"]["Enums"]["split_mode"]
+          status?: string
+          updated_at?: string
+          upi_transaction_ref?: string | null
+          upi_uri?: string | null
+        }
+        Update: {
+          allocated_discount_paise?: number
+          allocated_round_off_paise?: number
+          allocated_subtotal_paise?: number
+          allocated_tax_paise?: number
+          allocated_total_paise?: number
+          created_at?: string
+          id?: string
+          invoice_id?: string
+          item_allocations?: NonNullable<Json>
+          label?: string
+          paid_paise?: number
+          restaurant_id?: string
+          split_index?: number
+          split_mode?: Database["public"]["Enums"]["split_mode"]
+          status?: string
+          updated_at?: string
+          upi_transaction_ref?: string | null
+          upi_uri?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_splits_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_splits_restaurant_id_invoice_id_fkey"
+            columns: ["restaurant_id", "invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      invoice_tax_details: {
+        Row: {
+          cgst_paise: number
+          created_at: string
+          hsn_sac_code: string
+          id: string
+          igst_paise: number
+          invoice_id: string
+          restaurant_id: string
+          sgst_paise: number
+          tax_rate_bps: number
+          tax_supply_type: Database["public"]["Enums"]["tax_supply_type"]
+          taxable_paise: number
+          total_tax_paise: number
+        }
+        ComputedFields: never
+        Insert: {
+          cgst_paise?: number
+          created_at?: string
+          hsn_sac_code?: string
+          id?: string
+          igst_paise?: number
+          invoice_id: string
+          restaurant_id: string
+          sgst_paise?: number
+          tax_rate_bps: number
+          tax_supply_type: Database["public"]["Enums"]["tax_supply_type"]
+          taxable_paise?: number
+          total_tax_paise?: number
+        }
+        Update: {
+          cgst_paise?: number
+          created_at?: string
+          hsn_sac_code?: string
+          id?: string
+          igst_paise?: number
+          invoice_id?: string
+          restaurant_id?: string
+          sgst_paise?: number
+          tax_rate_bps?: number
+          tax_supply_type?: Database["public"]["Enums"]["tax_supply_type"]
+          taxable_paise?: number
+          total_tax_paise?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_tax_details_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_tax_details_restaurant_id_invoice_id_fkey"
+            columns: ["restaurant_id", "invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          billing_mode: Database["public"]["Enums"]["billing_mode"]
+          cashier_name_snapshot: string | null
+          cashier_user_id: string | null
+          cgst_total_paise: number
+          created_at: string
+          customer_gstin_snapshot: string | null
+          customer_id: string | null
+          customer_name_snapshot: string | null
+          customer_phone_snapshot: string | null
+          discount_paise: number
+          finalized_at: string | null
+          finalized_by: string | null
+          financial_year_code: string
+          gst_enabled_snapshot: boolean
+          id: string
+          idempotency_key: string | null
+          igst_total_paise: number
+          invoice_discount_total_paise: number
+          invoice_number: string
+          issued_at: string | null
+          item_discount_total_paise: number
+          last_printed_at: string | null
+          merchant_payee_name_snapshot: string | null
+          merchant_upi_id_snapshot: string | null
+          notes: string | null
+          outstanding_paise: number
+          overpayment_paise: number
+          paid_at: string | null
+          paid_paise: number
+          place_of_supply_state_code: string | null
+          public_receipt_expires_at: string | null
+          public_receipt_token_hash: string | null
+          refunded_paise: number
+          reprint_count: number
+          restaurant_id: string
+          round_off_paise: number
+          service_charge_paise: number
+          session_id: string | null
+          settlement_status: Database["public"]["Enums"]["invoice_settlement_status"]
+          sgst_total_paise: number
+          status: Database["public"]["Enums"]["invoice_status"]
+          subtotal_paise: number
+          supplier_address_snapshot: string | null
+          supplier_gstin_snapshot: string | null
+          supplier_legal_name_snapshot: string | null
+          supplier_state_code: string | null
+          table_id: string | null
+          table_label_snapshot: string | null
+          tax_inclusive_snapshot: boolean
+          tax_paise: number
+          tax_supply_type: Database["public"]["Enums"]["tax_supply_type"]
+          taxable_subtotal_paise: number
+          total_paise: number
+          updated_at: string
+          upi_uri_snapshot: string | null
+          version: number
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          billing_mode?: Database["public"]["Enums"]["billing_mode"]
+          cashier_name_snapshot?: string | null
+          cashier_user_id?: string | null
+          cgst_total_paise?: number
+          created_at?: string
+          customer_gstin_snapshot?: string | null
           customer_id?: string | null
+          customer_name_snapshot?: string | null
+          customer_phone_snapshot?: string | null
           discount_paise?: number
+          finalized_at?: string | null
+          finalized_by?: string | null
+          financial_year_code?: string
+          gst_enabled_snapshot?: boolean
           id?: string
           idempotency_key?: string | null
+          igst_total_paise?: number
+          invoice_discount_total_paise?: number
           invoice_number: string
           issued_at?: string | null
+          item_discount_total_paise?: number
+          last_printed_at?: string | null
           merchant_payee_name_snapshot?: string | null
           merchant_upi_id_snapshot?: string | null
+          notes?: string | null
+          outstanding_paise?: number
+          overpayment_paise?: number
           paid_at?: string | null
+          paid_paise?: number
+          place_of_supply_state_code?: string | null
+          public_receipt_expires_at?: string | null
+          public_receipt_token_hash?: string | null
+          refunded_paise?: number
+          reprint_count?: number
           restaurant_id: string
-          session_id: string
+          round_off_paise?: number
+          service_charge_paise?: number
+          session_id?: string | null
+          settlement_status?: Database["public"]["Enums"]["invoice_settlement_status"]
+          sgst_total_paise?: number
           status?: Database["public"]["Enums"]["invoice_status"]
           subtotal_paise: number
+          supplier_address_snapshot?: string | null
+          supplier_gstin_snapshot?: string | null
+          supplier_legal_name_snapshot?: string | null
+          supplier_state_code?: string | null
+          table_id?: string | null
+          table_label_snapshot?: string | null
+          tax_inclusive_snapshot?: boolean
           tax_paise?: number
+          tax_supply_type?: Database["public"]["Enums"]["tax_supply_type"]
+          taxable_subtotal_paise?: number
           total_paise: number
           updated_at?: string
           upi_uri_snapshot?: string | null
+          version?: number
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Update: {
+          billing_mode?: Database["public"]["Enums"]["billing_mode"]
+          cashier_name_snapshot?: string | null
+          cashier_user_id?: string | null
+          cgst_total_paise?: number
           created_at?: string
+          customer_gstin_snapshot?: string | null
           customer_id?: string | null
+          customer_name_snapshot?: string | null
+          customer_phone_snapshot?: string | null
           discount_paise?: number
+          finalized_at?: string | null
+          finalized_by?: string | null
+          financial_year_code?: string
+          gst_enabled_snapshot?: boolean
           id?: string
           idempotency_key?: string | null
+          igst_total_paise?: number
+          invoice_discount_total_paise?: number
           invoice_number?: string
           issued_at?: string | null
+          item_discount_total_paise?: number
+          last_printed_at?: string | null
           merchant_payee_name_snapshot?: string | null
           merchant_upi_id_snapshot?: string | null
+          notes?: string | null
+          outstanding_paise?: number
+          overpayment_paise?: number
           paid_at?: string | null
+          paid_paise?: number
+          place_of_supply_state_code?: string | null
+          public_receipt_expires_at?: string | null
+          public_receipt_token_hash?: string | null
+          refunded_paise?: number
+          reprint_count?: number
           restaurant_id?: string
-          session_id?: string
+          round_off_paise?: number
+          service_charge_paise?: number
+          session_id?: string | null
+          settlement_status?: Database["public"]["Enums"]["invoice_settlement_status"]
+          sgst_total_paise?: number
           status?: Database["public"]["Enums"]["invoice_status"]
           subtotal_paise?: number
+          supplier_address_snapshot?: string | null
+          supplier_gstin_snapshot?: string | null
+          supplier_legal_name_snapshot?: string | null
+          supplier_state_code?: string | null
+          table_id?: string | null
+          table_label_snapshot?: string | null
+          tax_inclusive_snapshot?: boolean
           tax_paise?: number
+          tax_supply_type?: Database["public"]["Enums"]["tax_supply_type"]
+          taxable_subtotal_paise?: number
           total_paise?: number
           updated_at?: string
           upi_uri_snapshot?: string | null
+          version?: number
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_invoices_table_same_tenant"
+            columns: ["restaurant_id", "table_id"]
+            isOneToOne: false
+            referencedRelation: "restaurant_tables"
+            referencedColumns: ["restaurant_id", "id"]
+          },
           {
             foreignKeyName: "invoices_restaurant_id_customer_id_fkey"
             columns: ["restaurant_id", "customer_id"]
@@ -1839,23 +3966,32 @@ export type Database = {
       }
       order_counters: {
         Row: {
+          last_count_seq: number
+          last_grn_seq: number
           last_kot_seq: number
           last_order_seq: number
+          last_po_seq: number
           last_session_seq: number
           restaurant_id: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          last_count_seq?: number
+          last_grn_seq?: number
           last_kot_seq?: number
           last_order_seq?: number
+          last_po_seq?: number
           last_session_seq?: number
           restaurant_id: string
           updated_at?: string
         }
         Update: {
+          last_count_seq?: number
+          last_grn_seq?: number
           last_kot_seq?: number
           last_order_seq?: number
+          last_po_seq?: number
           last_session_seq?: number
           restaurant_id?: string
           updated_at?: string
@@ -2193,6 +4329,7 @@ export type Database = {
           id: string
           idempotency_key: string | null
           notes: string | null
+          order_channel: Database["public"]["Enums"]["billing_mode"]
           order_number: string
           payload_hash: string | null
           placed_by: string | null
@@ -2228,6 +4365,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           notes?: string | null
+          order_channel?: Database["public"]["Enums"]["billing_mode"]
           order_number: string
           payload_hash?: string | null
           placed_by?: string | null
@@ -2262,6 +4400,7 @@ export type Database = {
           id?: string
           idempotency_key?: string | null
           notes?: string | null
+          order_channel?: Database["public"]["Enums"]["billing_mode"]
           order_number?: string
           payload_hash?: string | null
           placed_by?: string | null
@@ -2312,18 +4451,22 @@ export type Database = {
           },
         ]
       }
-      payments: {
+      payment_attempts: {
         Row: {
           amount_paise: number
           created_at: string
+          expires_at: string | null
           id: string
-          idempotency_key: string | null
+          initiated_by: string | null
           invoice_id: string
           method: Database["public"]["Enums"]["payment_method"]
-          reference_number: string | null
+          notes: string | null
           restaurant_id: string
+          split_id: string | null
           status: Database["public"]["Enums"]["payment_status"]
+          transaction_ref: string
           updated_at: string
+          upi_uri: string | null
           verified_at: string | null
           verified_by: string | null
         }
@@ -2331,32 +4474,152 @@ export type Database = {
         Insert: {
           amount_paise: number
           created_at?: string
+          expires_at?: string | null
           id?: string
-          idempotency_key?: string | null
+          initiated_by?: string | null
           invoice_id: string
-          method: Database["public"]["Enums"]["payment_method"]
-          reference_number?: string | null
+          method?: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
           restaurant_id: string
+          split_id?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
+          transaction_ref: string
           updated_at?: string
+          upi_uri?: string | null
           verified_at?: string | null
           verified_by?: string | null
         }
         Update: {
           amount_paise?: number
           created_at?: string
+          expires_at?: string | null
           id?: string
-          idempotency_key?: string | null
+          initiated_by?: string | null
           invoice_id?: string
           method?: Database["public"]["Enums"]["payment_method"]
-          reference_number?: string | null
+          notes?: string | null
           restaurant_id?: string
+          split_id?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
+          transaction_ref?: string
           updated_at?: string
+          upi_uri?: string | null
           verified_at?: string | null
           verified_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "payment_attempts_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_attempts_restaurant_id_invoice_id_fkey"
+            columns: ["restaurant_id", "invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "payment_attempts_restaurant_id_split_id_fkey"
+            columns: ["restaurant_id", "split_id"]
+            isOneToOne: false
+            referencedRelation: "invoice_splits"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount_paise: number
+          cash_register_session_id: string | null
+          cash_tendered_paise: number | null
+          change_given_paise: number | null
+          created_at: string
+          external_terminal_ref: string | null
+          failure_reason: string | null
+          id: string
+          idempotency_key: string | null
+          invoice_id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes: string | null
+          recorded_by: string | null
+          reference_number: string | null
+          refunded_paise: number
+          restaurant_id: string
+          split_id: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+          updated_at: string
+          verification_source: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          cash_register_session_id?: string | null
+          cash_tendered_paise?: number | null
+          change_given_paise?: number | null
+          created_at?: string
+          external_terminal_ref?: string | null
+          failure_reason?: string | null
+          id?: string
+          idempotency_key?: string | null
+          invoice_id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
+          recorded_by?: string | null
+          reference_number?: string | null
+          refunded_paise?: number
+          restaurant_id: string
+          split_id?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+          verification_source?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          amount_paise?: number
+          cash_register_session_id?: string | null
+          cash_tendered_paise?: number | null
+          change_given_paise?: number | null
+          created_at?: string
+          external_terminal_ref?: string | null
+          failure_reason?: string | null
+          id?: string
+          idempotency_key?: string | null
+          invoice_id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
+          recorded_by?: string | null
+          reference_number?: string | null
+          refunded_paise?: number
+          restaurant_id?: string
+          split_id?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+          verification_source?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_payments_register_session"
+            columns: ["restaurant_id", "cash_register_session_id"]
+            isOneToOne: false
+            referencedRelation: "cash_register_sessions"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "fk_payments_split"
+            columns: ["restaurant_id", "split_id"]
+            isOneToOne: false
+            referencedRelation: "invoice_splits"
+            referencedColumns: ["restaurant_id", "id"]
+          },
           {
             foreignKeyName: "payments_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -2569,6 +4832,181 @@ export type Database = {
           },
         ]
       }
+      purchase_order_items: {
+        Row: {
+          base_conversion_factor: number
+          created_at: string
+          id: string
+          inventory_item_id: string
+          line_total_paise: number
+          notes: string | null
+          ordered_quantity: number
+          purchase_order_id: string
+          purchase_unit_code: string
+          received_quantity: number
+          restaurant_id: string
+          tax_rate_bps: number
+          unit_cost_paise: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          base_conversion_factor?: number
+          created_at?: string
+          id?: string
+          inventory_item_id: string
+          line_total_paise?: number
+          notes?: string | null
+          ordered_quantity: number
+          purchase_order_id: string
+          purchase_unit_code: string
+          received_quantity?: number
+          restaurant_id: string
+          tax_rate_bps?: number
+          unit_cost_paise?: number
+          updated_at?: string
+        }
+        Update: {
+          base_conversion_factor?: number
+          created_at?: string
+          id?: string
+          inventory_item_id?: string
+          line_total_paise?: number
+          notes?: string | null
+          ordered_quantity?: number
+          purchase_order_id?: string
+          purchase_unit_code?: string
+          received_quantity?: number
+          restaurant_id?: string
+          tax_rate_bps?: number
+          unit_cost_paise?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_order_items_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_order_items_restaurant_id_inventory_item_id_fkey"
+            columns: ["restaurant_id", "inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_order_items_restaurant_id_purchase_order_id_fkey"
+            columns: ["restaurant_id", "purchase_order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      purchase_orders: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          destination_location_id: string | null
+          expected_delivery_date: string | null
+          id: string
+          notes: string | null
+          ordered_at: string | null
+          po_number: string
+          received_at: string | null
+          restaurant_id: string
+          status: Database["public"]["Enums"]["purchase_order_status"]
+          subtotal_paise: number
+          supplier_id: string
+          tax_paise: number
+          total_paise: number
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          destination_location_id?: string | null
+          expected_delivery_date?: string | null
+          id?: string
+          notes?: string | null
+          ordered_at?: string | null
+          po_number: string
+          received_at?: string | null
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["purchase_order_status"]
+          subtotal_paise?: number
+          supplier_id: string
+          tax_paise?: number
+          total_paise?: number
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          destination_location_id?: string | null
+          expected_delivery_date?: string | null
+          id?: string
+          notes?: string | null
+          ordered_at?: string | null
+          po_number?: string
+          received_at?: string | null
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["purchase_order_status"]
+          subtotal_paise?: number
+          supplier_id?: string
+          tax_paise?: number
+          total_paise?: number
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_restaurant_id_destination_location_id_fkey"
+            columns: ["restaurant_id", "destination_location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchase_orders_restaurant_id_supplier_id_fkey"
+            columns: ["restaurant_id", "supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
       purchases: {
         Row: {
           created_at: string
@@ -2687,6 +5125,180 @@ export type Database = {
           window_start?: string
         }
         Relationships: []
+      }
+      recipe_ingredients: {
+        Row: {
+          addon_id: string | null
+          conversion_factor_to_base: number
+          created_at: string
+          id: string
+          inventory_item_id: string
+          notes: string | null
+          override_mode: string
+          quantity: number
+          recipe_id: string
+          replaces_inventory_item_id: string | null
+          restaurant_id: string
+          scope_type: string
+          sort_order: number
+          unit_code: string
+          unit_id: string | null
+          variant_id: string | null
+          wastage_factor_pct: number
+        }
+        ComputedFields: never
+        Insert: {
+          addon_id?: string | null
+          conversion_factor_to_base?: number
+          created_at?: string
+          id?: string
+          inventory_item_id: string
+          notes?: string | null
+          override_mode?: string
+          quantity: number
+          recipe_id: string
+          replaces_inventory_item_id?: string | null
+          restaurant_id: string
+          scope_type?: string
+          sort_order?: number
+          unit_code: string
+          unit_id?: string | null
+          variant_id?: string | null
+          wastage_factor_pct?: number
+        }
+        Update: {
+          addon_id?: string | null
+          conversion_factor_to_base?: number
+          created_at?: string
+          id?: string
+          inventory_item_id?: string
+          notes?: string | null
+          override_mode?: string
+          quantity?: number
+          recipe_id?: string
+          replaces_inventory_item_id?: string | null
+          restaurant_id?: string
+          scope_type?: string
+          sort_order?: number
+          unit_code?: string
+          unit_id?: string | null
+          variant_id?: string | null
+          wastage_factor_pct?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_ingredients_restaurant_id_addon_id_fkey"
+            columns: ["restaurant_id", "addon_id"]
+            isOneToOne: false
+            referencedRelation: "menu_addons"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_restaurant_id_inventory_item_id_fkey"
+            columns: ["restaurant_id", "inventory_item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_restaurant_id_recipe_id_fkey"
+            columns: ["restaurant_id", "recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_restaurant_id_unit_id_fkey"
+            columns: ["restaurant_id", "unit_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_units"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "recipe_ingredients_restaurant_id_variant_id_fkey"
+            columns: ["restaurant_id", "variant_id"]
+            isOneToOne: false
+            referencedRelation: "menu_item_variants"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          estimated_cost_paise: number
+          expected_prep_minutes: number | null
+          id: string
+          is_active: boolean
+          menu_item_id: string
+          preparation_notes: string | null
+          recipe_name: string
+          restaurant_id: string
+          updated_at: string
+          version_number: number
+          yield_quantity: number
+          yield_unit: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          estimated_cost_paise?: number
+          expected_prep_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          menu_item_id: string
+          preparation_notes?: string | null
+          recipe_name: string
+          restaurant_id: string
+          updated_at?: string
+          version_number?: number
+          yield_quantity?: number
+          yield_unit?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          estimated_cost_paise?: number
+          expected_prep_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          menu_item_id?: string
+          preparation_notes?: string | null
+          recipe_name?: string
+          restaurant_id?: string
+          updated_at?: string
+          version_number?: number
+          yield_quantity?: number
+          yield_unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipes_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recipes_restaurant_id_menu_item_id_fkey"
+            columns: ["restaurant_id", "menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
       }
       restaurant_floors: {
         Row: {
@@ -2916,43 +5528,223 @@ export type Database = {
           },
         ]
       }
+      receipt_templates: {
+        Row: {
+          created_at: string
+          footer_text: string | null
+          format: Database["public"]["Enums"]["receipt_print_format"]
+          header_text: string | null
+          id: string
+          is_default: boolean
+          name: string
+          restaurant_id: string
+          show_cashier_name: boolean
+          show_gstin: boolean
+          show_hsn_sac: boolean
+          show_logo: boolean
+          show_table_label: boolean
+          show_upi_qr_when_unpaid: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          footer_text?: string | null
+          format: Database["public"]["Enums"]["receipt_print_format"]
+          header_text?: string | null
+          id?: string
+          is_default?: boolean
+          name: string
+          restaurant_id: string
+          show_cashier_name?: boolean
+          show_gstin?: boolean
+          show_hsn_sac?: boolean
+          show_logo?: boolean
+          show_table_label?: boolean
+          show_upi_qr_when_unpaid?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          footer_text?: string | null
+          format?: Database["public"]["Enums"]["receipt_print_format"]
+          header_text?: string | null
+          id?: string
+          is_default?: boolean
+          name?: string
+          restaurant_id?: string
+          show_cashier_name?: boolean
+          show_gstin?: boolean
+          show_hsn_sac?: boolean
+          show_logo?: boolean
+          show_table_label?: boolean
+          show_upi_qr_when_unpaid?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_templates_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      refunds: {
+        Row: {
+          amount_paise: number
+          approved_at: string | null
+          approved_by: string | null
+          confirmed_at: string | null
+          created_at: string
+          external_refund_ref: string | null
+          id: string
+          idempotency_key: string | null
+          invoice_id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes: string | null
+          payment_id: string
+          reason: string
+          refund_number: string
+          register_session_id: string | null
+          requested_by: string | null
+          restaurant_id: string
+          status: Database["public"]["Enums"]["refund_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_paise: number
+          approved_at?: string | null
+          approved_by?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          external_refund_ref?: string | null
+          id?: string
+          idempotency_key?: string | null
+          invoice_id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
+          payment_id: string
+          reason: string
+          refund_number: string
+          register_session_id?: string | null
+          requested_by?: string | null
+          restaurant_id: string
+          status?: Database["public"]["Enums"]["refund_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount_paise?: number
+          approved_at?: string | null
+          approved_by?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          external_refund_ref?: string | null
+          id?: string
+          idempotency_key?: string | null
+          invoice_id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
+          payment_id?: string
+          reason?: string
+          refund_number?: string
+          register_session_id?: string | null
+          requested_by?: string | null
+          restaurant_id?: string
+          status?: Database["public"]["Enums"]["refund_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refunds_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "refunds_restaurant_id_invoice_id_fkey"
+            columns: ["restaurant_id", "invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "refunds_restaurant_id_payment_id_fkey"
+            columns: ["restaurant_id", "payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "refunds_restaurant_id_register_session_id_fkey"
+            columns: ["restaurant_id", "register_session_id"]
+            isOneToOne: false
+            referencedRelation: "cash_register_sessions"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+        ]
+      }
       restaurant_payment_settings: {
         Row: {
           accept_card: boolean
           accept_cash: boolean
+          accept_other: boolean
           accept_upi: boolean
           created_at: string
+          default_payment_method: string
           id: string
           merchant_payee_name: string
           merchant_upi_id: string
+          other_method_label: string | null
+          payment_instructions: string | null
           restaurant_id: string
           updated_at: string
           updated_by: string | null
+          upi_confirmed_at: string | null
+          upi_confirmed_by: string | null
+          version: number
         }
         ComputedFields: never
         Insert: {
           accept_card?: boolean
           accept_cash?: boolean
+          accept_other?: boolean
           accept_upi?: boolean
           created_at?: string
+          default_payment_method?: string
           id?: string
           merchant_payee_name: string
           merchant_upi_id: string
+          other_method_label?: string | null
+          payment_instructions?: string | null
           restaurant_id: string
           updated_at?: string
           updated_by?: string | null
+          upi_confirmed_at?: string | null
+          upi_confirmed_by?: string | null
+          version?: number
         }
         Update: {
           accept_card?: boolean
           accept_cash?: boolean
+          accept_other?: boolean
           accept_upi?: boolean
           created_at?: string
+          default_payment_method?: string
           id?: string
           merchant_payee_name?: string
           merchant_upi_id?: string
+          other_method_label?: string | null
+          payment_instructions?: string | null
           restaurant_id?: string
           updated_at?: string
           updated_by?: string | null
+          upi_confirmed_at?: string | null
+          upi_confirmed_by?: string | null
+          version?: number
         }
         Relationships: [
           {
@@ -3034,14 +5826,17 @@ export type Database = {
           created_at: string
           customer_menu_settings: NonNullable<Json>
           date_format: string
+          default_hsn_sac: string
           default_language: string
           default_prep_minutes: number
           dine_in_enabled: boolean
+          financial_year_code: string
           gst_enabled: boolean
           gst_legal_name: string | null
           gst_registered_address: string | null
           id: string
           invoice_prefix: string
+          invoice_rounding_mode: string
           logo_path: string | null
           menu_theme: string
           notify_bill_request: boolean
@@ -3088,14 +5883,17 @@ export type Database = {
           created_at?: string
           customer_menu_settings?: NonNullable<Json>
           date_format?: string
+          default_hsn_sac?: string
           default_language?: string
           default_prep_minutes?: number
           dine_in_enabled?: boolean
+          financial_year_code?: string
           gst_enabled?: boolean
           gst_legal_name?: string | null
           gst_registered_address?: string | null
           id?: string
           invoice_prefix?: string
+          invoice_rounding_mode?: string
           logo_path?: string | null
           menu_theme?: string
           notify_bill_request?: boolean
@@ -3140,14 +5938,17 @@ export type Database = {
           created_at?: string
           customer_menu_settings?: NonNullable<Json>
           date_format?: string
+          default_hsn_sac?: string
           default_language?: string
           default_prep_minutes?: number
           dine_in_enabled?: boolean
+          financial_year_code?: string
           gst_enabled?: boolean
           gst_legal_name?: string | null
           gst_registered_address?: string | null
           id?: string
           invoice_prefix?: string
+          invoice_rounding_mode?: string
           logo_path?: string | null
           menu_theme?: string
           notify_bill_request?: boolean
@@ -3245,6 +6046,7 @@ export type Database = {
           height: number
           id: string
           is_active: boolean
+          is_system_counter: boolean
           notes: string | null
           position_x: number
           position_y: number
@@ -3270,6 +6072,7 @@ export type Database = {
           height?: number
           id?: string
           is_active?: boolean
+          is_system_counter?: boolean
           notes?: string | null
           position_x?: number
           position_y?: number
@@ -3294,6 +6097,7 @@ export type Database = {
           height?: number
           id?: string
           is_active?: boolean
+          is_system_counter?: boolean
           notes?: string | null
           position_x?: number
           position_y?: number
@@ -3355,6 +6159,8 @@ export type Database = {
           slug: string
           social_links: NonNullable<Json>
           state: string | null
+          state_code: string | null
+          state_name: string | null
           status: Database["public"]["Enums"]["restaurant_status"]
           status_reason: string | null
           tagline: string | null
@@ -3387,6 +6193,8 @@ export type Database = {
           slug: string
           social_links?: NonNullable<Json>
           state?: string | null
+          state_code?: string | null
+          state_name?: string | null
           status?: Database["public"]["Enums"]["restaurant_status"]
           status_reason?: string | null
           tagline?: string | null
@@ -3418,6 +6226,8 @@ export type Database = {
           slug?: string
           social_links?: NonNullable<Json>
           state?: string | null
+          state_code?: string | null
+          state_name?: string | null
           status?: Database["public"]["Enums"]["restaurant_status"]
           status_reason?: string | null
           tagline?: string | null
@@ -3780,6 +6590,7 @@ export type Database = {
           floor_id: string
           id: string
           is_active: boolean
+          is_system_counter: boolean
           notes: string | null
           restaurant_id: string
           section_id: string
@@ -3799,6 +6610,7 @@ export type Database = {
           floor_id: string
           id?: string
           is_active?: boolean
+          is_system_counter?: boolean
           notes?: string | null
           restaurant_id: string
           section_id: string
@@ -3817,6 +6629,7 @@ export type Database = {
           floor_id?: string
           id?: string
           is_active?: boolean
+          is_system_counter?: boolean
           notes?: string | null
           restaurant_id?: string
           section_id?: string
@@ -4073,6 +6886,7 @@ export type Database = {
           effective_until: string | null
           id: string
           is_active: boolean
+          is_system_counter: boolean
           notes: string | null
           restaurant_id: string
           shift_assignment_id: string | null
@@ -4091,6 +6905,7 @@ export type Database = {
           effective_until?: string | null
           id?: string
           is_active?: boolean
+          is_system_counter?: boolean
           notes?: string | null
           restaurant_id: string
           shift_assignment_id?: string | null
@@ -4108,6 +6923,7 @@ export type Database = {
           effective_until?: string | null
           id?: string
           is_active?: boolean
+          is_system_counter?: boolean
           notes?: string | null
           restaurant_id?: string
           shift_assignment_id?: string | null
@@ -4151,39 +6967,96 @@ export type Database = {
       stock_movements: {
         Row: {
           balance_after: number
+          batch_id: string | null
           created_at: string
           id: string
+          idempotency_key: string | null
           inventory_item_id: string
+          location_id: string | null
           movement_type: Database["public"]["Enums"]["stock_movement_type"]
+          notes: string | null
+          original_quantity: number | null
+          previous_balance: number | null
           quantity_delta: number
           reason: string | null
           recorded_by: string | null
+          reference_id: string | null
+          reference_type: string | null
           restaurant_id: string
+          target_location_id: string | null
+          total_cost_paise: number | null
+          unit_code: string | null
+          unit_cost_paise: number | null
         }
         ComputedFields: never
         Insert: {
           balance_after: number
+          batch_id?: string | null
           created_at?: string
           id?: string
+          idempotency_key?: string | null
           inventory_item_id: string
+          location_id?: string | null
           movement_type: Database["public"]["Enums"]["stock_movement_type"]
+          notes?: string | null
+          original_quantity?: number | null
+          previous_balance?: number | null
           quantity_delta: number
           reason?: string | null
           recorded_by?: string | null
+          reference_id?: string | null
+          reference_type?: string | null
           restaurant_id: string
+          target_location_id?: string | null
+          total_cost_paise?: number | null
+          unit_code?: string | null
+          unit_cost_paise?: number | null
         }
         Update: {
           balance_after?: number
+          batch_id?: string | null
           created_at?: string
           id?: string
+          idempotency_key?: string | null
           inventory_item_id?: string
+          location_id?: string | null
           movement_type?: Database["public"]["Enums"]["stock_movement_type"]
+          notes?: string | null
+          original_quantity?: number | null
+          previous_balance?: number | null
           quantity_delta?: number
           reason?: string | null
           recorded_by?: string | null
+          reference_id?: string | null
+          reference_type?: string | null
           restaurant_id?: string
+          target_location_id?: string | null
+          total_cost_paise?: number | null
+          unit_code?: string | null
+          unit_cost_paise?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_stock_movements_batch"
+            columns: ["restaurant_id", "batch_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_batches"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "fk_stock_movements_location"
+            columns: ["restaurant_id", "location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
+          {
+            foreignKeyName: "fk_stock_movements_target_location"
+            columns: ["restaurant_id", "target_location_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_locations"
+            referencedColumns: ["restaurant_id", "id"]
+          },
           {
             foreignKeyName: "stock_movements_restaurant_id_fkey"
             columns: ["restaurant_id"]
@@ -4394,37 +7267,58 @@ export type Database = {
       }
       suppliers: {
         Row: {
+          address: string | null
           contact_name: string | null
           created_at: string
+          deleted_at: string | null
           email: string | null
+          gstin: string | null
           id: string
           is_active: boolean
+          lead_time_days: number | null
           name: string
+          notes: string | null
+          payment_terms: string | null
           phone: string | null
           restaurant_id: string
+          supplied_categories: string[]
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          address?: string | null
           contact_name?: string | null
           created_at?: string
+          deleted_at?: string | null
           email?: string | null
+          gstin?: string | null
           id?: string
           is_active?: boolean
+          lead_time_days?: number | null
           name: string
+          notes?: string | null
+          payment_terms?: string | null
           phone?: string | null
           restaurant_id: string
+          supplied_categories?: string[]
           updated_at?: string
         }
         Update: {
+          address?: string | null
           contact_name?: string | null
           created_at?: string
+          deleted_at?: string | null
           email?: string | null
+          gstin?: string | null
           id?: string
           is_active?: boolean
+          lead_time_days?: number | null
           name?: string
+          notes?: string | null
+          payment_terms?: string | null
           phone?: string | null
           restaurant_id?: string
+          supplied_categories?: string[]
           updated_at?: string
         }
         Relationships: [
@@ -4602,6 +7496,7 @@ export type Database = {
           pin_hash: string | null
           restaurant_id: string
           session_code: string | null
+          session_kind: string
           status: Database["public"]["Enums"]["session_status"]
           table_id: string
           updated_at: string
@@ -4623,6 +7518,7 @@ export type Database = {
           pin_hash?: string | null
           restaurant_id: string
           session_code?: string | null
+          session_kind?: string
           status?: Database["public"]["Enums"]["session_status"]
           table_id: string
           updated_at?: string
@@ -4643,6 +7539,7 @@ export type Database = {
           pin_hash?: string | null
           restaurant_id?: string
           session_code?: string | null
+          session_kind?: string
           status?: Database["public"]["Enums"]["session_status"]
           table_id?: string
           updated_at?: string
@@ -4735,6 +7632,17 @@ export type Database = {
         Args: { p_notification_ids?: string[]; p_restaurant_id: string }
         Returns: Json
       }
+      adjust_inventory_stock_signed: {
+        Args: {
+          p_idempotency_key?: string
+          p_inventory_item_id: string
+          p_location_id?: string
+          p_reason?: string
+          p_restaurant_id: string
+          p_signed_delta: number
+        }
+        Returns: Json
+      }
       advance_kitchen_item_status: {
         Args: {
           p_delta_quantity?: number
@@ -4743,6 +7651,14 @@ export type Database = {
           p_restaurant_id: string
           p_target_status: Database["public"]["Enums"]["kitchen_item_status"]
           p_ticket_item_id: string
+        }
+        Returns: Json
+      }
+      approve_inventory_stock_count: {
+        Args: {
+          p_action?: string
+          p_restaurant_id: string
+          p_stock_count_id: string
         }
         Returns: Json
       }
@@ -4756,6 +7672,10 @@ export type Database = {
       }
       archive_menu_schedule: {
         Args: { p_restaurant_id: string; p_schedule_id: string }
+        Returns: Json
+      }
+      archive_or_restore_inventory_item: {
+        Args: { p_action: string; p_item_id: string; p_restaurant_id: string }
         Returns: Json
       }
       archive_or_restore_kitchen_station: {
@@ -4922,6 +7842,16 @@ export type Database = {
         }
         Returns: Json
       }
+      create_inventory_stock_count: {
+        Args: {
+          p_items?: Json
+          p_location_id?: string
+          p_notes?: string
+          p_restaurant_id: string
+          p_submit_for_approval?: boolean
+        }
+        Returns: Json
+      }
       create_order_atomic: {
         Args: {
           p_accept_price_change?: boolean
@@ -5072,6 +8002,86 @@ export type Database = {
           p_summary: string
           p_user_id: string
         }
+        Returns: undefined
+      }
+      day13_apply_stock_movement_internal: {
+        Args: {
+          p_actor_id?: string
+          p_batch_id?: string
+          p_idempotency_key?: string
+          p_inventory_item_id: string
+          p_location_id: string
+          p_movement_type: Database["public"]["Enums"]["stock_movement_type"]
+          p_notes?: string
+          p_original_quantity?: number
+          p_quantity_delta_base: number
+          p_reason?: string
+          p_reference_id?: string
+          p_reference_type?: string
+          p_restaurant_id: string
+          p_target_location_id?: string
+          p_unit_code?: string
+          p_unit_cost_paise?: number
+        }
+        Returns: {
+          balance_after: number
+          batch_id: string | null
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          inventory_item_id: string
+          location_id: string | null
+          movement_type: Database["public"]["Enums"]["stock_movement_type"]
+          notes: string | null
+          original_quantity: number | null
+          previous_balance: number | null
+          quantity_delta: number
+          reason: string | null
+          recorded_by: string | null
+          reference_id: string | null
+          reference_type: string | null
+          restaurant_id: string
+          target_location_id: string | null
+          total_cost_paise: number | null
+          unit_code: string | null
+          unit_cost_paise: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "stock_movements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      day13_ensure_restaurant_inventory_defaults: {
+        Args: { p_restaurant_id: string }
+        Returns: undefined
+      }
+      day13_process_order_inventory_event: {
+        Args: {
+          p_action: string
+          p_kitchen_ticket_item_id?: string
+          p_only_order_item_id?: string
+          p_order_id: string
+          p_restaurant_id: string
+        }
+        Returns: undefined
+      }
+      day13_recompute_recipe_estimated_cost: {
+        Args: { p_recipe_id: string; p_restaurant_id: string }
+        Returns: number
+      }
+      day13_resolve_unit_conversion: {
+        Args: {
+          p_from_unit_id: string
+          p_inventory_item_id: string
+          p_restaurant_id: string
+          p_to_unit_id: string
+        }
+        Returns: number
+      }
+      day13_sync_item_stock_alerts: {
+        Args: { p_inventory_item_id: string; p_restaurant_id: string }
         Returns: undefined
       }
       delete_restaurant_special_hours: {
@@ -5228,6 +8238,20 @@ export type Database = {
         }
         Returns: Json
       }
+      quarantine_or_restore_batch: {
+        Args: { p_action: string; p_batch_id: string; p_restaurant_id: string }
+        Returns: Json
+      }
+      receive_purchase_order_goods: {
+        Args: {
+          p_idempotency_key?: string
+          p_items: Json
+          p_notes?: string
+          p_purchase_order_id: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
       record_audit_log: {
         Args: {
           p_action: string
@@ -5240,6 +8264,22 @@ export type Database = {
         }
         Returns: string
       }
+      record_inventory_wastage: {
+        Args: {
+          p_already_consumed_in_prep?: boolean
+          p_batch_id?: string
+          p_idempotency_key?: string
+          p_inventory_item_id: string
+          p_location_id?: string
+          p_notes?: string
+          p_order_id?: string
+          p_quantity: number
+          p_reason: Database["public"]["Enums"]["inventory_wastage_reason"]
+          p_restaurant_id: string
+          p_unit_id?: string
+        }
+        Returns: Json
+      }
       record_kitchen_print_job: {
         Args: {
           p_error_message?: string
@@ -5247,6 +8287,21 @@ export type Database = {
           p_restaurant_id: string
           p_status?: string
           p_ticket_id: string
+        }
+        Returns: Json
+      }
+      record_manual_stock_movement: {
+        Args: {
+          p_batch_id?: string
+          p_idempotency_key?: string
+          p_inventory_item_id: string
+          p_location_id?: string
+          p_movement_type: Database["public"]["Enums"]["stock_movement_type"]
+          p_quantity: number
+          p_reason?: string
+          p_restaurant_id: string
+          p_unit_cost_paise?: number
+          p_unit_id?: string
         }
         Returns: Json
       }
@@ -5317,6 +8372,23 @@ export type Database = {
       }
       restore_restaurant_table: {
         Args: { p_restaurant_id: string; p_table_id: string }
+        Returns: Json
+      }
+      retry_pending_order_consumption: {
+        Args: {
+          p_order_id: string
+          p_order_item_id: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      reverse_order_consumption: {
+        Args: {
+          p_consumption_id: string
+          p_idempotency_key?: string
+          p_reason: string
+          p_restaurant_id: string
+        }
         Returns: Json
       }
       revoke_staff_invitation: {
@@ -5449,11 +8521,28 @@ export type Database = {
         }
         Returns: Json
       }
+      sync_inventory_batch_statuses: {
+        Args: { p_restaurant_id: string }
+        Returns: Json
+      }
       toggle_menu_schedule: {
         Args: {
           p_is_enabled: boolean
           p_restaurant_id: string
           p_schedule_id: string
+        }
+        Returns: Json
+      }
+      transfer_inventory_stock: {
+        Args: {
+          p_from_location_id: string
+          p_idempotency_key?: string
+          p_inventory_item_id: string
+          p_quantity: number
+          p_reason?: string
+          p_restaurant_id: string
+          p_to_location_id: string
+          p_unit_id?: string
         }
         Returns: Json
       }
@@ -5488,6 +8577,18 @@ export type Database = {
       }
       update_customer_menu_settings: {
         Args: { p_restaurant_id: string; p_settings: Json }
+        Returns: Json
+      }
+      update_inventory_alert_status: {
+        Args: {
+          p_alert_id: string
+          p_restaurant_id: string
+          p_status: Database["public"]["Enums"]["inventory_alert_status"]
+        }
+        Returns: Json
+      }
+      update_inventory_settings: {
+        Args: { p_payload: Json; p_restaurant_id: string }
         Returns: Json
       }
       update_kitchen_settings: {
@@ -5699,6 +8800,33 @@ export type Database = {
         }
         Returns: Json
       }
+      upsert_inventory_category: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_inventory_item: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_inventory_item_conversion: {
+        Args: {
+          p_factor: number
+          p_from_unit_id: string
+          p_inventory_item_id: string
+          p_notes?: string
+          p_restaurant_id: string
+          p_to_unit_id: string
+        }
+        Returns: Json
+      }
+      upsert_inventory_location: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_inventory_unit: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
       upsert_kitchen_station: {
         Args: {
           p_code?: string
@@ -5791,6 +8919,14 @@ export type Database = {
         }
         Returns: Json
       }
+      upsert_purchase_order: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_recipe_version: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
       upsert_restaurant_special_hours: {
         Args: {
           p_intervals: Json
@@ -5824,6 +8960,10 @@ export type Database = {
         }
         Returns: Json
       }
+      upsert_supplier: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
       validate_menu_item_selection: {
         Args: {
           p_addon_ids?: string[]
@@ -5833,11 +8973,190 @@ export type Database = {
         }
         Returns: Json
       }
+      close_cash_register_session: {
+        Args: {
+          p_closing_notes?: string
+          p_counted_closing_paise: number
+          p_mark_manager_reviewed?: boolean
+          p_register_session_id: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      close_settled_dining_session: {
+        Args: {
+          p_override_reason?: string
+          p_override_unpaid?: boolean
+          p_release_table_status?: Database["public"]["Enums"]["table_status"]
+          p_restaurant_id: string
+          p_session_id: string
+        }
+        Returns: Json
+      }
+      configure_invoice_splits: {
+        Args: {
+          p_invoice_id: string
+          p_restaurant_id: string
+          p_split_mode: Database["public"]["Enums"]["split_mode"]
+          p_splits: Json
+        }
+        Returns: Json
+      }
+      confirm_invoice_payment: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      day14_build_upi_uri: {
+        Args: {
+          p_amount_paise: number
+          p_payee_name: string
+          p_tn?: string
+          p_tr: string
+          p_upi_id: string
+        }
+        Returns: string
+      }
+      day14_calc_gst_line: {
+        Args: {
+          p_gross_line_paise: number
+          p_gst_enabled: boolean
+          p_rate_bps: number
+          p_supply_type: Database["public"]["Enums"]["tax_supply_type"]
+          p_tax_exempt?: boolean
+          p_tax_inclusive: boolean
+          p_total_discount_paise: number
+        }
+        Returns: {
+          cgst_paise: number
+          igst_paise: number
+          net_line_total_paise: number
+          sgst_paise: number
+          taxable_value_paise: number
+          total_tax_paise: number
+        }[]
+      }
+      day14_compute_round_off: {
+        Args: { p_mode: string; p_raw_total_paise: number }
+        Returns: number
+      }
+      day14_ensure_restaurant_billing_defaults: {
+        Args: { p_restaurant_id: string }
+        Returns: undefined
+      }
+      get_customer_session_bill_preview: {
+        Args: {
+          p_client_ip_hash: string
+          p_cred_token: string
+          p_qr_token: string
+        }
+        Returns: Json
+      }
+      get_public_receipt_by_token: {
+        Args: { p_receipt_token: string }
+        Returns: Json
+      }
+      initiate_upi_payment_attempt: {
+        Args: {
+          p_invoice_id: string
+          p_notes?: string
+          p_restaurant_id: string
+          p_split_id?: string
+        }
+        Returns: Json
+      }
+      open_cash_register_session: {
+        Args: {
+          p_notes?: string
+          p_opening_float_paise?: number
+          p_register_id: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      prepare_or_finalize_session_invoice: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      record_cash_register_movement: {
+        Args: {
+          p_amount_paise: number
+          p_movement_kind: Database["public"]["Enums"]["cash_movement_kind"]
+          p_reason: string
+          p_register_session_id: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      record_invoice_reprint: {
+        Args: {
+          p_format?: Database["public"]["Enums"]["receipt_print_format"]
+          p_invoice_id: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
+      record_refund_and_credit_note: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      regenerate_invoice_receipt_link: {
+        Args: { p_invoice_id: string; p_restaurant_id: string }
+        Returns: Json
+      }
+      submit_pos_order: {
+        Args: {
+          p_billing_mode?: Database["public"]["Enums"]["billing_mode"]
+          p_customer_instructions?: string
+          p_guest_count?: number
+          p_idempotency_key?: string
+          p_items?: Json
+          p_restaurant_id: string
+          p_session_id?: string
+          p_staff_notes?: string
+          p_table_id?: string
+        }
+        Returns: Json
+      }
+      update_billing_settings: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      update_restaurant_payment_settings_secure: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_customer_record: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      upsert_receipt_template: {
+        Args: { p_payload: Json; p_restaurant_id: string }
+        Returns: Json
+      }
+      void_invoice: {
+        Args: {
+          p_invoice_id: string
+          p_reason: string
+          p_restaurant_id: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       assignment_role_type: "PRIMARY" | "BACKUP"
       attendance_status: "CHECKED_IN" | "ON_BREAK" | "CHECKED_OUT" | "CORRECTED"
       billing_interval: "MONTHLY" | "ANNUAL" | "CUSTOM"
+      billing_mode: "DINE_IN" | "COUNTER" | "TAKEAWAY"
+      cash_movement_kind:
+        | "OPENING_FLOAT"
+        | "CASH_SALE"
+        | "CASH_IN"
+        | "CASH_OUT"
+        | "CASH_REFUND"
+        | "CLOSING_COUNT"
+      cash_register_session_status: "OPEN" | "CLOSED"
+      discount_scope: "ITEM" | "INVOICE"
+      discount_value_type: "PERCENTAGE" | "FIXED_PAISE"
       floor_layout_element_type:
         | "ENTRANCE"
         | "EXIT"
@@ -5845,12 +9164,67 @@ export type Database = {
         | "SERVICE_COUNTER"
         | "RECEPTION"
         | "DECORATIVE_WALL"
+      inventory_alert_status: "OPEN" | "ACKNOWLEDGED" | "RESOLVED"
+      inventory_alert_type:
+        | "LOW_STOCK"
+        | "OUT_OF_STOCK"
+        | "EXPIRING_SOON"
+        | "EXPIRED_BATCH"
+        | "PENDING_DELIVERY"
+        | "STOCK_DISCREPANCY"
+        | "UNMAPPED_RECIPE"
+      inventory_batch_status:
+        | "AVAILABLE"
+        | "EXPIRING_SOON"
+        | "EXPIRED"
+        | "QUARANTINED"
+        | "DEPLETED"
+      inventory_consumption_trigger: "ON_PREP_START" | "ON_ORDER_ACCEPT"
+      inventory_count_status:
+        | "DRAFT"
+        | "IN_PROGRESS"
+        | "PENDING_APPROVAL"
+        | "APPROVED"
+        | "CANCELLED"
+      inventory_item_type:
+        | "INGREDIENT"
+        | "BEVERAGE"
+        | "PACKAGING"
+        | "CLEANING"
+        | "SUPPLY"
+      inventory_shortage_policy:
+        | "ALLOW_SHORTAGE_WARNING"
+        | "DEDUCT_AVAILABLE_ONLY"
+        | "STRICT_BLOCK"
+      inventory_unit_family: "WEIGHT" | "VOLUME" | "COUNT"
+      inventory_valuation_method: "WEIGHTED_AVERAGE" | "FIFO" | "FEFO"
+      inventory_wastage_reason:
+        | "EXPIRED"
+        | "DAMAGED"
+        | "SPOILAGE"
+        | "PREP_WASTE"
+        | "CANCELLED_FOOD"
+        | "DISCREPANCY"
+        | "OTHER"
       invitation_delivery_status:
         | "PENDING_DELIVERY"
         | "SENT"
         | "DELIVERY_FAILED"
       invitation_status: "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED"
-      invoice_status: "DRAFT" | "ISSUED" | "PAYMENT_PENDING" | "PAID" | "VOID"
+      invoice_settlement_status:
+        | "UNPAID"
+        | "PARTIALLY_PAID"
+        | "PAID"
+        | "PARTIALLY_REFUNDED"
+        | "REFUNDED"
+      invoice_status:
+        | "DRAFT"
+        | "FINALIZED"
+        | "ISSUED"
+        | "PAYMENT_PENDING"
+        | "PAID"
+        | "VOID"
+        | "CREDITED"
       kitchen_item_status: "QUEUED" | "PREPARING" | "READY" | "CANCELLED"
       kitchen_priority: "NORMAL" | "HIGH" | "URGENT"
       kitchen_routing_mode:
@@ -5895,8 +9269,26 @@ export type Database = {
         | "PENDING"
         | "ACCEPTED"
         | "REJECTED"
-      payment_method: "CASH" | "UPI" | "CARD"
-      payment_status: "PENDING" | "VERIFIED" | "REJECTED" | "REFUNDED"
+      payment_method: "CASH" | "UPI" | "CARD" | "OTHER"
+      payment_status:
+        | "PENDING"
+        | "INITIATED"
+        | "AWAITING_VERIFICATION"
+        | "VERIFIED"
+        | "CONFIRMED"
+        | "FAILED"
+        | "CANCELLED"
+        | "REJECTED"
+        | "PARTIALLY_REFUNDED"
+        | "REFUNDED"
+      purchase_order_status:
+        | "DRAFT"
+        | "ORDERED"
+        | "PARTIALLY_RECEIVED"
+        | "RECEIVED"
+        | "CANCELLED"
+      receipt_print_format: "58mm" | "80mm" | "A4"
+      refund_status: "PENDING_APPROVAL" | "CONFIRMED" | "REJECTED"
       restaurant_status: "PENDING" | "ACTIVE" | "SUSPENDED" | "ARCHIVED"
       session_status:
         | "ACTIVE"
@@ -5911,6 +9303,7 @@ export type Database = {
         | "COMPLETED"
         | "CANCELLED"
       shift_type: "MORNING" | "AFTERNOON" | "EVENING" | "CUSTOM" | "SPLIT"
+      split_mode: "EQUAL" | "CUSTOM_AMOUNT" | "ITEM_WISE"
       staff_availability_status:
         | "AVAILABLE"
         | "BUSY"
@@ -5925,7 +9318,20 @@ export type Database = {
         | "INVENTORY"
         | "SUPPORT"
       staff_employment_status: "ACTIVE" | "INACTIVE" | "ON_LEAVE" | "TERMINATED"
-      stock_movement_type: "IN" | "OUT" | "ADJUSTMENT" | "WASTAGE"
+      stock_movement_type:
+        | "IN"
+        | "OUT"
+        | "ADJUSTMENT"
+        | "WASTAGE"
+        | "OPENING_STOCK"
+        | "PURCHASE_RECEIPT"
+        | "RECIPE_CONSUMPTION"
+        | "SUPPLIER_RETURN"
+        | "TRANSFER_OUT"
+        | "TRANSFER_IN"
+        | "REVERSAL"
+        | "RESERVATION"
+        | "RESERVATION_RELEASE"
       subscription_status:
         | "TRIALING"
         | "ACTIVE"
@@ -5945,6 +9351,11 @@ export type Database = {
         | "CLEANING"
         | "RESERVED"
         | "OUT_OF_SERVICE"
+      tax_supply_type:
+        | "INTRA_STATE"
+        | "INTER_STATE"
+        | "EXEMPT"
+        | "UNREGISTERED"
       user_role:
         | "SUPER_ADMIN"
         | "RESTAURANT_ADMIN"
@@ -6087,6 +9498,18 @@ export const Constants = {
       assignment_role_type: ["PRIMARY", "BACKUP"],
       attendance_status: ["CHECKED_IN", "ON_BREAK", "CHECKED_OUT", "CORRECTED"],
       billing_interval: ["MONTHLY", "ANNUAL", "CUSTOM"],
+      billing_mode: ["DINE_IN", "COUNTER", "TAKEAWAY"],
+      cash_movement_kind: [
+        "OPENING_FLOAT",
+        "CASH_SALE",
+        "CASH_IN",
+        "CASH_OUT",
+        "CASH_REFUND",
+        "CLOSING_COUNT",
+      ],
+      cash_register_session_status: ["OPEN", "CLOSED"],
+      discount_scope: ["ITEM", "INVOICE"],
+      discount_value_type: ["PERCENTAGE", "FIXED_PAISE"],
       floor_layout_element_type: [
         "ENTRANCE",
         "EXIT",
@@ -6095,13 +9518,76 @@ export const Constants = {
         "RECEPTION",
         "DECORATIVE_WALL",
       ],
+      inventory_alert_status: ["OPEN", "ACKNOWLEDGED", "RESOLVED"],
+      inventory_alert_type: [
+        "LOW_STOCK",
+        "OUT_OF_STOCK",
+        "EXPIRING_SOON",
+        "EXPIRED_BATCH",
+        "PENDING_DELIVERY",
+        "STOCK_DISCREPANCY",
+        "UNMAPPED_RECIPE",
+      ],
+      inventory_batch_status: [
+        "AVAILABLE",
+        "EXPIRING_SOON",
+        "EXPIRED",
+        "QUARANTINED",
+        "DEPLETED",
+      ],
+      inventory_consumption_trigger: ["ON_PREP_START", "ON_ORDER_ACCEPT"],
+      inventory_count_status: [
+        "DRAFT",
+        "IN_PROGRESS",
+        "PENDING_APPROVAL",
+        "APPROVED",
+        "CANCELLED",
+      ],
+      inventory_item_type: [
+        "INGREDIENT",
+        "BEVERAGE",
+        "PACKAGING",
+        "CLEANING",
+        "SUPPLY",
+      ],
+      inventory_shortage_policy: [
+        "ALLOW_SHORTAGE_WARNING",
+        "DEDUCT_AVAILABLE_ONLY",
+        "STRICT_BLOCK",
+      ],
+      inventory_unit_family: ["WEIGHT", "VOLUME", "COUNT"],
+      inventory_valuation_method: ["WEIGHTED_AVERAGE", "FIFO", "FEFO"],
+      inventory_wastage_reason: [
+        "EXPIRED",
+        "DAMAGED",
+        "SPOILAGE",
+        "PREP_WASTE",
+        "CANCELLED_FOOD",
+        "DISCREPANCY",
+        "OTHER",
+      ],
       invitation_delivery_status: [
         "PENDING_DELIVERY",
         "SENT",
         "DELIVERY_FAILED",
       ],
       invitation_status: ["PENDING", "ACCEPTED", "EXPIRED", "REVOKED"],
-      invoice_status: ["DRAFT", "ISSUED", "PAYMENT_PENDING", "PAID", "VOID"],
+      invoice_settlement_status: [
+        "UNPAID",
+        "PARTIALLY_PAID",
+        "PAID",
+        "PARTIALLY_REFUNDED",
+        "REFUNDED",
+      ],
+      invoice_status: [
+        "DRAFT",
+        "FINALIZED",
+        "ISSUED",
+        "PAYMENT_PENDING",
+        "PAID",
+        "VOID",
+        "CREDITED",
+      ],
       kitchen_item_status: ["QUEUED", "PREPARING", "READY", "CANCELLED"],
       kitchen_priority: ["NORMAL", "HIGH", "URGENT"],
       kitchen_routing_mode: [
@@ -6152,8 +9638,28 @@ export const Constants = {
         "ACCEPTED",
         "REJECTED",
       ],
-      payment_method: ["CASH", "UPI", "CARD"],
-      payment_status: ["PENDING", "VERIFIED", "REJECTED", "REFUNDED"],
+      payment_method: ["CASH", "UPI", "CARD", "OTHER"],
+      payment_status: [
+        "PENDING",
+        "INITIATED",
+        "AWAITING_VERIFICATION",
+        "VERIFIED",
+        "CONFIRMED",
+        "FAILED",
+        "CANCELLED",
+        "REJECTED",
+        "PARTIALLY_REFUNDED",
+        "REFUNDED",
+      ],
+      purchase_order_status: [
+        "DRAFT",
+        "ORDERED",
+        "PARTIALLY_RECEIVED",
+        "RECEIVED",
+        "CANCELLED",
+      ],
+      receipt_print_format: ["58mm", "80mm", "A4"],
+      refund_status: ["PENDING_APPROVAL", "CONFIRMED", "REJECTED"],
       restaurant_status: ["PENDING", "ACTIVE", "SUSPENDED", "ARCHIVED"],
       session_status: [
         "ACTIVE",
@@ -6170,6 +9676,7 @@ export const Constants = {
         "CANCELLED",
       ],
       shift_type: ["MORNING", "AFTERNOON", "EVENING", "CUSTOM", "SPLIT"],
+      split_mode: ["EQUAL", "CUSTOM_AMOUNT", "ITEM_WISE"],
       staff_availability_status: [
         "AVAILABLE",
         "BUSY",
@@ -6186,7 +9693,21 @@ export const Constants = {
         "SUPPORT",
       ],
       staff_employment_status: ["ACTIVE", "INACTIVE", "ON_LEAVE", "TERMINATED"],
-      stock_movement_type: ["IN", "OUT", "ADJUSTMENT", "WASTAGE"],
+      stock_movement_type: [
+        "IN",
+        "OUT",
+        "ADJUSTMENT",
+        "WASTAGE",
+        "OPENING_STOCK",
+        "PURCHASE_RECEIPT",
+        "RECIPE_CONSUMPTION",
+        "SUPPLIER_RETURN",
+        "TRANSFER_OUT",
+        "TRANSFER_IN",
+        "REVERSAL",
+        "RESERVATION",
+        "RESERVATION_RELEASE",
+      ],
       subscription_status: [
         "TRIALING",
         "ACTIVE",
@@ -6207,6 +9728,12 @@ export const Constants = {
         "CLEANING",
         "RESERVED",
         "OUT_OF_SERVICE",
+      ],
+      tax_supply_type: [
+        "INTRA_STATE",
+        "INTER_STATE",
+        "EXEMPT",
+        "UNREGISTERED",
       ],
       user_role: [
         "SUPER_ADMIN",

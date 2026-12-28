@@ -1,9 +1,12 @@
 import * as React from 'react';
 import { useParams } from 'react-router-dom';
+import { fetchCustomerBillPreview } from '@restropilot/api-client';
+import { getSupabaseEnv } from '@restropilot/config';
 import type {
   CustomerCartItem,
   CustomerMenuLanguage,
   MenuDietaryTag,
+  PublicCustomerBillPreview,
   PublicMenuItem,
   ServiceRequestType,
 } from '@restropilot/types';
@@ -155,6 +158,24 @@ export function CustomerQrLandingPage() {
       revalidateWithMenu(payload);
     }
   }, [payload, restaurant, table, setCartContext, revalidateWithMenu]);
+
+  const [billPreview, setBillPreview] = React.useState<PublicCustomerBillPreview | null>(null);
+
+  const refreshBillPreview = React.useCallback(async () => {
+    const credToken = ordering.storedCred?.sessionToken ?? ordering.orderingState?.sessionToken;
+    if (!credToken || ordering.orderingState?.status !== 'AUTHORIZED') return;
+    const preview = await fetchCustomerBillPreview(getSupabaseEnv(import.meta.env), {
+      qrToken: token,
+      credToken,
+    });
+    setBillPreview(preview);
+  }, [ordering.orderingState?.sessionToken, ordering.orderingState?.status, ordering.storedCred?.sessionToken, token]);
+
+  React.useEffect(() => {
+    if (trackingOpen) {
+      void refreshBillPreview();
+    }
+  }, [trackingOpen, refreshBillPreview]);
 
   if (isLoading) {
     return <QrLoadingScreen />;
@@ -450,9 +471,13 @@ export function CustomerQrLandingPage() {
         sessionCode={ordering.orderingState?.sessionCode ?? ordering.storedCred?.sessionCode}
         language={language}
         orders={trackedOrders}
+        billPreview={billPreview}
         justConfirmedOrderNumber={justConfirmedOrderNumber}
         isRefreshing={ordering.stateQuery.isFetching}
-        onRefresh={() => void ordering.stateQuery.refetch()}
+        onRefresh={() => {
+          void ordering.stateQuery.refetch();
+          void refreshBillPreview();
+        }}
         onOrderMore={() => setTrackingOpen(false)}
         onCancelOrder={handleCancelOrder}
       />

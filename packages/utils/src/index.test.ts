@@ -37,6 +37,14 @@ import {
   sortKitchenTickets,
   sortWaiterTablesByAssignment,
   validateAndComputeMenuSelectionPrice,
+  allocateBatchesFefoFifo,
+  buildCsvContent,
+  calculateWeightedAverageCostPaise,
+  classifyBatchExpiryStatus,
+  computeInventoryValuationPaise,
+  computeMenuMarginMetrics,
+  computeRecipeCostSummary,
+  convertInventoryUnit,
 } from './index';
 
 describe('@restropilot/utils', () => {
@@ -563,5 +571,226 @@ describe('@restropilot/utils', () => {
       new Set(['t2'])
     );
     expect(sorted[0]?.id).toBe('t2');
+  });
+
+  it('converts compatible units safely and blocks weight-to-volume without custom conversion', () => {
+    const kg = {
+      id: 'u-kg',
+      code: 'kg',
+      unitFamily: 'WEIGHT' as const,
+      conversionFactorToBase: 1000,
+    };
+    const g = {
+      id: 'u-g',
+      code: 'g',
+      unitFamily: 'WEIGHT' as const,
+      conversionFactorToBase: 1,
+    };
+    const ml = {
+      id: 'u-ml',
+      code: 'ml',
+      unitFamily: 'VOLUME' as const,
+      conversionFactorToBase: 1,
+    };
+    const box = {
+      id: 'u-box',
+      code: 'box',
+      unitFamily: 'COUNT' as const,
+      conversionFactorToBase: 1,
+    };
+
+    const kgToG = convertInventoryUnit({ quantity: 2.5, fromUnit: kg, toUnit: g });
+    expect(kgToG.ok).toBe(true);
+    expect(kgToG.convertedQuantity).toBe(2500);
+
+    const blocked = convertInventoryUnit({ quantity: 1, fromUnit: kg, toUnit: ml });
+    expect(blocked.ok).toBe(false);
+    expect(blocked.error).toContain('Incompatible unit conversion');
+
+    const custom = convertInventoryUnit({
+      quantity: 2,
+      fromUnit: box,
+      toUnit: g,
+      itemConversions: [
+        {
+          fromUnitId: 'u-box',
+          toUnitId: 'u-g',
+          factor: 500,
+        },
+      ],
+    });
+    expect(custom.ok).toBe(true);
+    expect(custom.convertedQuantity).toBe(1000);
+  });
+
+  it('computes weighted-average cost, recipe cost without double-counting variants, and gross margin', () => {
+    const nextAvg = calculateWeightedAverageCostPaise({
+      currentQuantity: 1000,
+      currentAverageCostPaise: 50,
+      receivedQuantity: 1000,
+      receivedUnitCostPaise: 70,
+    });
+    expect(nextAvg).toBe(60);
+
+    const items = new Map([
+      [
+        'ing-paneer',
+        {
+          id: 'ing-paneer',
+          name: 'Paneer',
+          unit: 'g',
+          averageCostPaise: 40,
+          currentUnitCostPaise: 40,
+        },
+      ],
+      [
+        'ing-cheese',
+        {
+          id: 'ing-cheese',
+          name: 'Cheese',
+          unit: 'g',
+          averageCostPaise: 80,
+          currentUnitCostPaise: 80,
+        },
+      ],
+    ]);
+
+    const breakdown = computeRecipeCostSummary({
+      recipe: {
+        id: 'rec-1',
+        yieldQuantity: 1,
+        ingredients: [
+          {
+            inventoryItemId: 'ing-paneer',
+            scopeType: 'BASE',
+            variantId: null,
+            addonId: null,
+            overrideMode: 'ADD',
+            replacesInventoryItemId: null,
+            quantity: 100,
+            unitCode: 'g',
+            conversionFactorToBase: 1,
+            wastageFactorPct: 10,
+          },
+          {
+            inventoryItemId: 'ing-paneer',
+            scopeType: 'VARIANT',
+            variantId: 'var-large',
+            addonId: null,
+            overrideMode: 'REPLACE_BASE_INGREDIENT',
+            replacesInventoryItemId: 'ing-paneer',
+            quantity: 200,
+            unitCode: 'g',
+            conversionFactorToBase: 1,
+            wastageFactorPct: 0,
+          },
+          {
+            inventoryItemId: 'ing-cheese',
+            scopeType: 'ADDON',
+            variantId: null,
+            addonId: 'add-cheese',
+            overrideMode: 'ADD',
+            replacesInventoryItemId: null,
+            quantity: 25,
+            unitCode: 'g',
+            conversionFactorToBase: 1,
+            wastageFactorPct: 0,
+          },
+        ],
+      },
+      inventoryItemsById: items,
+      selectedVariantId: 'var-large',
+      selectedAddonIds: ['add-cheese'],
+    });
+    expect(breakdown.totalBatchCostPaise).toBe(10000);
+    expect(breakdown.costPerServingPaise).toBe(10000);
+
+    const margin = computeMenuMarginMetrics({
+      sellingPricePaise: 30000,
+      ingredientCostPaise: 10000,
+    });
+    expect(margin.ingredientGrossMarginPaise).toBe(20000);
+    expect(margin.foodCostPct).toBe(33.33);
+    expect(margin.ingredientGrossMarginPct).toBe(66.67);
+  });
+
+  it('never allocates expired or quarantined batches in FEFO simulation and sanitizes CSV cells', () => {
+    const today = new Date('2026-12-26T10:00:00Z');
+    expect(
+      classifyBatchExpiryStatus({
+        remainingQuantity: 100,
+        currentStatus: 'AVAILABLE',
+        expiryDate: '2026-12-25',
+        referenceDate: today,
+      })
+    ).toBe('EXPIRED');
+
+    const alloc = allocateBatchesFefoFifo({
+      method: 'FEFO',
+      requiredQuantity: 120,
+      referenceDate: today,
+      batches: [
+        {
+          id: 'b-expired',
+          batchNumber: 'EXP-1',
+          remainingQuantity: 500,
+          reservedQuantity: 0,
+          unitCostPaise: 10,
+          status: 'EXPIRED',
+          expiryDate: '2026-12-24',
+          receivedDate: '2026-12-01',
+          createdAt: '2026-12-01T00:00:00Z',
+        },
+        {
+          id: 'b-quarantined',
+          batchNumber: 'Q-1',
+          remainingQuantity: 500,
+          reservedQuantity: 0,
+          unitCostPaise: 10,
+          status: 'QUARANTINED',
+          expiryDate: '2026-12-28',
+          receivedDate: '2026-12-10',
+          createdAt: '2026-12-10T00:00:00Z',
+        },
+        {
+          id: 'b-good-sooner',
+          batchNumber: 'OK-1',
+          remainingQuantity: 80,
+          reservedQuantity: 0,
+          unitCostPaise: 12,
+          status: 'EXPIRING_SOON',
+          expiryDate: '2026-12-29',
+          receivedDate: '2026-12-15',
+          createdAt: '2026-12-15T00:00:00Z',
+        },
+        {
+          id: 'b-good-later',
+          batchNumber: 'OK-2',
+          remainingQuantity: 100,
+          reservedQuantity: 0,
+          unitCostPaise: 15,
+          status: 'AVAILABLE',
+          expiryDate: '2027-01-15',
+          receivedDate: '2026-12-20',
+          createdAt: '2026-12-20T00:00:00Z',
+        },
+      ],
+    });
+
+    expect(alloc.allocations.map((a) => a.batchId)).toEqual(['b-good-sooner', 'b-good-later']);
+    expect(alloc.totalAllocated).toBe(120);
+    expect(alloc.shortageQuantity).toBe(0);
+
+    expect(
+      computeInventoryValuationPaise([
+        { currentQuantity: 500, averageCostPaise: 20, currentUnitCostPaise: 25, deletedAt: null },
+      ])
+    ).toBe(10000);
+
+    const csv = buildCsvContent({
+      headers: ['Item', 'Note'],
+      rows: [['=CMD()', 'Normal, "quoted"']],
+    });
+    expect(csv).toContain("'=CMD(),\"Normal, \"\"quoted\"\"\"");
   });
 });

@@ -301,6 +301,16 @@ export function MenuDashboardPage() {
         title="Menu Management Studio"
         description="Curate categories, dishes, pricing, variants, add-ons, photography, and service schedules."
         badgeLabel={`${kpis.totalItems} Dishes`}
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/inventory/recipes')}
+          >
+            <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
+            <span>Recipe Studio</span>
+          </Button>
+        }
       />
 
       {/* KPI Cards */}

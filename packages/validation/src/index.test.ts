@@ -38,6 +38,27 @@ import {
   transitionOrderStatusSchema,
   validateIntervalsNoOverlap,
   validateMenuImageFile,
+  goodsReceiptFormSchema,
+  inventoryItemConversionSchema,
+  inventoryItemFormSchema,
+  inventorySettingsFormSchema,
+  purchaseOrderFormSchema,
+  recipeFormSchema,
+  stockTransferSchema,
+  validateInventoryImageFile,
+  wastageFormSchema,
+  billingSettingsFormSchema,
+  closeCashRegisterSessionSchema,
+  confirmInvoicePaymentSchema,
+  customerDirectoryFormSchema,
+  openCashRegisterSessionSchema,
+  paymentSettingsFormSchema,
+  posOrderSubmitSchema,
+  prepareOrFinalizeInvoiceSchema,
+  receiptTemplateFormSchema,
+  recordCashMovementSchema,
+  recordRefundRequestSchema,
+  voidInvoiceSchema,
 } from './index';
 
 describe('@restropilot/validation', () => {
@@ -577,5 +598,225 @@ describe('@restropilot/validation', () => {
         shiftDate: '2026-12-26',
       }).shiftDate
     ).toBe('2026-12-26');
+  });
+
+  it('validates Day 13 inventory, conversion, PO, GRN, recipe, transfer, wastage, and settings schemas', () => {
+    const item = inventoryItemFormSchema.parse({
+      name: 'Fresh Paneer',
+      sku: 'ing-pan-01',
+      unit: 'g',
+      openingQuantity: 2000,
+      lowStockThreshold: 500,
+      maxStockLevel: 5000,
+      currentUnitCostPaise: 42,
+    });
+    expect(item.sku).toBe('ING-PAN-01');
+
+    expect(() =>
+      inventoryItemConversionSchema.parse({
+        inventoryItemId: '11111111-1111-4111-8111-111111111111',
+        fromUnitId: '22222222-2222-4222-8222-222222222222',
+        toUnitId: '22222222-2222-4222-8222-222222222222',
+        factor: 1000,
+      })
+    ).toThrow();
+
+    expect(() =>
+      stockTransferSchema.parse({
+        inventoryItemId: '11111111-1111-4111-8111-111111111111',
+        fromLocationId: '33333333-3333-4333-8333-333333333333',
+        toLocationId: '33333333-3333-4333-8333-333333333333',
+        quantity: 10,
+      })
+    ).toThrow();
+
+    const po = purchaseOrderFormSchema.parse({
+      supplierId: '11111111-1111-4111-8111-111111111111',
+      items: [
+        {
+          inventoryItemId: '22222222-2222-4222-8222-222222222222',
+          orderedQuantity: 10,
+          purchaseUnitCode: 'kg',
+          unitCostPaise: 32000,
+        },
+      ],
+    });
+    expect(po.action).toBe('SAVE_DRAFT');
+
+    expect(() =>
+      goodsReceiptFormSchema.parse({
+        purchaseOrderId: '11111111-1111-4111-8111-111111111111',
+        items: [
+          {
+            purchaseOrderItemId: '22222222-2222-4222-8222-222222222222',
+            receivedQuantity: 5,
+            manufacturingDate: '2026-12-20',
+            expiryDate: '2026-12-10',
+          },
+        ],
+      })
+    ).toThrow();
+
+    const recipe = recipeFormSchema.parse({
+      menuItemId: '11111111-1111-4111-8111-111111111111',
+      recipeName: 'Paneer Tikka',
+      ingredients: [
+        {
+          inventoryItemId: '22222222-2222-4222-8222-222222222222',
+          scopeType: 'BASE',
+          quantity: 150,
+        },
+      ],
+    });
+    expect(recipe.yieldQuantity).toBe(1);
+
+    expect(
+      wastageFormSchema.parse({
+        inventoryItemId: '11111111-1111-4111-8111-111111111111',
+        quantity: 200,
+        reason: 'SPOILAGE',
+      }).alreadyConsumedInPrep
+    ).toBe(false);
+
+    expect(inventorySettingsFormSchema.parse({}).consumptionTrigger).toBe('ON_PREP_START');
+    expect(validateInventoryImageFile({ type: 'image/webp', size: 102400 }).valid).toBe(true);
+    expect(validateInventoryImageFile({ type: 'image/gif', size: 1024 }).valid).toBe(false);
+  });
+
+  it('validates Day 14 POS, GST invoice, UPI payment, register, refund, and settings schemas', () => {
+    expect(() =>
+      posOrderSubmitSchema.parse({
+        restaurantId: '11111111-1111-4111-8111-111111111111',
+        billingMode: 'DINE_IN',
+        items: [{ menuItemId: '22222222-2222-4222-8222-222222222222', quantity: 1 }],
+      })
+    ).toThrow();
+
+    const counterPos = posOrderSubmitSchema.parse({
+      restaurantId: '11111111-1111-4111-8111-111111111111',
+      billingMode: 'COUNTER',
+      items: [{ menuItemId: '22222222-2222-4222-8222-222222222222', quantity: 2 }],
+    });
+    expect(counterPos.billingMode).toBe('COUNTER');
+
+    expect(() =>
+      confirmInvoicePaymentSchema.parse({
+        restaurantId: '11111111-1111-4111-8111-111111111111',
+        invoiceId: '22222222-2222-4222-8222-222222222222',
+        method: 'UPI',
+        amountPaise: 50000,
+      })
+    ).toThrow();
+
+    expect(() =>
+      confirmInvoicePaymentSchema.parse({
+        restaurantId: '11111111-1111-4111-8111-111111111111',
+        invoiceId: '22222222-2222-4222-8222-222222222222',
+        method: 'CASH',
+        amountPaise: 50000,
+        cashTenderedPaise: 40000,
+      })
+    ).toThrow();
+
+    const paySettings = paymentSettingsFormSchema.parse({
+      merchantUpiId: 'RestroPilot@SBI',
+      merchantPayeeName: 'RestroPilot Kitchen',
+      acceptUpi: true,
+      confirmUpiOwnershipAck: true,
+    });
+    expect(paySettings.merchantUpiId).toBe('restropilot@sbi');
+
+    expect(() =>
+      paymentSettingsFormSchema.parse({
+        merchantUpiId: 'restropilot@sbi',
+        merchantPayeeName: 'RestroPilot Kitchen',
+        acceptUpi: true,
+        confirmUpiOwnershipAck: false,
+      })
+    ).toThrow();
+
+    expect(() =>
+      prepareOrFinalizeInvoiceSchema.parse({
+        restaurantId: '11111111-1111-4111-8111-111111111111',
+        sessionId: '22222222-2222-4222-8222-222222222222',
+        invoiceDiscountValue: 10,
+        invoiceDiscountReason: '',
+      })
+    ).toThrow();
+
+    expect(
+      voidInvoiceSchema.parse({
+        restaurantId: '11111111-1111-4111-8111-111111111111',
+        invoiceId: '22222222-2222-4222-8222-222222222222',
+        reason: 'Wrong table selection before payment',
+      }).reason
+    ).toContain('Wrong table');
+
+    expect(
+      openCashRegisterSessionSchema.parse({
+        restaurantId: '11111111-1111-4111-8111-111111111111',
+        registerId: '22222222-2222-4222-8222-222222222222',
+        openingFloatPaise: 200000,
+      }).openingFloatPaise
+    ).toBe(200000);
+
+    expect(
+      recordCashMovementSchema.parse({
+        restaurantId: '11111111-1111-4111-8111-111111111111',
+        registerSessionId: '22222222-2222-4222-8222-222222222222',
+        movementKind: 'CASH_OUT',
+        amountPaise: 15000,
+        reason: 'Petty cash ice delivery',
+      }).movementKind
+    ).toBe('CASH_OUT');
+
+    expect(
+      closeCashRegisterSessionSchema.parse({
+        restaurantId: '11111111-1111-4111-8111-111111111111',
+        registerSessionId: '22222222-2222-4222-8222-222222222222',
+        countedClosingPaise: 450000,
+      }).countedClosingPaise
+    ).toBe(450000);
+
+    expect(
+      recordRefundRequestSchema.parse({
+        restaurantId: '11111111-1111-4111-8111-111111111111',
+        action: 'CONFIRM',
+        invoiceId: '22222222-2222-4222-8222-222222222222',
+        paymentId: '33333333-3333-4333-8333-333333333333',
+        amountPaise: 12000,
+        reason: 'Duplicate swipe on terminal',
+      }).amountPaise
+    ).toBe(12000);
+
+    expect(
+      customerDirectoryFormSchema.parse({
+        fullName: 'Aarav Shah',
+        gstin: '24AAACR5055K1Z5',
+      }).gstin
+    ).toBe('24AAACR5055K1Z5');
+
+    expect(
+      billingSettingsFormSchema.parse({
+        maxCashierDiscountPct: 10,
+        maxCashierDiscountPaise: 50000,
+        requireManagerApprovalAboveLimit: true,
+        requireRegisterForCash: false,
+        autoLockSessionOnFinalize: false,
+        allowPartialSessionInvoices: true,
+        allowSessionCloseWithUnpaidOverride: false,
+        defaultPrintFormat: '80mm',
+        enableCounterPos: true,
+        enableTakeawayPos: true,
+        receiptLinkTtlHours: 72,
+      }).defaultPrintFormat
+    ).toBe('80mm');
+
+    expect(
+      receiptTemplateFormSchema.parse({
+        name: '80mm GST Thermal',
+        format: '80mm',
+      }).showGstin
+    ).toBe(true);
   });
 });

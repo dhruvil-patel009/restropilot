@@ -1,6 +1,7 @@
 import * as React from 'react';
 import {
   Bell,
+  Boxes,
   Building2,
   Check,
   ChefHat,
@@ -30,11 +31,18 @@ import { hasPermission } from '@restropilot/permissions';
 import {
   CUSTOMER_MENU_DISPLAY_STYLES,
   CUSTOMER_MENU_LANGUAGES,
+  INVENTORY_CONSUMPTION_TRIGGERS,
+  INVENTORY_SHORTAGE_POLICIES,
+  INVENTORY_VALUATION_METHODS,
   KITCHEN_DISPLAY_DENSITIES,
   KITCHEN_PAPER_SIZES,
   KITCHEN_ROUTING_MODES,
   type CustomerMenuDisplayStyle,
   type CustomerMenuLanguage,
+  type InventoryConsumptionTrigger,
+  type InventoryLocationRecord,
+  type InventoryShortagePolicy,
+  type InventoryValuationMethod,
   type KitchenDisplayDensity,
   type KitchenPaperSize,
   type KitchenRoutingMode,
@@ -42,6 +50,7 @@ import {
 } from '@restropilot/types';
 import {
   DEFAULT_CUSTOMER_MENU_SETTINGS,
+  DEFAULT_INVENTORY_SETTINGS,
   DEFAULT_KITCHEN_SETTINGS,
   DEFAULT_ORDERING_SETTINGS,
   formatCurrencyFromPaise,
@@ -53,6 +62,7 @@ import {
   brandingSettingsSchema,
   businessProfileSchema,
   customerMenuSettingsSchema,
+  inventorySettingsFormSchema,
   invoiceSettingsSchema,
   kitchenSettingsFormSchema,
   operatingDaySchema,
@@ -95,6 +105,10 @@ import {
 } from '@restropilot/ui';
 import { useSettingsBundle, useSettingsMutations } from '../hooks/useSettingsData';
 import { uploadBrandingAsset } from '../services/settingsService';
+import {
+  BillingPolicySettingsSection,
+  PaymentUpiSettingsSection,
+} from '../components/billing/SettingsBillingPanels';
 
 const SETTINGS_NAV: SettingsNavItem[] = [
   { id: 'overview', label: 'Business Studio', icon: <Sparkles className="h-4 w-4" />, group: 'Workspace' },
@@ -105,11 +119,13 @@ const SETTINGS_NAV: SettingsNavItem[] = [
   { id: 'orders', label: 'Order Preferences', icon: <ShoppingBag className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'kitchen', label: 'Kitchen & KDS', icon: <ChefHat className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'staff', label: 'Staff & Waiters', icon: <Users className="h-4 w-4" />, group: 'Guest & Ordering' },
+  { id: 'inventory', label: 'Inventory & Recipes', icon: <Boxes className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" />, group: 'Guest & Ordering' },
   { id: 'regional', label: 'Regional & Language', icon: <Globe className="h-4 w-4" />, group: 'Tax & Commerce' },
   { id: 'tax', label: 'GST & Tax', icon: <Percent className="h-4 w-4" />, group: 'Tax & Commerce' },
   { id: 'invoice', label: 'Invoice & Receipt', icon: <Receipt className="h-4 w-4" />, group: 'Tax & Commerce' },
-  { id: 'payments', label: 'Payment Settings', icon: <QrCode className="h-4 w-4" />, group: 'Tax & Commerce' },
+  { id: 'payments', label: 'Payment & Direct UPI', icon: <QrCode className="h-4 w-4" />, group: 'Tax & Commerce' },
+  { id: 'billing', label: 'Billing & POS Policy', icon: <CreditCard className="h-4 w-4" />, group: 'Tax & Commerce' },
   { id: 'subscription', label: 'Subscription', icon: <CreditCard className="h-4 w-4" />, group: 'Tax & Commerce' },
   { id: 'appearance', label: 'Orbit Appearance', icon: <Palette className="h-4 w-4" />, group: 'Orbit OS' },
   { id: 'security', label: 'Security & RBAC', icon: <ShieldCheck className="h-4 w-4" />, group: 'Orbit OS' },
@@ -123,6 +139,9 @@ export function SettingsStudioPage() {
   const canEdit = hasPermission(permissions, 'restaurant.update');
   const canManageKitchen = hasPermission(permissions, 'kitchen.settings.manage');
   const canManageStaffSettings = hasPermission(permissions, 'staff.settings.manage');
+  const canManageInventorySettings = hasPermission(permissions, 'inventory.settings.manage');
+  const canManagePaymentSettings = hasPermission(permissions, 'payment.settings.manage');
+  const canManageBillingSettings = hasPermission(permissions, 'billing.settings.manage');
 
   const { data, isLoading, error, refetch } = useSettingsBundle();
   const m = useSettingsMutations();
@@ -260,6 +279,35 @@ export function SettingsStudioPage() {
     soundAlertsWaiterEnabled: true,
     waiterThemePreference: 'system',
   });
+  const [inventoryForm, setInventoryForm] = React.useState<{
+    defaultLocationId: string | null;
+    defaultValuationMethod: InventoryValuationMethod;
+    lowStockThresholdMultiplier: number;
+    expiryWarningDays: number;
+    autoConsumptionEnabled: boolean;
+    consumptionTrigger: InventoryConsumptionTrigger;
+    reserveStockOnOrderAccept: boolean;
+    insufficientStockPolicy: InventoryShortagePolicy;
+    batchTrackingDefault: boolean;
+    purchaseApprovalRequired: boolean;
+    notifyLowStockEnabled: boolean;
+    notifyExpiryEnabled: boolean;
+    notifyUnmappedRecipeEnabled: boolean;
+  }>({
+    defaultLocationId: DEFAULT_INVENTORY_SETTINGS.defaultLocationId,
+    defaultValuationMethod: DEFAULT_INVENTORY_SETTINGS.defaultValuationMethod,
+    lowStockThresholdMultiplier: DEFAULT_INVENTORY_SETTINGS.lowStockThresholdMultiplier,
+    expiryWarningDays: DEFAULT_INVENTORY_SETTINGS.expiryWarningDays,
+    autoConsumptionEnabled: DEFAULT_INVENTORY_SETTINGS.autoConsumptionEnabled,
+    consumptionTrigger: DEFAULT_INVENTORY_SETTINGS.consumptionTrigger,
+    reserveStockOnOrderAccept: DEFAULT_INVENTORY_SETTINGS.reserveStockOnOrderAccept,
+    insufficientStockPolicy: DEFAULT_INVENTORY_SETTINGS.insufficientStockPolicy,
+    batchTrackingDefault: DEFAULT_INVENTORY_SETTINGS.batchTrackingDefault,
+    purchaseApprovalRequired: DEFAULT_INVENTORY_SETTINGS.purchaseApprovalRequired,
+    notifyLowStockEnabled: DEFAULT_INVENTORY_SETTINGS.notifyLowStockEnabled,
+    notifyExpiryEnabled: DEFAULT_INVENTORY_SETTINGS.notifyExpiryEnabled,
+    notifyUnmappedRecipeEnabled: DEFAULT_INVENTORY_SETTINGS.notifyUnmappedRecipeEnabled,
+  });
   const [dirty, setDirty] = React.useState(false);
 
   React.useEffect(() => {
@@ -366,6 +414,25 @@ export function SettingsStudioPage() {
         waiterThemePreference: ssData.waiterThemePreference ?? 'system',
       });
     }
+    const invData = (data as { inventorySettings?: typeof inventoryForm } | undefined)
+      ?.inventorySettings;
+    if (invData) {
+      setInventoryForm({
+        defaultLocationId: invData.defaultLocationId ?? null,
+        defaultValuationMethod: invData.defaultValuationMethod ?? 'WEIGHTED_AVERAGE',
+        lowStockThresholdMultiplier: invData.lowStockThresholdMultiplier ?? 1,
+        expiryWarningDays: invData.expiryWarningDays ?? 7,
+        autoConsumptionEnabled: invData.autoConsumptionEnabled ?? true,
+        consumptionTrigger: invData.consumptionTrigger ?? 'ON_PREP_START',
+        reserveStockOnOrderAccept: invData.reserveStockOnOrderAccept ?? false,
+        insufficientStockPolicy: invData.insufficientStockPolicy ?? 'ALLOW_SHORTAGE_WARNING',
+        batchTrackingDefault: invData.batchTrackingDefault ?? false,
+        purchaseApprovalRequired: invData.purchaseApprovalRequired ?? false,
+        notifyLowStockEnabled: invData.notifyLowStockEnabled ?? true,
+        notifyExpiryEnabled: invData.notifyExpiryEnabled ?? true,
+        notifyUnmappedRecipeEnabled: invData.notifyUnmappedRecipeEnabled ?? true,
+      });
+    }
     setDirty(false);
   }, [data]);
 
@@ -455,6 +522,9 @@ export function SettingsStudioPage() {
       } else if (section === 'staff' && m.saveStaffSettings) {
         const parsed = staffSettingsFormSchema.parse(staffForm);
         await m.saveStaffSettings.mutateAsync(parsed);
+      } else if (section === 'inventory' && m.saveInventorySettings) {
+        const parsed = inventorySettingsFormSchema.parse(inventoryForm);
+        await m.saveInventorySettings.mutateAsync(parsed);
       }
       setDirty(false);
       setToast({ title: 'Settings saved', desc: 'Configuration updated and audited.', tone: 'success' });
@@ -1545,6 +1615,223 @@ export function SettingsStudioPage() {
           </SettingsSection>
         ) : null}
 
+        {section === 'inventory' ? (
+          <SettingsSection
+            title="Inventory, Recipes & Automatic Stock Consumption"
+            description="Control valuation rules, storage defaults, kitchen ingredient deduction timing, and shortage safeguards."
+            action={
+              <Button size="sm" variant="secondary" onClick={() => navigate('/inventory')}>
+                Open Inventory Studio
+              </Button>
+            }
+          >
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="text-xs font-semibold">Default Receiving Storage Zone</label>
+                  <select
+                    disabled={!canManageInventorySettings}
+                    value={inventoryForm.defaultLocationId ?? ''}
+                    onChange={(e) => {
+                      setInventoryForm((p) => ({
+                        ...p,
+                        defaultLocationId: e.target.value || null,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    <option value="">Restaurant Default (Main Kitchen)</option>
+                    {(
+                      (data as { inventoryLocations?: InventoryLocationRecord[] } | undefined)
+                        ?.inventoryLocations ?? []
+                    ).map((loc) => (
+                      <option key={loc.id} value={loc.id}>
+                        {loc.name} ({loc.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Valuation Method</label>
+                  <select
+                    disabled={!canManageInventorySettings}
+                    value={inventoryForm.defaultValuationMethod}
+                    onChange={(e) => {
+                      setInventoryForm((p) => ({
+                        ...p,
+                        defaultValuationMethod: e.target.value as InventoryValuationMethod,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    {INVENTORY_VALUATION_METHODS.map((method) => (
+                      <option key={method} value={method}>
+                        {method}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Automatic Consumption Trigger</label>
+                  <select
+                    disabled={!canManageInventorySettings}
+                    value={inventoryForm.consumptionTrigger}
+                    onChange={(e) => {
+                      setInventoryForm((p) => ({
+                        ...p,
+                        consumptionTrigger: e.target.value as InventoryConsumptionTrigger,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    {INVENTORY_CONSUMPTION_TRIGGERS.map((trg) => (
+                      <option key={trg} value={trg}>
+                        {trg === 'ON_PREP_START'
+                          ? 'On Kitchen Prep Start (Default)'
+                          : 'On Order Acceptance'}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Insufficient Stock Policy</label>
+                  <select
+                    disabled={!canManageInventorySettings}
+                    value={inventoryForm.insufficientStockPolicy}
+                    onChange={(e) => {
+                      setInventoryForm((p) => ({
+                        ...p,
+                        insufficientStockPolicy: e.target.value as InventoryShortagePolicy,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  >
+                    {INVENTORY_SHORTAGE_POLICIES.map((pol) => (
+                      <option key={pol} value={pol}>
+                        {pol}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Reorder Threshold Multiplier</label>
+                  <input
+                    type="number"
+                    min={0.1}
+                    max={5}
+                    step="0.1"
+                    disabled={!canManageInventorySettings}
+                    value={inventoryForm.lowStockThresholdMultiplier}
+                    onChange={(e) => {
+                      setInventoryForm((p) => ({
+                        ...p,
+                        lowStockThresholdMultiplier: Number(e.target.value) || 1,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Expiry Warning Window (Days)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={180}
+                    disabled={!canManageInventorySettings}
+                    value={inventoryForm.expiryWarningDays}
+                    onChange={(e) => {
+                      setInventoryForm((p) => ({
+                        ...p,
+                        expiryWarningDays: Number(e.target.value) || 7,
+                      }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <PreferenceToggle
+                  label="Enable Automatic Recipe Deduction"
+                  description="Deduct mapped dish, variant override, and add-on ingredients automatically."
+                  checked={inventoryForm.autoConsumptionEnabled}
+                  disabled={!canManageInventorySettings}
+                  onChange={(v) => {
+                    setInventoryForm((p) => ({ ...p, autoConsumptionEnabled: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Reserve Ingredients on Order Acceptance"
+                  description="Locks stock quantities when an order is accepted before prep begins."
+                  checked={inventoryForm.reserveStockOnOrderAccept}
+                  disabled={!canManageInventorySettings}
+                  onChange={(v) => {
+                    setInventoryForm((p) => ({ ...p, reserveStockOnOrderAccept: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Enable Batch Tracking by Default on New Items"
+                  checked={inventoryForm.batchTrackingDefault}
+                  disabled={!canManageInventorySettings}
+                  onChange={(v) => {
+                    setInventoryForm((p) => ({ ...p, batchTrackingDefault: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Require Manager Approval Before Submitting Purchase Orders"
+                  checked={inventoryForm.purchaseApprovalRequired}
+                  disabled={!canManageInventorySettings}
+                  onChange={(v) => {
+                    setInventoryForm((p) => ({ ...p, purchaseApprovalRequired: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Low Stock & Out-of-Stock Alerts"
+                  checked={inventoryForm.notifyLowStockEnabled}
+                  disabled={!canManageInventorySettings}
+                  onChange={(v) => {
+                    setInventoryForm((p) => ({ ...p, notifyLowStockEnabled: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Batch Expiry & Expired Lock Alerts"
+                  checked={inventoryForm.notifyExpiryEnabled}
+                  disabled={!canManageInventorySettings}
+                  onChange={(v) => {
+                    setInventoryForm((p) => ({ ...p, notifyExpiryEnabled: v }));
+                    setDirty(true);
+                  }}
+                />
+                <PreferenceToggle
+                  label="Unmapped Menu Recipe Alerts"
+                  checked={inventoryForm.notifyUnmappedRecipeEnabled}
+                  disabled={!canManageInventorySettings}
+                  onChange={(v) => {
+                    setInventoryForm((p) => ({ ...p, notifyUnmappedRecipeEnabled: v }));
+                    setDirty(true);
+                  }}
+                />
+              </div>
+            </div>
+          </SettingsSection>
+        ) : null}
+
         {section === 'notifications' ? (
           <SettingsSection title="Notification Preferences" description="Preferences stored for upcoming real-time and push modules.">
             <div className="space-y-3">
@@ -1832,20 +2119,17 @@ export function SettingsStudioPage() {
         ) : null}
 
         {section === 'payments' ? (
-          <SettingsSection title="Payment Settings Foundation" description="Direct merchant UPI QR configuration belongs to Day 21; manual verification belongs to Day 22.">
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between rounded-lg border p-3.5">
-                <span className="font-medium">Merchant UPI Configuration</span>
-                <StatusBadge
-                  label={data.paymentSettingsSummary ? 'Configured' : 'Not Configured (Day 21)'}
-                  tone={data.paymentSettingsSummary ? 'success' : 'warning'}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                RestroPilot uses direct merchant UPI QRs without third-party payment gateways and never collects UPI PINs.
-              </p>
-            </div>
-          </SettingsSection>
+          <PaymentUpiSettingsSection
+            canManage={canManagePaymentSettings}
+            onToast={(t) => setToast(t)}
+          />
+        ) : null}
+
+        {section === 'billing' ? (
+          <BillingPolicySettingsSection
+            canManage={canManageBillingSettings}
+            onToast={(t) => setToast(t)}
+          />
         ) : null}
 
         {section === 'subscription' ? (
@@ -2023,9 +2307,11 @@ export function SettingsStudioPage() {
 
         {(canEdit ||
           (section === 'kitchen' && canManageKitchen) ||
-          (section === 'staff' && canManageStaffSettings)) &&
+          (section === 'staff' && canManageStaffSettings) ||
+          (section === 'inventory' && canManageInventorySettings)) &&
         section !== 'overview' &&
         section !== 'payments' &&
+        section !== 'billing' &&
         section !== 'subscription' &&
         section !== 'appearance' &&
         section !== 'security' ? (
@@ -2042,7 +2328,8 @@ export function SettingsStudioPage() {
               m.saveNotifications.isPending ||
               m.saveCustomerMenu.isPending ||
               Boolean(m.saveKitchenSettings?.isPending) ||
-              Boolean(m.saveStaffSettings?.isPending)
+              Boolean(m.saveStaffSettings?.isPending) ||
+              Boolean(m.saveInventorySettings?.isPending)
             }
             onSave={() => void handleSaveSection()}
             onReset={() => {

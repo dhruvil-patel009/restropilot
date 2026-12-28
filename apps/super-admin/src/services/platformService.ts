@@ -389,12 +389,12 @@ export async function upsertSubscriptionPlan(input: SubscriptionPlanFormInput) {
   const { data, error } = await client.rpc('upsert_subscription_plan_atomic', {
     p_plan_code: input.planCode,
     p_name: input.name,
-    p_description: input.description ?? null,
+    p_description: (input.description ?? null) as unknown as string,
     p_price_paise: input.pricePaise,
     p_currency: input.currency,
     p_billing_interval: input.billingInterval,
-    p_max_tables: input.maxTables ?? null,
-    p_max_staff: input.maxStaff ?? null,
+    p_max_tables: (input.maxTables ?? null) as unknown as number,
+    p_max_staff: (input.maxStaff ?? null) as unknown as number,
     p_features: features,
     p_is_active: input.isActive,
   });

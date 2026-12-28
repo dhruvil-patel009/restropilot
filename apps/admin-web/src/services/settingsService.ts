@@ -1,10 +1,13 @@
 import {
   createRestroPilotSupabaseClient,
+  updateInventorySettingsRpc,
   updateKitchenSettingsRpc,
   updateStaffSettingsRpc,
 } from '@restropilot/api-client';
 import { getSupabaseEnv } from '@restropilot/config';
 import type {
+  InventoryLocationRecord,
+  InventorySettingsRecord,
   KitchenSettingsRecord,
   KitchenStationRecord,
   OperatingDaySchedule,
@@ -12,11 +15,12 @@ import type {
   StaffSettingsRecord,
   TimeInterval,
 } from '@restropilot/types';
-import { DEFAULT_KITCHEN_SETTINGS } from '@restropilot/utils';
+import { DEFAULT_INVENTORY_SETTINGS, DEFAULT_KITCHEN_SETTINGS } from '@restropilot/utils';
 import type { Json } from '@restropilot/types/database';
 import type {
   BusinessProfileFormValues,
   CustomerMenuSettingsFormValues,
+  InventorySettingsFormValues,
   KitchenSettingsFormValues,
   OrderingPolicySettingsValues,
   StaffSettingsFormValues,
@@ -87,7 +91,19 @@ export async function deleteBrandingAsset(path: string | null): Promise<void> {
 
 export async function fetchRestaurantSettingsBundle(restaurantId: string) {
   const client = getClient();
-  const [restRes, settingsRes, hoursRes, specialRes, subRes, payRes, ksRes, stationsRes, ssRes] =
+  const [
+    restRes,
+    settingsRes,
+    hoursRes,
+    specialRes,
+    subRes,
+    payRes,
+    ksRes,
+    stationsRes,
+    ssRes,
+    invSetRes,
+    invLocRes,
+  ] =
     await Promise.all([
       client.from('restaurants').select('*').eq('id', restaurantId).maybeSingle(),
       client.from('restaurant_settings').select('*').eq('restaurant_id', restaurantId).maybeSingle(),
@@ -129,6 +145,17 @@ export async function fetchRestaurantSettingsBundle(restaurantId: string) {
         .select('*')
         .eq('restaurant_id', restaurantId)
         .maybeSingle(),
+      client
+        .from('inventory_settings')
+        .select('*')
+        .eq('restaurant_id', restaurantId)
+        .maybeSingle(),
+      client
+        .from('inventory_locations')
+        .select('*')
+        .eq('restaurant_id', restaurantId)
+        .is('deleted_at', null)
+        .order('is_default', { ascending: false }),
     ]);
 
   if (restRes.error) throw new Error(restRes.error.message);
@@ -218,6 +245,68 @@ export async function fetchRestaurantSettingsBundle(restaurantId: string) {
     version: ss?.version ?? 1,
   };
 
+  const invSet = invSetRes.data;
+  const inventorySettings: InventorySettingsRecord = {
+    id: invSet?.id ?? '',
+    restaurantId,
+    defaultLocationId: invSet?.default_location_id ?? DEFAULT_INVENTORY_SETTINGS.defaultLocationId,
+    defaultValuationMethod: (invSet?.default_valuation_method ??
+      DEFAULT_INVENTORY_SETTINGS.defaultValuationMethod) as InventorySettingsRecord['defaultValuationMethod'],
+    lowStockThresholdMultiplier:
+      invSet?.low_stock_threshold_multiplier !== undefined &&
+      invSet?.low_stock_threshold_multiplier !== null
+        ? Number(invSet.low_stock_threshold_multiplier)
+        : DEFAULT_INVENTORY_SETTINGS.lowStockThresholdMultiplier,
+    expiryWarningDays:
+      invSet?.expiry_warning_days ?? DEFAULT_INVENTORY_SETTINGS.expiryWarningDays,
+    autoConsumptionEnabled:
+      invSet?.auto_consumption_enabled ?? DEFAULT_INVENTORY_SETTINGS.autoConsumptionEnabled,
+    consumptionTrigger: (invSet?.consumption_trigger ??
+      DEFAULT_INVENTORY_SETTINGS.consumptionTrigger) as InventorySettingsRecord['consumptionTrigger'],
+    reserveStockOnOrderAccept:
+      invSet?.reserve_stock_on_order_accept ??
+      DEFAULT_INVENTORY_SETTINGS.reserveStockOnOrderAccept,
+    insufficientStockPolicy: (invSet?.insufficient_stock_policy ??
+      DEFAULT_INVENTORY_SETTINGS.insufficientStockPolicy) as InventorySettingsRecord['insufficientStockPolicy'],
+    batchTrackingDefault:
+      invSet?.batch_tracking_default ?? DEFAULT_INVENTORY_SETTINGS.batchTrackingDefault,
+    purchaseApprovalRequired:
+      invSet?.purchase_approval_required ??
+      DEFAULT_INVENTORY_SETTINGS.purchaseApprovalRequired,
+    notifyLowStockEnabled:
+      invSet?.notify_low_stock_enabled ?? DEFAULT_INVENTORY_SETTINGS.notifyLowStockEnabled,
+    notifyExpiryEnabled:
+      invSet?.notify_expiry_enabled ?? DEFAULT_INVENTORY_SETTINGS.notifyExpiryEnabled,
+    notifyUnmappedRecipeEnabled:
+      invSet?.notify_unmapped_recipe_enabled ??
+      DEFAULT_INVENTORY_SETTINGS.notifyUnmappedRecipeEnabled,
+    version: invSet?.version ?? 1,
+    createdAt: invSet?.created_at ?? '',
+    updatedAt: invSet?.updated_at ?? '',
+  };
+
+  const inventoryLocations: InventoryLocationRecord[] = (invLocRes.data ?? []).map((loc) => ({
+    id: loc.id,
+    restaurantId: loc.restaurant_id,
+    name: loc.name,
+    code: loc.code,
+    locationType: loc.location_type as InventoryLocationRecord['locationType'],
+    description: loc.description,
+    isDefault: loc.is_default,
+    isActive: loc.is_active,
+    deletedAt: loc.deleted_at,
+    createdAt: loc.created_at,
+    updatedAt: loc.updated_at,
+  }));
+
+  const extraInventory: {
+    inventorySettings?: InventorySettingsRecord;
+    inventoryLocations?: InventoryLocationRecord[];
+  } = {
+    inventorySettings,
+    inventoryLocations,
+  };
+
   return {
     restaurant: restRes.data,
     settings,
@@ -230,6 +319,7 @@ export async function fetchRestaurantSettingsBundle(restaurantId: string) {
     kitchenSettings,
     kitchenStations,
     staffSettings,
+    ...extraInventory,
   };
 }
 
@@ -280,8 +370,8 @@ export async function saveBrandingSettings(
   const client = getClient();
   const { error } = await client.rpc('update_restaurant_branding', {
     p_restaurant_id: restaurantId,
-    p_logo_path: payload.logoPath,
-    p_cover_path: payload.coverPath,
+    p_logo_path: payload.logoPath as unknown as string,
+    p_cover_path: payload.coverPath as unknown as string,
     p_primary_color: payload.primaryColor,
     p_accent_color: payload.accentColor,
     p_menu_theme: payload.menuTheme,
@@ -483,4 +573,11 @@ export async function saveKitchenSettings(
 
 export async function saveStaffSettings(restaurantId: string, payload: StaffSettingsFormValues) {
   return updateStaffSettingsRpc(getClient(), restaurantId, payload);
+}
+
+export async function saveInventorySettings(
+  restaurantId: string,
+  payload: InventorySettingsFormValues
+) {
+  return updateInventorySettingsRpc(getClient(), restaurantId, payload);
 }

@@ -1581,6 +1581,18 @@ export function MenuItemEditorPage() {
 
                 <DietaryBadgeGroup tags={form.dietaryTags} compact />
 
+                {!isNew && itemId ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate(`/inventory/recipes?menuItemId=${itemId}`)}
+                    className="w-full"
+                  >
+                    Configure Recipe & Food Cost
+                  </Button>
+                ) : null}
+
                 {canManage ? (
                   <div className="flex gap-2 border-t pt-3">
                     <Button
