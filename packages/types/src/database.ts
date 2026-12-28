@@ -3762,6 +3762,441 @@ export type Database = {
           },
         ]
       }
+      notification_events: {
+        Row: {
+          id: string
+          restaurant_id: string | null
+          event_type: string
+          category: string
+          priority: string
+          actor_user_id: string | null
+          entity_type: string | null
+          entity_id: string | null
+          payload: Json
+          idempotency_key: string | null
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id?: string | null
+          event_type: string
+          category?: string
+          priority?: string
+          actor_user_id?: string | null
+          entity_type?: string | null
+          entity_id?: string | null
+          payload?: Json
+          idempotency_key?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string | null
+          event_type?: string
+          category?: string
+          priority?: string
+          actor_user_id?: string | null
+          entity_type?: string | null
+          entity_id?: string | null
+          payload?: Json
+          idempotency_key?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      notification_templates: {
+        Row: {
+          id: string
+          restaurant_id: string
+          name: string
+          event_type: string
+          channel: Database["public"]["Enums"]["notification_channel"]
+          language: string
+          title_template: string
+          body_template: string
+          version: number
+          is_active: boolean
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          name: string
+          event_type: string
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          language?: string
+          title_template: string
+          body_template: string
+          version?: number
+          is_active?: boolean
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          name?: string
+          event_type?: string
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          language?: string
+          title_template?: string
+          body_template?: string
+          version?: number
+          is_active?: boolean
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notification_rules: {
+        Row: {
+          id: string
+          restaurant_id: string
+          name: string
+          trigger_event: string
+          conditions: Json
+          recipient_strategy: string
+          channel: Database["public"]["Enums"]["notification_channel"]
+          template_id: string | null
+          delay_seconds: number
+          cooldown_seconds: number
+          respect_quiet_hours: boolean
+          is_active: boolean
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          name: string
+          trigger_event: string
+          conditions?: Json
+          recipient_strategy: string
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          template_id?: string | null
+          delay_seconds?: number
+          cooldown_seconds?: number
+          respect_quiet_hours?: boolean
+          is_active?: boolean
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          name?: string
+          trigger_event?: string
+          conditions?: Json
+          recipient_strategy?: string
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          template_id?: string | null
+          delay_seconds?: number
+          cooldown_seconds?: number
+          respect_quiet_hours?: boolean
+          is_active?: boolean
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notification_preferences: {
+        Row: {
+          id: string
+          restaurant_id: string
+          user_id: string
+          in_app_enabled: boolean
+          web_push_enabled: boolean
+          email_enabled: boolean
+          desktop_enabled: boolean
+          sound_enabled: boolean
+          sound_volume: number
+          preferred_language: string
+          quiet_hours_start: string | null
+          quiet_hours_end: string | null
+          category_settings: Json
+          report_subscriptions: Json
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          user_id: string
+          in_app_enabled?: boolean
+          web_push_enabled?: boolean
+          email_enabled?: boolean
+          desktop_enabled?: boolean
+          sound_enabled?: boolean
+          sound_volume?: number
+          preferred_language?: string
+          quiet_hours_start?: string | null
+          quiet_hours_end?: string | null
+          category_settings?: Json
+          report_subscriptions?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          user_id?: string
+          in_app_enabled?: boolean
+          web_push_enabled?: boolean
+          email_enabled?: boolean
+          desktop_enabled?: boolean
+          sound_enabled?: boolean
+          sound_volume?: number
+          preferred_language?: string
+          quiet_hours_start?: string | null
+          quiet_hours_end?: string | null
+          category_settings?: Json
+          report_subscriptions?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      scheduled_notifications: {
+        Row: {
+          id: string
+          restaurant_id: string
+          name: string
+          report_type: string
+          schedule_cron: string
+          timezone: string
+          channel: Database["public"]["Enums"]["notification_channel"]
+          recipient_roles: string[]
+          is_enabled: boolean
+          last_run_at: string | null
+          next_run_at: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          name: string
+          report_type: string
+          schedule_cron: string
+          timezone?: string
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          recipient_roles?: string[]
+          is_enabled?: boolean
+          last_run_at?: string | null
+          next_run_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          name?: string
+          report_type?: string
+          schedule_cron?: string
+          timezone?: string
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          recipient_roles?: string[]
+          is_enabled?: boolean
+          last_run_at?: string | null
+          next_run_at?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notification_delivery_jobs: {
+        Row: {
+          id: string
+          restaurant_id: string | null
+          event_id: string | null
+          notification_id: string | null
+          channel: Database["public"]["Enums"]["notification_channel"]
+          recipient_user_id: string | null
+          recipient_target: string | null
+          status: string
+          retry_count: number
+          max_retries: number
+          next_attempt_at: string
+          locked_by: string | null
+          lease_expires_at: string | null
+          idempotency_key: string | null
+          last_error: string | null
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id?: string | null
+          event_id?: string | null
+          notification_id?: string | null
+          channel: Database["public"]["Enums"]["notification_channel"]
+          recipient_user_id?: string | null
+          recipient_target?: string | null
+          status?: string
+          retry_count?: number
+          max_retries?: number
+          next_attempt_at?: string
+          locked_by?: string | null
+          lease_expires_at?: string | null
+          idempotency_key?: string | null
+          last_error?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string | null
+          event_id?: string | null
+          notification_id?: string | null
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          recipient_user_id?: string | null
+          recipient_target?: string | null
+          status?: string
+          retry_count?: number
+          max_retries?: number
+          next_attempt_at?: string
+          locked_by?: string | null
+          lease_expires_at?: string | null
+          idempotency_key?: string | null
+          last_error?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      notification_delivery_logs: {
+        Row: {
+          id: string
+          restaurant_id: string | null
+          job_id: string
+          channel: Database["public"]["Enums"]["notification_channel"]
+          status: string
+          provider_name: string
+          provider_message_id: string | null
+          sanitized_error: string | null
+          attempted_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id?: string | null
+          job_id: string
+          channel: Database["public"]["Enums"]["notification_channel"]
+          status: string
+          provider_name?: string
+          provider_message_id?: string | null
+          sanitized_error?: string | null
+          attempted_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string | null
+          job_id?: string
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          status?: string
+          provider_name?: string
+          provider_message_id?: string | null
+          sanitized_error?: string | null
+          attempted_at?: string
+        }
+        Relationships: []
+      }
+      device_tokens: {
+        Row: {
+          id: string
+          restaurant_id: string
+          user_id: string
+          platform: string
+          token: string
+          is_active: boolean
+          last_used_at: string
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          user_id: string
+          platform: string
+          token: string
+          is_active?: boolean
+          last_used_at?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          user_id?: string
+          platform?: string
+          token?: string
+          is_active?: boolean
+          last_used_at?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      communication_settings: {
+        Row: {
+          id: string
+          restaurant_id: string
+          enabled_channels: string[]
+          sender_display_name: string
+          default_language: string
+          max_retries: number
+          receipt_sharing_enabled: boolean
+          whatsapp_manual_share_enabled: boolean
+          sound_defaults: Json
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          restaurant_id: string
+          enabled_channels?: string[]
+          sender_display_name?: string
+          default_language?: string
+          max_retries?: number
+          receipt_sharing_enabled?: boolean
+          whatsapp_manual_share_enabled?: boolean
+          sound_defaults?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          restaurant_id?: string
+          enabled_channels?: string[]
+          sender_display_name?: string
+          default_language?: string
+          max_retries?: number
+          receipt_sharing_enabled?: boolean
+          whatsapp_manual_share_enabled?: boolean
+          sound_defaults?: Json
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       menu_categories: {
         Row: {
           created_at: string
@@ -4312,13 +4747,20 @@ export type Database = {
         Row: {
           acknowledged_at: string | null
           action_url: string | null
+          archived_at: string | null
           body: string
+          category: string
           channel: Database["public"]["Enums"]["notification_channel"]
           created_at: string
+          event_id: string | null
           id: string
+          idempotency_key: string | null
+          is_archived: boolean
           is_read: boolean
           metadata: NonNullable<Json>
           notification_type: string
+          priority: string
+          read_at: string | null
           recipient_user_id: string | null
           restaurant_id: string
           title: string
@@ -4327,13 +4769,20 @@ export type Database = {
         Insert: {
           acknowledged_at?: string | null
           action_url?: string | null
+          archived_at?: string | null
           body: string
+          category?: string
           channel?: Database["public"]["Enums"]["notification_channel"]
           created_at?: string
+          event_id?: string | null
           id?: string
+          idempotency_key?: string | null
+          is_archived?: boolean
           is_read?: boolean
           metadata?: NonNullable<Json>
           notification_type?: string
+          priority?: string
+          read_at?: string | null
           recipient_user_id?: string | null
           restaurant_id: string
           title: string
@@ -4341,13 +4790,20 @@ export type Database = {
         Update: {
           acknowledged_at?: string | null
           action_url?: string | null
+          archived_at?: string | null
           body?: string
+          category?: string
           channel?: Database["public"]["Enums"]["notification_channel"]
           created_at?: string
+          event_id?: string | null
           id?: string
+          idempotency_key?: string | null
+          is_archived?: boolean
           is_read?: boolean
           metadata?: NonNullable<Json>
           notification_type?: string
+          priority?: string
+          read_at?: string | null
           recipient_user_id?: string | null
           restaurant_id?: string
           title?: string
@@ -5463,9 +5919,12 @@ export type Database = {
           created_at: string
           endpoint: string
           id: string
+          is_active: boolean
+          last_seen_at: string
           p256dh: string
           restaurant_id: string
           updated_at: string
+          user_agent: string | null
           user_id: string
         }
         ComputedFields: never
@@ -5474,9 +5933,12 @@ export type Database = {
           created_at?: string
           endpoint: string
           id?: string
+          is_active?: boolean
+          last_seen_at?: string
           p256dh: string
           restaurant_id: string
           updated_at?: string
+          user_agent?: string | null
           user_id: string
         }
         Update: {
@@ -5484,9 +5946,12 @@ export type Database = {
           created_at?: string
           endpoint?: string
           id?: string
+          is_active?: boolean
+          last_seen_at?: string
           p256dh?: string
           restaurant_id?: string
           updated_at?: string
+          user_agent?: string | null
           user_id?: string
         }
         Relationships: [
@@ -8571,6 +9036,19 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      update_notification_read_state: {
+        Args: {
+          p_restaurant_id: string
+          p_notification_ids?: string[] | null
+          p_mark_all?: boolean
+          p_archive?: boolean
+        }
+        Returns: number
+      }
+      retry_notification_delivery_job: {
+        Args: { p_restaurant_id: string; p_job_id: string }
+        Returns: boolean
+      }
       upsert_restaurant_expense: {
         Args: {
           p_restaurant_id: string
@@ -9676,7 +10154,7 @@ export type Database = {
         | "WEEKEND_SPECIAL"
         | "CUSTOM"
       menu_spice_level: "NONE" | "MILD" | "MEDIUM" | "SPICY" | "EXTRA_SPICY"
-      notification_channel: "IN_APP" | "REALTIME" | "BROWSER_PUSH"
+      notification_channel: "IN_APP" | "REALTIME" | "BROWSER_PUSH" | "WEB_PUSH" | "EMAIL" | "DESKTOP" | "MOBILE_PUSH"
       order_source:
         | "CUSTOMER_QR"
         | "WAITER_MANUAL"

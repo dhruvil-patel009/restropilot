@@ -254,6 +254,9 @@ importers:
       '@restropilot/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@restropilot/notifications':
+        specifier: workspace:*
+        version: link:../../packages/notifications
       '@restropilot/permissions':
         specifier: workspace:*
         version: link:../../packages/permissions
@@ -638,7 +641,15 @@ importers:
         specifier: ^3.24.1
         version: 3.25.76
 
-  packages/notifications: {}
+  packages/notifications:
+    dependencies:
+      '@restropilot/types':
+        specifier: workspace:*
+        version: link:../types
+    devDependencies:
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.8)(jsdom@25.0.1(supports-color@7.2.0))(supports-color@7.2.0)
 
   packages/payment-qr: {}
 

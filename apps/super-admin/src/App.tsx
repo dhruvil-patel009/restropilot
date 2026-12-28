@@ -13,6 +13,7 @@ import {
 } from '@restropilot/auth';
 import {
   Activity,
+  BellRing,
   Building2,
   CreditCard,
   FileText,
@@ -45,6 +46,7 @@ import { RestaurantDetailsPage } from './pages/RestaurantDetailsPage';
 import { RestaurantDirectoryPage } from './pages/RestaurantDirectoryPage';
 import { SubscriptionPlansPage } from './pages/SubscriptionPlansPage';
 import { SubscriptionsPage } from './pages/SubscriptionsPage';
+import { SuperAdminNotificationsPage } from './pages/SuperAdminNotificationsPage';
 
 const NAV_ITEMS: NavItem[] = [
   { id: '/dashboard', label: 'Platform Overview', icon: <LayoutDashboard className="h-4 w-4" />, group: 'Platform Core' },
@@ -53,6 +55,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: '/invitations', label: 'Invitations', icon: <Mail className="h-4 w-4" />, group: 'Billing & Access' },
   { id: '/subscription-plans', label: 'Subscription Plans', icon: <Layers className="h-4 w-4" />, group: 'Billing & Access' },
   { id: '/subscriptions', label: 'Subscriptions', icon: <CreditCard className="h-4 w-4" />, group: 'Billing & Access' },
+  { id: '/notifications', label: 'Platform Alerts', icon: <BellRing className="h-4 w-4" />, group: 'Billing & Access' },
   { id: '/audit-logs', label: 'Audit Logs', icon: <FileText className="h-4 w-4" />, group: 'Billing & Access' },
   { id: '/health', label: 'System Health', icon: <Activity className="h-4 w-4" />, badge: 'Soon', group: 'Telemetry (Planned)' },
   { id: '/support', label: 'Support Center', icon: <Headphones className="h-4 w-4" />, badge: 'Soon', group: 'Telemetry (Planned)' },
@@ -188,6 +191,7 @@ export default function App() {
       <Route path="/subscription-plans" element={<ProtectedPlatformPage><SubscriptionPlansPage /></ProtectedPlatformPage>} />
       <Route path="/subscriptions" element={<ProtectedPlatformPage><SubscriptionsPage /></ProtectedPlatformPage>} />
       <Route path="/audit-logs" element={<ProtectedPlatformPage><AuditLogsPage /></ProtectedPlatformPage>} />
+      <Route path="/notifications" element={<ProtectedPlatformPage><SuperAdminNotificationsPage /></ProtectedPlatformPage>} />
       <Route
         path="/health"
         element={

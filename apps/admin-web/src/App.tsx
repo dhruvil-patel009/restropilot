@@ -159,6 +159,17 @@ import {
   ReportExportCenterPage,
   SmartBusinessInsightsPage,
 } from './pages/bi/ExportCenterInsightsSettingsPages';
+import { NotificationCommandCenterPage } from './pages/notifications/NotificationCommandCenterPage';
+import {
+  CommunicationAutomationStudioPage,
+  NotificationTemplatesPage,
+} from './pages/notifications/AutomationAndTemplatesPages';
+import {
+  CommunicationSettingsPage,
+  DeliveryMonitoringPage,
+  NotificationPreferencesPage,
+  ScheduledReportsPage,
+} from './pages/notifications/ScheduledDeliveryAndPrefsPages';
 import { useOrderMutations, useOrderStudioBundle } from './hooks/useOrderData';
 import { useSettingsBundle } from './hooks/useSettingsData';
 
@@ -180,6 +191,7 @@ const NAV_ITEMS: AdminNavItem[] = [
   { id: 'customers', label: 'Customers', icon: <Users className="h-4 w-4" />, requiredPermission: 'customer.read', group: 'Catalog & Guest Experience' },
   { id: 'reports', label: 'Billing Reports', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'billing.reports.read', group: 'Catalog & Guest Experience' },
   { id: 'bi-studio', label: 'BI & Analytics Studio', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'report.read', group: 'Command & Live Ops' },
+  { id: 'notifications', label: 'Notifications & Alerts', icon: <BellRing className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Command & Live Ops' },
   { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" />, requiredPermission: 'expense.manage', group: 'Command & Live Ops' },
   { id: 'settings', label: 'Business Studio', icon: <Settings className="h-4 w-4" />, requiredPermission: 'restaurant.update', group: 'Configuration' },
   { id: 'appearance', label: 'Orbit Appearance', icon: <Palette className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Configuration' },
@@ -617,6 +629,10 @@ function AdminDashboard() {
       }
       if (id === 'bi-studio') {
         navigate('/reports');
+        return;
+      }
+      if (id === 'notifications') {
+        navigate('/notifications');
         return;
       }
       if (id === 'expenses') {
@@ -1345,6 +1361,8 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
         navigate('/billing/reports');
       } else if (id === 'bi-studio') {
         navigate('/reports');
+      } else if (id === 'notifications') {
+        navigate('/notifications');
       } else if (id === 'expenses') {
         navigate('/reports/expenses');
       } else {
@@ -2404,6 +2422,86 @@ export default function App() {
           <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
             <AdminSubpageShell>
               <AnalyticsSettingsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/notifications"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER', 'WAITER', 'KITCHEN_STAFF']}>
+            <AdminSubpageShell>
+              <NotificationCommandCenterPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/notifications/automation"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <CommunicationAutomationStudioPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/notifications/templates"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <NotificationTemplatesPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/notifications/schedules"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <ScheduledReportsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/notifications/delivery"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER']}>
+            <AdminSubpageShell>
+              <DeliveryMonitoringPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/notifications/preferences"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER', 'WAITER', 'KITCHEN_STAFF']}>
+            <AdminSubpageShell>
+              <NotificationPreferencesPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/notifications/settings"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN']}>
+            <AdminSubpageShell>
+              <CommunicationSettingsPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/notifications/:category"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER', 'WAITER', 'KITCHEN_STAFF']}>
+            <AdminSubpageShell>
+              <NotificationCommandCenterPage />
             </AdminSubpageShell>
           </AuthorizedRoute>
         }

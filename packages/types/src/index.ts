@@ -581,3 +581,36 @@ export interface DashboardWidgetPreference {
   visible: boolean;
   order: number;
 }
+
+// --- Day 16: Notifications & Communication Automation Studio Contracts ---
+
+export type NotificationPriority = 'LOW' | 'NORMAL' | 'HIGH' | 'CRITICAL';
+export type NotificationCategory =
+  | 'ORDERS'
+  | 'KITCHEN'
+  | 'WAITER'
+  | 'BILLING'
+  | 'INVENTORY'
+  | 'STAFF'
+  | 'REPORTS'
+  | 'SUBSCRIPTION'
+  | 'SYSTEM';
+
+export type DeliveryJobStatus =
+  | 'PENDING'
+  | 'PROCESSING'
+  | 'PROVIDER_ACCEPTED'
+  | 'DELIVERED'
+  | 'FAILED'
+  | 'RETRY_SCHEDULED'
+  | 'CANCELLED'
+  | 'DEAD_LETTER';
+
+export type ExtendedNotificationChannel =
+  | 'IN_APP'
+  | 'REALTIME'
+  | 'BROWSER_PUSH'
+  | 'WEB_PUSH'
+  | 'EMAIL'
+  | 'DESKTOP'
+  | 'MOBILE_PUSH';
