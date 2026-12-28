@@ -170,6 +170,9 @@ import {
   NotificationPreferencesPage,
   ScheduledReportsPage,
 } from './pages/notifications/ScheduledDeliveryAndPrefsPages';
+import { useDesktopIntegration } from './hooks/useDesktopBridge';
+import { DesktopSettingsStudioPage } from './pages/desktop/DesktopSettingsStudioPage';
+import { CustomerBillDisplayPage } from './pages/desktop/CustomerBillDisplayPage';
 import { useOrderMutations, useOrderStudioBundle } from './hooks/useOrderData';
 import { useSettingsBundle } from './hooks/useSettingsData';
 
@@ -192,6 +195,7 @@ const NAV_ITEMS: AdminNavItem[] = [
   { id: 'reports', label: 'Billing Reports', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'billing.reports.read', group: 'Catalog & Guest Experience' },
   { id: 'bi-studio', label: 'BI & Analytics Studio', icon: <BarChart3 className="h-4 w-4" />, requiredPermission: 'report.read', group: 'Command & Live Ops' },
   { id: 'notifications', label: 'Notifications & Alerts', icon: <BellRing className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Command & Live Ops' },
+  { id: 'desktop', label: 'Desktop & Printers', icon: <QrCode className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Configuration' },
   { id: 'expenses', label: 'Expenses', icon: <Wallet className="h-4 w-4" />, requiredPermission: 'expense.manage', group: 'Command & Live Ops' },
   { id: 'settings', label: 'Business Studio', icon: <Settings className="h-4 w-4" />, requiredPermission: 'restaurant.update', group: 'Configuration' },
   { id: 'appearance', label: 'Orbit Appearance', icon: <Palette className="h-4 w-4" />, requiredPermission: 'restaurant.read', group: 'Configuration' },
@@ -633,6 +637,10 @@ function AdminDashboard() {
       }
       if (id === 'notifications') {
         navigate('/notifications');
+        return;
+      }
+      if (id === 'desktop') {
+        navigate('/desktop');
         return;
       }
       if (id === 'expenses') {
@@ -1363,6 +1371,8 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
         navigate('/reports');
       } else if (id === 'notifications') {
         navigate('/notifications');
+      } else if (id === 'desktop') {
+        navigate('/desktop');
       } else if (id === 'expenses') {
         navigate('/reports/expenses');
       } else {
@@ -1461,6 +1471,7 @@ function AdminSubpageShell({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  useDesktopIntegration();
   return (
     <BiFilterProvider>
       <Routes>
@@ -2503,6 +2514,24 @@ export default function App() {
             <AdminSubpageShell>
               <NotificationCommandCenterPage />
             </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/desktop"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER', 'WAITER', 'KITCHEN_STAFF']}>
+            <AdminSubpageShell>
+              <DesktopSettingsStudioPage />
+            </AdminSubpageShell>
+          </AuthorizedRoute>
+        }
+      />
+      <Route
+        path="/display/bill"
+        element={
+          <AuthorizedRoute allowedRoles={['RESTAURANT_ADMIN', 'MANAGER', 'CASHIER']}>
+            <CustomerBillDisplayPage />
           </AuthorizedRoute>
         }
       />

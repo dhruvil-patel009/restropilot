@@ -1,6 +1,29 @@
 {
   "name": "@restropilot/desktop",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Placeholder for the RestroPilot Windows Electron desktop application (planned for a later phase)."
+  "description": "RestroPilot Desktop — The Future of Restaurant Management (by Dhruvil Patel)",
+  "author": "Dhruvil Patel",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "tsc -p tsconfig.json && electron .",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "pack:dir": "pnpm build && electron-builder --win --dir",
+    "dist:win": "pnpm build && electron-builder --win nsis",
+    "dist:portable": "pnpm build && electron-builder --win portable",
+    "clean": "node -e \"require('fs').rmSync('dist-electron',{recursive:true,force:true});require('fs').rmSync('release',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  }
 }

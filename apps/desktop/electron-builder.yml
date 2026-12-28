@@ -1,0 +1,44 @@
+appId: com.dhruvilpatel.restropilot.desktop
+productName: RestroPilot Desktop
+copyright: Copyright © 2026 Dhruvil Patel
+directories:
+  output: release
+  buildResources: assets
+files:
+  - dist-electron/**/*
+  - package.json
+extraResources:
+  - from: ../admin-web/dist
+    to: renderer
+    filter:
+      - "**/*"
+  - from: assets
+    to: assets
+    filter:
+      - "**/*"
+asar: true
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: assets/icon.ico
+  artifactName: RestroPilot-${name}-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: RestroPilot Desktop
+  installerIcon: assets/icon.ico
+  uninstallerIcon: assets/icon.ico
+  artifactName: RestroPilot-Setup-${version}.exe
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+portable:
+  artifactName: RestroPilot-Portable-${version}.exe
+publish: null

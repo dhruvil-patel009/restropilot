@@ -3,6 +3,8 @@ packages:
   - 'packages/*'
 
 allowBuilds:
-  core-js: false
   es5-ext: true
   esbuild: true
+  electron: true
+  electron-winstaller: true
+  core-js: false

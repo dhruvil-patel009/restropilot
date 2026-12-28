@@ -4,6 +4,8 @@ node_modules/
 
 # Build & cache
 dist/
+dist-electron/
+release/
 build/
 .turbo/
 .vite/
