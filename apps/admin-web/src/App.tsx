@@ -140,6 +140,19 @@ import {
   CustomersBillingPage,
 } from './pages/billing/BillingCustomersReportsPage';
 import { BiFilterProvider } from './hooks/useAnalyticsData';
+import { HomePage } from './pages/public/HomePage';
+import {
+  AboutPage,
+  ChangelogPage,
+  ContactPage,
+  DemoPage,
+  DownloadsPage,
+  FeaturesPage,
+  HowItWorksPage,
+  PricingPage,
+  PrivacyPage,
+  TermsPage,
+} from './pages/public/PublicSubpages';
 import { ExecutiveDashboardPage } from './pages/bi/ExecutiveDashboardPage';
 import {
   GstAndCashRegisterPage,
@@ -1475,6 +1488,17 @@ export default function App() {
   return (
     <BiFilterProvider>
       <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/features" element={<FeaturesPage />} />
+      <Route path="/how-it-works" element={<HowItWorksPage />} />
+      <Route path="/downloads" element={<DownloadsPage />} />
+      <Route path="/pricing" element={<PricingPage />} />
+      <Route path="/demo" element={<DemoPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
+      <Route path="/changelog" element={<ChangelogPage />} />
       <Route
         path="/login"
         element={

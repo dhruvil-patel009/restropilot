@@ -10,7 +10,7 @@ RestroPilot is a modern multi-tenant restaurant management system featuring QR-b
 
 Designed for restaurants, cafés, fast-food shops and dining halls, RestroPilot connects the entire dining experience through a single restaurant-scoped backend.
 
-> **Project status:** **Day 18 Android Mobile Application, Native Notifications & APK Build Active** (`RestroPilot` Android v1.0.0 Expo + React Native app, Orbit Dark & Ivory Luxe mobile UI, chunked `expo-secure-store`, role-based workspaces for Owner/Manager/Waiter/Kitchen/Cashier/Inventory, Direct UPI QR, PDF/WhatsApp receipts, Camera QR Scanner, Expo Notifications, and Gradle APK build) atop Day 1–17 foundations. See [docs/MOBILE_APPLICATION.md](docs/MOBILE_APPLICATION.md), [docs/DESKTOP_APPLICATION.md](docs/DESKTOP_APPLICATION.md), [docs/NOTIFICATIONS_AND_AUTOMATION.md](docs/NOTIFICATIONS_AND_AUTOMATION.md), [docs/BUSINESS_INTELLIGENCE.md](docs/BUSINESS_INTELLIGENCE.md), and [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md).
+> **Project status:** **Day 19 Orbit Launch Public Website & V1.0.0 Release Candidate Active** (Public product website on `/` + `/features`, `/how-it-works`, `/downloads`, `/pricing`, `/demo`, `/about`, `/contact`, `/privacy`, `/terms`, `/changelog`, SEO `robots.txt`/`sitemap.xml`/JSON-LD, isolated dev/staging/prod env templates, Orbit OS 2.0 split-screen auth, Windows `.exe` builds, and Android `.apk` build) atop Day 1–18 foundations. See [CHANGELOG.md](CHANGELOG.md), [docs/PRODUCTION_READINESS_AND_DEPLOYMENT.md](docs/PRODUCTION_READINESS_AND_DEPLOYMENT.md), [docs/MOBILE_APPLICATION.md](docs/MOBILE_APPLICATION.md), and [docs/DESKTOP_APPLICATION.md](docs/DESKTOP_APPLICATION.md).
 
 ## Contents
 

@@ -1,0 +1,27 @@
+User-agent: *
+Allow: /
+Allow: /features
+Allow: /how-it-works
+Allow: /downloads
+Allow: /pricing
+Allow: /demo
+Allow: /about
+Allow: /contact
+Allow: /privacy
+Allow: /terms
+Allow: /changelog
+Disallow: /dashboard
+Disallow: /orders
+Disallow: /kitchen
+Disallow: /billing
+Disallow: /inventory
+Disallow: /staff
+Disallow: /reports
+Disallow: /notifications
+Disallow: /settings
+Disallow: /desktop
+Disallow: /display
+Disallow: /onboarding
+Disallow: /select-workspace
+
+Sitemap: https://restropilot.in/sitemap.xml
