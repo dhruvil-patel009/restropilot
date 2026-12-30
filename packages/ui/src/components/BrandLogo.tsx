@@ -21,49 +21,17 @@ export function BrandLogo({
     <div className={cn('inline-flex items-center gap-2.5 select-none', className)}>
       <div
         className={cn(
-          'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-subtle transition-transform duration-200',
+          'relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border shadow-subtle transition-transform duration-200',
           inverted
-            ? 'border-white/15 bg-gradient-to-br from-primary/35 via-sidebar-muted to-sidebar text-white'
-            : 'border-primary/25 bg-gradient-to-br from-primary/15 via-card to-secondary text-primary'
+            ? 'border-white/15 bg-[#071B36]'
+            : 'border-primary/25 bg-[#071B36]'
         )}
       >
-        <svg
-          viewBox="0 0 32 32"
-          className="h-5 w-5"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          {/* Orbit arc */}
-          <ellipse
-            cx="16"
-            cy="16.5"
-            rx="12.5"
-            ry="8.2"
-            transform="rotate(-18 16 16.5)"
-            stroke="currentColor"
-            strokeOpacity="0.45"
-            strokeWidth="1.5"
-            strokeDasharray="3 2.5"
-          />
-          {/* Serving cloche dome */}
-          <path
-            d="M7 20C7 14.477 11.03 10 16 10C20.97 10 25 14.477 25 20"
-            stroke="currentColor"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-          />
-          <circle cx="16" cy="7.5" r="1.7" fill="currentColor" />
-          {/* Orbit satellite ember dot */}
-          <circle cx="25.5" cy="11.5" r="2.1" fill="hsl(var(--orbit-ember))" />
-          {/* Platter line */}
-          <path
-            d="M5 23H27"
-            stroke="currentColor"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-          />
-        </svg>
+        <img
+          src="/brand/head.png"
+          alt="RestroPilot"
+          className="h-7 w-7 object-contain"
+        />
       </div>
 
       {!compact ? (

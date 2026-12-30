@@ -5,7 +5,7 @@ export type MobileLocale = 'en' | 'hi' | 'gu';
 const DICTIONARY: Record<MobileLocale, Record<string, string>> = {
   en: {
     appName: 'RestroPilot',
-    tagline: 'The Future of Restaurant Management',
+    tagline: 'One Platform. Complete Control.',
     credit: 'A Product by Dhruvil Patel',
     signIn: 'Sign In',
     email: 'Work Email',

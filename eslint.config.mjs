@@ -12,6 +12,7 @@ export function createConfig({ react = false } = {}) {
         'dist/**',
         'dist-electron/**',
         'release/**',
+        'public/**',
         'build/**',
         'node_modules/**',
         '.turbo/**',

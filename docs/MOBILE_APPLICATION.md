@@ -11,7 +11,7 @@
 
 ## 1. Architecture Overview
 
-RestroPilot Mobile (`apps/mobile`) is a native React Native + Expo Router (Expo SDK 52) application using the **Orbit OS** design system (`Orbit Dark` and `Ivory Luxe`) and connecting directly to the same trusted Supabase backend as the Web and Windows Desktop applications.
+RestroPilot Mobile (`apps/mobile`) is a native React Native + Expo Router (Expo SDK 58) application using the **Orbit OS** design system (`Orbit Dark` and `Ivory Luxe`) and connecting directly to the same trusted Supabase backend as the Web and Windows Desktop applications.
 
 - **Shared Workspace Packages Reused:**
   - `@restropilot/types` (`Database`, `UserRole`)

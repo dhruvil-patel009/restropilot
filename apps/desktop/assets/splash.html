@@ -8,7 +8,7 @@
       * { box-sizing: border-box; margin: 0; padding: 0; }
       body {
         font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        background: radial-gradient(circle at top right, #1b1642 0%, #090e1a 62%);
+        background: radial-gradient(circle at top right, #0f2c56 0%, #071b36 68%);
         color: #f8fafc;
         height: 100vh;
         display: flex;
@@ -16,63 +16,73 @@
         align-items: center;
         justify-content: center;
         user-select: none;
-        border: 1px solid rgba(139, 92, 246, 0.25);
+        border: 1px solid rgba(255, 197, 9, 0.25);
         border-radius: 16px;
         overflow: hidden;
       }
-      .logo-wrap {
-        width: 72px;
-        height: 72px;
-        border-radius: 18px;
-        background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(21, 29, 48, 0.95));
-        border: 1px solid rgba(139, 92, 246, 0.45);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 18px;
+      .chef-logo {
+        width: 96px;
+        height: 96px;
+        object-fit: contain;
+        margin-bottom: 12px;
+        animation: rpReveal 520ms cubic-bezier(0.2, 0, 0, 1) forwards;
       }
-      h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-      .tagline { font-size: 13px; color: #ff7849; font-weight: 600; margin-top: 4px; }
-      .creator { font-size: 11px; color: #94a3b8; margin-top: 10px; }
+      .wordmark {
+        width: 196px;
+        height: auto;
+        object-fit: contain;
+        margin-bottom: 8px;
+      }
+      .slogan-img {
+        width: 210px;
+        height: auto;
+        object-fit: contain;
+        margin-bottom: 6px;
+      }
+      .gold-rule {
+        width: 160px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #ffc509, transparent);
+        margin: 8px 0 10px 0;
+      }
+      .creator { font-size: 11px; color: #cbd5e1; }
       .status-bar {
-        margin-top: 24px;
-        width: 220px;
+        margin-top: 18px;
+        width: 210px;
         height: 4px;
-        background: #151d30;
+        background: rgba(255, 255, 255, 0.12);
         border-radius: 999px;
         overflow: hidden;
       }
       .status-fill {
         width: 45%;
         height: 100%;
-        background: linear-gradient(90deg, #8b5cf6, #ff7849);
+        background: linear-gradient(90deg, #ffc509, #ff7849);
         border-radius: 999px;
         animation: slide 1.2s ease-in-out infinite;
       }
-      .status-text { font-size: 11px; color: #94a3b8; margin-top: 10px; }
+      .status-text { font-size: 11px; color: #94a3b8; margin-top: 8px; }
+      @keyframes rpReveal {
+        from { opacity: 0; transform: scale(0.92); }
+        to { opacity: 1; transform: scale(1); }
+      }
       @keyframes slide {
         0% { transform: translateX(-100%); }
         100% { transform: translateX(260%); }
       }
       @media (prefers-reduced-motion: reduce) {
+        .chef-logo { animation: none; }
         .status-fill { animation: none; width: 70%; }
       }
     </style>
   </head>
   <body>
-    <div class="logo-wrap">
-      <svg viewBox="0 0 32 32" width="40" height="40" fill="none">
-        <ellipse cx="16" cy="16.5" rx="12.5" ry="8.2" transform="rotate(-18 16 16.5)" stroke="#8B5CF6" stroke-width="1.6" stroke-dasharray="3 2.5" />
-        <path d="M7 20C7 14.477 11.03 10 16 10C20.97 10 25 14.477 25 20" stroke="#F8FAFC" stroke-width="2.1" stroke-linecap="round" />
-        <circle cx="16" cy="7.5" r="1.7" fill="#8B5CF6" />
-        <circle cx="25.5" cy="11.5" r="2.2" fill="#FF7849" />
-        <path d="M5 20.5H27" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round" />
-      </svg>
-    </div>
-    <h1>RestroPilot Desktop</h1>
-    <p class="tagline">The Future of Restaurant Management</p>
+    <img src="brand/chef.png" alt="RestroPilot" class="chef-logo" />
+    <img src="brand/name.png" alt="RestroPilot" class="wordmark" />
+    <img src="brand/tag.png" alt="One Platform. Complete Control." class="slogan-img" />
+    <div class="gold-rule"></div>
     <p class="creator">A Product by Dhruvil Patel · v1.0.0</p>
     <div class="status-bar"><div class="status-fill"></div></div>
-    <p class="status-text" id="status-text">Initializing Orbit OS Desktop...</p>
+    <p class="status-text" id="status-text">Initializing RestroPilot Desktop...</p>
   </body>
 </html>

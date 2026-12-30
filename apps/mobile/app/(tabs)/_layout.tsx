@@ -38,7 +38,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => <Ionicons name="grid" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="grid" size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
@@ -47,7 +47,7 @@ export default function TabsLayout() {
           title: 'Service',
           href: canWaiter ? undefined : null,
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="restaurant" size={size} color={color} />
+            <Ionicons name="restaurant" size={size} color={String(color)} />
           ),
         }}
       />
@@ -56,7 +56,7 @@ export default function TabsLayout() {
         options={{
           title: 'Kitchen',
           href: canKitchen ? undefined : null,
-          tabBarIcon: ({ color, size }) => <Ionicons name="flame" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="flame" size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
@@ -64,14 +64,14 @@ export default function TabsLayout() {
         options={{
           title: 'Billing',
           href: canPos ? undefined : null,
-          tabBarIcon: ({ color, size }) => <Ionicons name="card" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="card" size={size} color={String(color)} />,
         }}
       />
       <Tabs.Screen
         name="more"
         options={{
           title: t('settings'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="apps" size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Ionicons name="apps" size={size} color={String(color)} />,
         }}
       />
     </Tabs>

@@ -1,0 +1,12 @@
+#rp-intro{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;justify-items:center;background:radial-gradient(ellipse at 50% 42%,#103e76,#071b36 60%);animation:rpExit .28s 1.89s both;pointer-events:none;overflow:hidden}
+#rp-intro img{display:block;height:auto;max-width:none}
+#rp-intro>div{width:min(76vw,54vh,410px);display:grid;justify-items:center}
+#rp-intro .chef{width:78%;animation:rpChef .75s cubic-bezier(.2,.7,.24,1) both}
+#rp-intro .name{width:100%;margin-top:4%;animation:rpLift .46s .44s both}
+#rp-intro .tag{width:93%;margin-top:3%;animation:rpLift .4s .79s both}
+#rp-intro b{height:3px;border-radius:4px;width:32%;background:#ffc509;margin-top:8%;animation:rpLine 1.35s .25s both}
+@keyframes rpChef{0%{opacity:0;transform:translateY(16%) scale(.72)}70%{opacity:1;transform:translateY(-1%) scale(1.035)}100%{opacity:1;transform:none}}
+@keyframes rpLift{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rpLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rpExit{from{opacity:1}to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#rp-intro,#rp-intro *{animation:none!important}#rp-intro{display:none}}

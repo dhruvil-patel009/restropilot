@@ -36,12 +36,12 @@ if (env.ANDROID_HOME) {
 const appBuildGradlePath = path.join(androidDir, 'app', 'build.gradle');
 if (fs.existsSync(appBuildGradlePath)) {
   const originalGradle = fs.readFileSync(appBuildGradlePath, 'utf8');
-  const legacyHermes =
-    'hermesCommand = new File(["node", "--print", "require.resolve(\'react-native/package.json\')"].execute(null, rootDir).text.trim()).getParentFile().getAbsolutePath() + "/sdks/hermesc/%OS-BIN%/hermesc"';
-  const relativeHermes =
-    'hermesCommand = new File(projectRoot).toPath().relativize(new File(["node", "--print", "require.resolve(\'react-native/package.json\')"].execute(null, rootDir).text.trim()).getParentFile().toPath()).toString() + File.separator + "sdks" + File.separator + "hermesc" + File.separator + "%OS-BIN%" + File.separator + "hermesc"';
-  if (originalGradle.includes(legacyHermes)) {
-    fs.writeFileSync(appBuildGradlePath, originalGradle.replace(legacyHermes, relativeHermes));
+  const legacyHermesSdk58 =
+    'hermesCommand = new File(["node", "--print", "require.resolve(\'hermes-compiler/package.json\', { paths: [require.resolve(\'react-native/package.json\')] })"].execute(null, rootDir).text.trim()).getParentFile().getAbsolutePath() + "/hermesc/%OS-BIN%/hermesc"';
+  const relativeHermesSdk58 =
+    'hermesCommand = new File(projectRoot).toPath().relativize(new File(["node", "--print", "require.resolve(\'hermes-compiler/package.json\', { paths: [require.resolve(\'react-native/package.json\')] })"].execute(null, rootDir).text.trim()).getParentFile().toPath()).toString() + File.separator + "hermesc" + File.separator + "%OS-BIN%" + File.separator + "hermesc"';
+  if (originalGradle.includes(legacyHermesSdk58)) {
+    fs.writeFileSync(appBuildGradlePath, originalGradle.replace(legacyHermesSdk58, relativeHermesSdk58));
   }
   const currentGradle = fs.readFileSync(appBuildGradlePath, 'utf8');
   let patchedGradle = currentGradle;
@@ -67,7 +67,7 @@ if (fs.existsSync(rootBuildGradlePath)) {
     fs.writeFileSync(
       rootBuildGradlePath,
       rootGradle +
-        `\nsubprojects { sub ->\n  sub.plugins.withId("com.android.library") {\n    sub.android.externalNativeBuild.cmake.buildStagingDirectory = new File(System.getProperty("user.home"), ".gradle/rp-cxx/\${sub.name}")\n  }\n}\n`
+        `\nsubprojects { sub ->\n  sub.plugins.withId("com.android.library") {\n    sub.android.externalNativeBuild.cmake.buildStagingDirectory = new File("C:/x/" + Math.abs(sub.name.hashCode() % 99999))\n    if (sub.name == "react-native-worklets" || sub.name == "react-native-reanimated") {\n      sub.android.defaultConfig.externalNativeBuild.cmake.arguments "-DCMAKE_OBJECT_PATH_MAX=96"\n    }\n    if (sub.name == "react-native-reanimated") {\n      sub.android.defaultConfig.externalNativeBuild.cmake.arguments "-DREACT_NATIVE_DIR=C:/x/rn"\n    }\n    if (sub.name == "expo-modules-core") {\n      sub.android.defaultConfig.externalNativeBuild.cmake.cppFlags "-include", "C:/x/worklets_target.h"\n    }\n  }\n}\n`
     );
   }
 }

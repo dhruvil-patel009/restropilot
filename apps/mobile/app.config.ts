@@ -12,11 +12,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     scheme: 'restropilot',
     userInterfaceStyle: 'automatic',
     icon: './assets/icon.png',
-    splash: {
-      image: './assets/splash-icon.png',
-      resizeMode: 'contain',
-      backgroundColor: '#090E1A',
-    },
     ios: {
       supportsTablet: true,
       bundleIdentifier: 'com.restropilot.app',
@@ -26,7 +21,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       versionCode: 1,
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#090E1A',
+        backgroundColor: '#071B36',
       },
       permissions: [
         'android.permission.INTERNET',
@@ -43,6 +38,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     plugins: [
       'expo-router',
+      'expo-asset',
       'expo-secure-store',
       [
         'expo-notifications',
@@ -70,7 +66,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           image: './assets/splash-icon.png',
           imageWidth: 180,
           resizeMode: 'contain',
-          backgroundColor: '#090E1A',
+          backgroundColor: '#071B36',
         },
       ],
     ],
