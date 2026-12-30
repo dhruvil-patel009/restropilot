@@ -40,3 +40,10 @@ yarn-debug.log*
 # Supabase local
 supabase/.branches/
 supabase/.temp/
+
+
+
+# ==========================================
+# Voroa Deployment - Customer Web Only
+# ==========================================
+!/apps/customer-web/dist/

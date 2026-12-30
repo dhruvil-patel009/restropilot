@@ -1,0 +1,16 @@
+{
+  "name": "RestroPilot Digital Menu",
+  "short_name": "RestroPilot",
+  "description": "Scan your table QR code to explore live restaurant menus in English, Hindi, and Gujarati.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#082C24",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
