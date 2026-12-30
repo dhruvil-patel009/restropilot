@@ -494,5 +494,22 @@
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
+  },
+
+  // Edge Functions validate user sessions inside the function (`adminClient.auth.getUser`)
+  // or verify scoped opaque/session tokens, supporting ES256 JWTs and `sb_publishable_` keys.
+  "functions": {
+    "accept-invitation": { "verify_jwt": false },
+    "customer-ordering": { "verify_jwt": false },
+    "food-ready-display": { "verify_jwt": false },
+    "manage-restaurant-status": { "verify_jwt": false },
+    "manage-staff-invitation": { "verify_jwt": false },
+    "manage-subscription": { "verify_jwt": false },
+    "platform-dashboard": { "verify_jwt": false },
+    "public-menu": { "verify_jwt": false },
+    "public-receipt": { "verify_jwt": false },
+    "register-restaurant": { "verify_jwt": false },
+    "resend-invitation": { "verify_jwt": false },
+    "resolve-qr-token": { "verify_jwt": false }
   }
 }

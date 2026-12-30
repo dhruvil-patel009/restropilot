@@ -30,6 +30,7 @@ export const rawSupabaseEnvSchema = z.object({
   VITE_SUPABASE_PUBLISHABLE_KEY: z.string().trim().optional(),
   VITE_SUPABASE_ANON_KEY: z.string().trim().optional(),
   VITE_CUSTOMER_APP_URL: z.string().trim().optional(),
+  VITE_ADMIN_APP_URL: z.string().trim().optional(),
   VITE_APP_ENV: z.enum(['development', 'staging', 'production', 'test']).optional(),
 });
 
@@ -188,4 +189,50 @@ export function buildPublicTableQrUrl(
     throw new Error(resolution.error ?? 'Customer QR base URL is not configured.');
   }
   return `${resolution.baseUrl}/q/${encodeURIComponent(token)}`;
+}
+
+/**
+ * Resolves the Restaurant Admin Web `/accept-invitation` URL for platform-generated
+ * owner invitations without hardcoding localhost in production deployments.
+ */
+export function resolveAdminInvitationRedirectUrl(
+  env: Record<string, string | undefined>,
+  currentOrigin?: string
+): string | undefined {
+  const parsed = rawSupabaseEnvSchema.safeParse(env);
+  const appEnv = parsed.success ? (parsed.data.VITE_APP_ENV ?? 'development') : 'development';
+  const configured = parsed.success
+    ? (parsed.data.VITE_ADMIN_APP_URL ?? '').trim().replace(/\/+$/, '')
+    : '';
+
+  if (configured) {
+    try {
+      const parsedUrl = new URL(configured);
+      const validProd =
+        appEnv !== 'production' ||
+        (parsedUrl.protocol === 'https:' && !isLocalhostHostname(configured));
+      if (validProd) {
+        return `${configured}/accept-invitation`;
+      }
+    } catch {
+      // Ignore malformed env value and fall through to origin inference
+    }
+  }
+
+  const normalizedOrigin = (currentOrigin ?? '').trim().replace(/\/+$/, '');
+  if (!normalizedOrigin) return undefined;
+
+  try {
+    const parsedOrigin = new URL(normalizedOrigin);
+    if (parsedOrigin.hostname === 'restropilot-superadmin.vercel.app') {
+      return 'https://restropilot-admin.vercel.app/accept-invitation';
+    }
+    if (isLocalhostHostname(normalizedOrigin)) {
+      return `http://${parsedOrigin.hostname}:${APP_PORTS.adminWeb}/accept-invitation`;
+    }
+  } catch {
+    return undefined;
+  }
+
+  return undefined;
 }

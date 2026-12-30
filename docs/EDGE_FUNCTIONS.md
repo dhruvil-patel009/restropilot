@@ -14,16 +14,18 @@
 Set Edge Function secrets (never expose `SUPABASE_SERVICE_ROLE_KEY` to frontend apps):
 
 ```powershell
-pnpm exec supabase secrets set ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3004 ADMIN_WEB_URL=http://localhost:3000
+pnpm exec supabase secrets set ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3004,https://restropilot-admin.vercel.app,https://restropilot-customer.vercel.app,https://restropilot-waiter.vercel.app,https://restropilot-kitchen.vercel.app,https://restropilot-superadmin.vercel.app ADMIN_WEB_URL=https://restropilot-admin.vercel.app
 ```
 
-Deploy functions when explicitly approved:
+Ensure Supabase Auth URL Configuration includes `https://restropilot-admin.vercel.app/accept-invitation` so restaurant owner invitation emails redirect to the deployed Admin portal.
+
+Deploy functions when explicitly approved (`supabase/config.jsonc` sets `verify_jwt: false` because functions validate ES256 sessions or scoped tokens internally):
 
 ```powershell
-pnpm exec supabase functions deploy register-restaurant
-pnpm exec supabase functions deploy resend-invitation
-pnpm exec supabase functions deploy accept-invitation
-pnpm exec supabase functions deploy manage-restaurant-status
-pnpm exec supabase functions deploy manage-subscription
-pnpm exec supabase functions deploy platform-dashboard
+pnpm exec supabase functions deploy register-restaurant --no-verify-jwt
+pnpm exec supabase functions deploy resend-invitation --no-verify-jwt
+pnpm exec supabase functions deploy accept-invitation --no-verify-jwt
+pnpm exec supabase functions deploy manage-restaurant-status --no-verify-jwt
+pnpm exec supabase functions deploy manage-subscription --no-verify-jwt
+pnpm exec supabase functions deploy platform-dashboard --no-verify-jwt
 ```

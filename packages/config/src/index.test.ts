@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildPublicTableQrUrl,
   getSupabaseEnv,
+  resolveAdminInvitationRedirectUrl,
   resolveCustomerAppBaseUrl,
 } from './index';
 
@@ -64,5 +65,35 @@ describe('@restropilot/config environment validation', () => {
       VITE_CUSTOMER_APP_URL: 'https://menu.restropilot.app/',
     });
     expect(prodValid).toBe('https://menu.restropilot.app/q/AbCdEfGhIjKlMnOpQrStUvWxYz123456');
+  });
+
+  it('resolves admin invitation redirect URLs for Vercel, localhost, and VITE_ADMIN_APP_URL', () => {
+    expect(
+      resolveAdminInvitationRedirectUrl({}, 'https://restropilot-superadmin.vercel.app')
+    ).toBe('https://restropilot-admin.vercel.app/accept-invitation');
+
+    expect(resolveAdminInvitationRedirectUrl({}, 'http://localhost:3004')).toBe(
+      'http://localhost:3000/accept-invitation'
+    );
+
+    expect(
+      resolveAdminInvitationRedirectUrl(
+        {
+          VITE_APP_ENV: 'production',
+          VITE_ADMIN_APP_URL: 'https://admin.custom.app/',
+        },
+        'https://restropilot-superadmin.vercel.app'
+      )
+    ).toBe('https://admin.custom.app/accept-invitation');
+
+    expect(
+      resolveAdminInvitationRedirectUrl(
+        {
+          VITE_APP_ENV: 'production',
+          VITE_ADMIN_APP_URL: 'http://localhost:3000',
+        },
+        'https://restropilot-superadmin.vercel.app'
+      )
+    ).toBe('https://restropilot-admin.vercel.app/accept-invitation');
   });
 });

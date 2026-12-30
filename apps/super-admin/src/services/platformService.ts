@@ -1,5 +1,5 @@
 import { createRestroPilotSupabaseClient } from '@restropilot/api-client';
-import { getSupabaseEnv } from '@restropilot/config';
+import { getSupabaseEnv, resolveAdminInvitationRedirectUrl } from '@restropilot/config';
 import type {
   PlatformDashboardMetrics,
   Restaurant,
@@ -33,22 +33,42 @@ async function invokeEdgeFunction<T>(
     throw new Error('Authentication session required');
   }
 
-  const res = await fetch(`${env.url}/functions/v1/${functionName}`, {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: env.publishableKey,
-      Authorization: `Bearer ${accessToken}`,
-      'x-request-id': crypto.randomUUID(),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-
-  const json = (await res.json()) as T & { error?: string };
-  if (!res.ok) {
-    throw new Error(json.error ?? `Edge Function ${functionName} failed (${res.status})`);
+  let res: Response;
+  try {
+    res = await fetch(`${env.url}/functions/v1/${functionName}`, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: env.publishableKey,
+        Authorization: `Bearer ${accessToken}`,
+        'x-request-id': crypto.randomUUID(),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (networkError) {
+    const reason = networkError instanceof Error ? networkError.message : 'Network request failed';
+    throw new Error(
+      `Unable to reach Edge Function ${functionName} (${reason}). Verify CORS and network connectivity.`
+    );
   }
-  return json;
+
+  let parsed: (T & { error?: string; message?: string }) | null = null;
+  try {
+    const rawText = await res.text();
+    parsed = rawText ? (JSON.parse(rawText) as T & { error?: string; message?: string }) : null;
+  } catch {
+    parsed = null;
+  }
+
+  if (!res.ok) {
+    throw new Error(
+      parsed?.error ?? parsed?.message ?? `Edge Function ${functionName} failed (${res.status})`
+    );
+  }
+  if (!parsed) {
+    throw new Error(`Edge Function ${functionName} returned an empty response.`);
+  }
+  return parsed;
 }
 
 export interface DirectoryRestaurantRow {
@@ -300,22 +320,35 @@ export async function fetchPlatformAuditLogs() {
   return data ?? [];
 }
 
+function getInvitationRedirectUrl(): string | undefined {
+  const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
+  return resolveAdminInvitationRedirectUrl(import.meta.env, origin);
+}
+
 export async function registerRestaurant(input: RegisterRestaurantInput) {
+  const invitationRedirectUrl = getInvitationRedirectUrl();
   return invokeEdgeFunction<{
     restaurantId: string;
     subscriptionId: string;
     invitationId: string;
     deliveryStatus: string;
     deliveryError: string | null;
-  }>('register-restaurant', 'POST', input);
+  }>('register-restaurant', 'POST', {
+    ...input,
+    ...(invitationRedirectUrl ? { invitationRedirectUrl } : {}),
+  });
 }
 
 export async function resendInvitation(invitationId: string) {
+  const invitationRedirectUrl = getInvitationRedirectUrl();
   return invokeEdgeFunction<{
     invitationId: string;
     deliveryStatus: string;
     deliveryError: string | null;
-  }>('resend-invitation', 'POST', { invitationId });
+  }>('resend-invitation', 'POST', {
+    invitationId,
+    ...(invitationRedirectUrl ? { invitationRedirectUrl } : {}),
+  });
 }
 
 export async function manageRestaurantStatus(
