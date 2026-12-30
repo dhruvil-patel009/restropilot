@@ -19,7 +19,8 @@ export function useOrderStudioBundle() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const { activeRestaurantId } = useTenant();
-  const supabaseEnv = getSupabaseEnv(import.meta.env);
+  const supabaseEnv = React.useMemo(() => getSupabaseEnv(import.meta.env), []);
+  const channelInstanceId = React.useId();
 
   const queryKey = React.useMemo(
     () => ['order-studio', user?.id ?? 'anon', activeRestaurantId ?? 'none'],
@@ -95,7 +96,7 @@ export function useOrderStudioBundle() {
     };
 
     const channel = client
-      .channel(`order-studio-${activeRestaurantId}`)
+      .channel(`order-studio-${activeRestaurantId}-${channelInstanceId}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'orders', filter: `restaurant_id=eq.${activeRestaurantId}` },

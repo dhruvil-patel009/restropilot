@@ -104,11 +104,11 @@ export function DietaryFilterSheet({
             id="customer-menu-sort"
             value={sortOrder}
             onChange={(e) => onChangeSortOrder(e.target.value as MenuSortOrder)}
-            className="h-11 w-full rounded-xl border bg-background px-3 text-sm font-medium"
+            className="h-11 w-full cursor-pointer rounded-xl border bg-card px-3 text-sm font-medium text-foreground shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <option value="default">{t.sortDefault}</option>
-            <option value="price_asc">{t.sortPriceAsc}</option>
-            <option value="price_desc">{t.sortPriceDesc}</option>
+            <option value="default" className="bg-card text-foreground">{t.sortDefault}</option>
+            <option value="price_asc" className="bg-card text-foreground">{t.sortPriceAsc}</option>
+            <option value="price_desc" className="bg-card text-foreground">{t.sortPriceDesc}</option>
           </select>
         </div>
 

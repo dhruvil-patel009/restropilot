@@ -488,7 +488,7 @@ export function CustomerMenuHome({
                   className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/20 px-3 text-xs font-bold text-white backdrop-blur-sm hover:bg-white/30"
                 >
                   <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Orders{trackedOrdersCount > 0 ? ` (${trackedOrdersCount})` : ''}</span>
+                  <span>{t.myOrdersTitle}{trackedOrdersCount > 0 ? ` (${trackedOrdersCount})` : ''}</span>
                 </button>
               ) : null}
               {restaurant.supportedLanguages.length > 1 ? (
@@ -496,10 +496,10 @@ export function CustomerMenuHome({
                   type="button"
                   onClick={onOpenLanguageModal}
                   aria-label={t.languageLabel}
-                  className="inline-flex h-9 items-center gap-1 rounded-full bg-white/15 px-3 text-xs font-semibold text-white backdrop-blur-sm hover:bg-white/25"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/25 bg-black/35 px-3 text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-colors hover:bg-black/50"
                 >
-                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="uppercase">{language}</span>
+                  <Globe className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                  <span>{t.languageName}</span>
                 </button>
               ) : null}
               <button

@@ -11,9 +11,11 @@ export function getCorsHeaders(req: Request): Record<string, string> {
     .split(/[\s,]+/)
     .map((o) => o.trim())
     .filter(Boolean);
-  const allowlist = envOrigins.length > 0 ? envOrigins : DEFAULT_ALLOWED_ORIGINS;
+  const allowlist = Array.from(new Set([...DEFAULT_ALLOWED_ORIGINS, ...envOrigins]));
   const origin = req.headers.get('origin') ?? '';
-  const allowedOrigin = allowlist.includes(origin) ? origin : allowlist[0]!;
+  const isLocalDevOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+  const allowedOrigin =
+    allowlist.includes(origin) || isLocalDevOrigin ? origin : allowlist[0]!;
 
   return {
     'Access-Control-Allow-Origin': allowedOrigin,

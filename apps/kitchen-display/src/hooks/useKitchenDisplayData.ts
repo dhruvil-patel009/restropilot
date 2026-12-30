@@ -27,7 +27,8 @@ export function useKitchenDisplayBundle() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const { activeRestaurantId } = useTenant();
-  const supabaseEnv = getSupabaseEnv(import.meta.env);
+  const supabaseEnv = React.useMemo(() => getSupabaseEnv(import.meta.env), []);
+  const channelInstanceId = React.useId();
   const [realtimeState, setRealtimeState] = React.useState<KitchenDisplayRealtimeState>(
     supabaseEnv.isConfigured ? 'RECONNECTING' : 'POLLING'
   );
@@ -108,7 +109,7 @@ export function useKitchenDisplayBundle() {
     };
 
     const channel = client
-      .channel(`kds-terminal-${activeRestaurantId}`)
+      .channel(`kds-terminal-${activeRestaurantId}-${channelInstanceId}`)
       .on(
         'postgres_changes',
         {
@@ -176,7 +177,7 @@ export function useKitchenDisplayMutations() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const { activeRestaurantId } = useTenant();
-  const supabaseEnv = getSupabaseEnv(import.meta.env);
+  const supabaseEnv = React.useMemo(() => getSupabaseEnv(import.meta.env), []);
 
   const requireClient = () => {
     const client = createRestroPilotSupabaseClient(supabaseEnv);

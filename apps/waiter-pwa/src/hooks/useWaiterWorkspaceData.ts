@@ -139,7 +139,7 @@ async function fetchWaiterOperationsBundle(
       .from('notifications')
       .select('id, title, body, notification_type, created_at, is_read')
       .eq('restaurant_id', restaurantId)
-      .or(`user_id.is.null,user_id.eq.${userId}`)
+      .or(`recipient_user_id.is.null,recipient_user_id.eq.${userId}`)
       .order('created_at', { ascending: false })
       .limit(35),
   ]);
@@ -310,7 +310,8 @@ export function useWaiterWorkspaceData(soundChimeEnabled: boolean) {
   const qc = useQueryClient();
   const { user } = useAuth();
   const { activeRestaurantId } = useTenant();
-  const supabaseEnv = getSupabaseEnv(import.meta.env);
+  const supabaseEnv = React.useMemo(() => getSupabaseEnv(import.meta.env), []);
+  const channelInstanceId = React.useId();
 
   const [realtimeState, setRealtimeState] = React.useState<WaiterRealtimeState>(
     supabaseEnv.isConfigured ? 'RECONNECTING' : 'POLLING'
@@ -414,7 +415,7 @@ export function useWaiterWorkspaceData(soundChimeEnabled: boolean) {
       'staff_profiles',
     ];
 
-    let channel = client.channel(`waiter-workspace-${activeRestaurantId}-${user.id}`);
+    let channel = client.channel(`waiter-workspace-${activeRestaurantId}-${user.id}-${channelInstanceId}`);
     for (const table of tables) {
       channel = channel.on(
         'postgres_changes',
@@ -459,7 +460,7 @@ export function useWaiterWorkspaceMutations() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const { activeRestaurantId } = useTenant();
-  const supabaseEnv = getSupabaseEnv(import.meta.env);
+  const supabaseEnv = React.useMemo(() => getSupabaseEnv(import.meta.env), []);
 
   const requireClient = () => {
     const client = createRestroPilotSupabaseClient(supabaseEnv);

@@ -1042,12 +1042,12 @@ export function WaiterWorkspace() {
                   aria-label="Select dining table"
                   value={quickTableId}
                   onChange={(e) => setQuickTableId(e.target.value)}
-                  className="h-11 w-full rounded-xl border bg-background px-3 text-sm font-semibold"
+                  className="h-11 w-full cursor-pointer rounded-xl border bg-card px-3 text-sm font-semibold text-foreground shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {sortedTables.map((tb) => {
                     const s = data.sessions.find((se) => se.tableId === tb.id);
                     return (
-                      <option key={tb.id} value={tb.id}>
+                      <option key={tb.id} value={tb.id} className="bg-card text-foreground">
                         {allAssignedSet.has(tb.id) ? '★ ' : ''}
                         {tb.displayName} ({tb.tableCode})
                         {s ? ` — ${s.sessionCode}` : ' — Opens Session'}

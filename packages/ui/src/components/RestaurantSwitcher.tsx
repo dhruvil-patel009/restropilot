@@ -27,10 +27,10 @@ export function RestaurantSwitcher({
         aria-label="Switch restaurant workspace"
         value={selectedId}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 appearance-none rounded-lg border bg-card pl-8 pr-8 text-xs font-semibold text-foreground shadow-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+        className="h-9 cursor-pointer appearance-none rounded-lg border bg-card pl-8 pr-8 text-xs font-semibold text-foreground shadow-subtle transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
       >
         {restaurants.map((r) => (
-          <option key={r.id} value={r.id}>
+          <option key={r.id} value={r.id} className="bg-card text-foreground">
             {r.name}
           </option>
         ))}

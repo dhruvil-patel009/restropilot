@@ -7,6 +7,7 @@
   :root,
   .light,
   [data-orbit-theme='ivory-luxe'] {
+    color-scheme: light;
     --background: 45 36% 95%; /* #F7F5EF Warm Ivory Canvas */
     --foreground: 221 38% 15%; /* #172033 Deep Ink */
     --card: 0 0% 100%; /* #FFFFFF Crisp Elevated Surface */
@@ -46,6 +47,7 @@
   /* Primary Dark Theme: Orbit Dark */
   .dark,
   .dark[data-orbit-theme='orbit-dark'] {
+    color-scheme: dark;
     --background: 222 49% 7%; /* #090E1A Orbit Deep Obsidian */
     --foreground: 210 40% 98%; /* #F8FAFC Primary Text */
     --card: 222 39% 14%; /* #151D30 Layered Surface */
