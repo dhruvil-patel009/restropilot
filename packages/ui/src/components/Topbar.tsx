@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Bell, Maximize2, Menu, Minimize2, Search } from 'lucide-react';
 import { cn } from '@restropilot/utils';
-import { ThemePresetSwitcher, ThemeToggle } from './ThemeToggle';
+import { ThemeToggle } from './ThemeToggle';
 
 export interface TopbarProps {
   onOpenMobileNav?: () => void;
@@ -121,7 +121,6 @@ export function Topbar({
           </button>
         ) : null}
 
-        <ThemePresetSwitcher />
         <ThemeToggle />
         {rightSlot}
       </div>

@@ -8,6 +8,7 @@ import {
   ShoppingBag,
   Sparkles,
   Trash2,
+  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import type {
@@ -159,7 +160,14 @@ export function CartReviewSheet({
                           loading="lazy"
                           className="h-14 w-14 shrink-0 rounded-xl object-cover"
                         />
-                      ) : null}
+                      ) : (
+                        <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl border border-amber-500/25 bg-gradient-to-br from-amber-500/15 via-card to-emerald-500/15 text-amber-500">
+                          <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
+                          <span className="mt-0.5 text-[9px] font-bold uppercase text-foreground/75">
+                            {line.itemName.slice(0, 2)}
+                          </span>
+                        </div>
+                      )}
 
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-start justify-between gap-2">

@@ -57,6 +57,7 @@ import {
 import { MenuStudioHeader } from '../../components/menu/MenuStudioHeader';
 import { useMenuMutations, useMenuStudioBundle } from '../../hooks/useMenuData';
 import { uploadMenuAsset } from '../../services/menuService';
+import { generateDishImageFile } from '../../utils/dishImageGenerator';
 
 interface VariantDraft {
   id?: string;
@@ -118,6 +119,9 @@ export function MenuItemEditorPage() {
   const [confirmLeaveOpen, setConfirmLeaveOpen] = React.useState(false);
   const [removedImagePaths, setRemovedImagePaths] = React.useState<string[]>([]);
   const [slugTouched, setSlugTouched] = React.useState(false);
+  const [isGeneratingPhoto, setIsGeneratingPhoto] = React.useState(false);
+  const [autoGenerateIfEmpty, setAutoGenerateIfEmpty] = React.useState(true);
+  const [advancedMode, setAdvancedMode] = React.useState(!isNew);
 
   const [form, setForm] = React.useState({
     name: '',
@@ -362,8 +366,77 @@ export function MenuItemEditorPage() {
     setDirty(true);
   };
 
+  const generateAndAttachPhoto = async (
+    currentImages: MenuImageDraft[]
+  ): Promise<MenuImageDraft[] | null> => {
+    if (!data?.restaurant.id) return null;
+    if (!form.name.trim()) {
+      setToast({
+        title: 'Enter dish name first',
+        desc: 'Type a dish name (e.g. Paneer Tikka) before generating a photo.',
+        tone: 'error',
+      });
+      return null;
+    }
+
+    setIsGeneratingPhoto(true);
+    try {
+      const catName = data.categories.find((c) => c.id === form.categoryId)?.name;
+      const isVeg = form.dietaryTags.includes('VEG') && !form.dietaryTags.includes('NON_VEG');
+      const { file, source } = await generateDishImageFile({
+        dishName: form.name,
+        categoryName: catName,
+        isVeg,
+      });
+      const uploaded = await uploadMenuAsset(data.restaurant.id, 'items', file);
+      const nextDraft: MenuImageDraft = {
+        storagePath: uploaded.storagePath,
+        signedUrl: uploaded.signedUrl,
+        isPrimary: true,
+        sortOrder: 0,
+        altText: form.name.trim(),
+        mimeType: (uploaded.mimeType as MenuImageDraft['mimeType']) ?? 'image/jpeg',
+        fileSizeBytes: uploaded.fileSizeBytes ?? file.size,
+      };
+      // Replace the current primary image when regenerating so renaming + regenerating updates the preview immediately
+      const remaining = currentImages.slice(1).map((img, idx) => ({
+        ...img,
+        isPrimary: false,
+        sortOrder: idx + 1,
+      }));
+      if (currentImages[0]?.storagePath) {
+        setRemovedImagePaths((prev) => [...prev, currentImages[0]!.storagePath]);
+      }
+      const updated = [nextDraft, ...remaining];
+      setImages(updated);
+      setDirty(true);
+      setToast({
+        title: source === 'ai' ? 'AI dish photo generated' : 'Styled dish card generated',
+        desc: 'You can keep it, click Regenerate, or upload your own photo manually.',
+        tone: 'success',
+      });
+      return updated;
+    } catch (err) {
+      setToast({
+        title: 'Photo generation failed',
+        desc: err instanceof Error ? err.message : 'Please try again or upload a photo manually.',
+        tone: 'error',
+      });
+      return null;
+    } finally {
+      setIsGeneratingPhoto(false);
+    }
+  };
+
   const handleSave = async () => {
     try {
+      let effectiveImages = images;
+      if (effectiveImages.length === 0 && autoGenerateIfEmpty && form.name.trim()) {
+        const generated = await generateAndAttachPhoto(effectiveImages);
+        if (generated) {
+          effectiveImages = generated;
+        }
+      }
       const parsed = menuItemFormSchema.parse({
         id: existingItem?.id ?? null,
         expectedVersion: existingItem?.version ?? null,
@@ -408,7 +481,7 @@ export function MenuItemEditorPage() {
             ? Number(l.maxSelectionsOverride)
             : null,
         })),
-        images: images.map((img, idx) => ({
+        images: effectiveImages.map((img, idx) => ({
           ...(img.id ? { id: img.id } : {}),
           storagePath: img.storagePath,
           isPrimary: img.isPrimary,
@@ -518,21 +591,178 @@ export function MenuItemEditorPage() {
         description="Configure photography, pricing, dietary metadata, variants, add-on rules, and schedule availability."
         badgeLabel={isNew ? 'New Dish' : `v${existingItem?.version ?? 1}`}
         actions={
-          <Button variant="outline" size="sm" onClick={handleBack}>
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Catalog</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant={advancedMode ? 'outline' : 'secondary'}
+              size="sm"
+              onClick={() => setAdvancedMode((v) => !v)}
+            >
+              {advancedMode ? 'Switch to Quick Add Mode' : 'Show Advanced Options'}
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleBack}>
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back to Catalog</span>
+            </Button>
+          </div>
         }
       />
 
       <div className="grid gap-6 xl:grid-cols-12">
         {/* Main Multi-Section Form */}
         <div className="space-y-6 xl:col-span-8">
+          {!advancedMode ? (
+            <SettingsSection
+              title="Quick Add Dish"
+              description="Fill in the dish name, category, and price—we'll auto-generate a real food photo or you can upload your own."
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="text-xs font-semibold">Dish Name *</label>
+                  <input
+                    disabled={!canManage}
+                    value={form.name}
+                    onChange={(e) => {
+                      const name = e.target.value;
+                      setForm((p) => ({
+                        ...p,
+                        name,
+                        slug: slugTouched ? p.slug : slugify(name),
+                      }));
+                      setDirty(true);
+                    }}
+                    placeholder="e.g. Paneer Tikka, Veg Hakka Noodles, Masala Chai"
+                    className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Category *</label>
+                  <select
+                    disabled={!canManage}
+                    value={form.categoryId}
+                    onChange={(e) => {
+                      setForm((p) => ({ ...p, categoryId: e.target.value, subcategoryId: '' }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-10 w-full rounded-md border bg-card px-3 text-sm text-foreground"
+                  >
+                    {data.categories
+                      .filter((c) => !c.parentCategoryId)
+                      .map((c) => (
+                        <option key={c.id} value={c.id} className="bg-card text-foreground">
+                          {c.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Price ({currency}) *</label>
+                  <input
+                    disabled={!canManage}
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={form.basePriceText}
+                    onChange={(e) => {
+                      setForm((p) => ({ ...p, basePriceText: e.target.value }));
+                      setDirty(true);
+                    }}
+                    className="mt-1 h-10 w-full rounded-md border bg-background px-3 font-mono text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold">Dietary Type</label>
+                  <div className="mt-1 flex gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!canManage}
+                      variant={form.dietaryTags.includes('VEG') ? 'default' : 'outline'}
+                      onClick={() => {
+                        setForm((p) => ({ ...p, dietaryTags: ['VEG'] }));
+                        setDirty(true);
+                      }}
+                      className="flex-1"
+                    >
+                      Veg
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!canManage}
+                      variant={form.dietaryTags.includes('NON_VEG') ? 'default' : 'outline'}
+                      onClick={() => {
+                        setForm((p) => ({ ...p, dietaryTags: ['NON_VEG'] }));
+                        setDirty(true);
+                      }}
+                      className="flex-1"
+                    >
+                      Non-Veg
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold">Short Description (Optional)</label>
+                  <input
+                    disabled={!canManage}
+                    value={form.description}
+                    onChange={(e) => {
+                      setForm((p) => ({ ...p, description: e.target.value }));
+                      setDirty(true);
+                    }}
+                    placeholder="Brief description shown to customers..."
+                    className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm"
+                  />
+                </div>
+              </div>
+            </SettingsSection>
+          ) : null}
+
           {/* Section 1: Food Image Gallery */}
           <SettingsSection
             title="1. Food Photography"
-            description="Upload up to 6 private JPEG, PNG, or WebP photos and select the primary thumbnail."
+            description="Upload up to 6 private JPEG, PNG, or WebP photos—or auto-generate one from the dish name and replace it anytime."
           >
+            {canManage ? (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 p-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={isGeneratingPhoto || !form.name.trim()}
+                    onClick={() => void generateAndAttachPhoto(images)}
+                    className="gap-1.5 font-semibold"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <span>
+                      {isGeneratingPhoto
+                        ? 'Generating dish photo…'
+                        : images.length > 0
+                          ? 'Regenerate AI Photo'
+                          : 'Auto-Generate Photo (Free AI)'}
+                    </span>
+                  </Button>
+                  <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={autoGenerateIfEmpty}
+                      onChange={(e) => setAutoGenerateIfEmpty(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-border accent-primary"
+                    />
+                    <span>Auto-generate on save if no photo</span>
+                  </label>
+                </div>
+                <span className="text-[11px] text-muted-foreground">
+                  Manual upload below overrides or replaces anytime
+                </span>
+              </div>
+            ) : null}
+
             <MenuImageGalleryUploader
               images={images}
               disabled={!canManage}
@@ -549,7 +779,9 @@ export function MenuItemEditorPage() {
             />
           </SettingsSection>
 
-          {/* Section 2: Basic Information & Category */}
+          {advancedMode ? (
+            <>
+              {/* Section 2: Basic Information & Category */}
           <SettingsSection
             title="2. Basic Information & Categorization"
             description="Name, restaurant-unique URL slug, description, category, subcategory, and preparation time."
@@ -1476,6 +1708,15 @@ export function MenuItemEditorPage() {
               </div>
             </div>
           </SettingsSection>
+            </>
+          ) : (
+            <div className="flex items-center justify-between rounded-xl border border-dashed border-border bg-card/50 px-4 py-3 text-xs text-muted-foreground">
+              <span>Need variants, add-on groups, kitchen station routing, or Hindi/Gujarati dish translations?</span>
+              <Button type="button" variant="outline" size="sm" onClick={() => setAdvancedMode(true)}>
+                Show Advanced Options
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Sticky Live Dish Preview Panel */}

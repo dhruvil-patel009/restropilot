@@ -71,7 +71,6 @@ import {
   StaffDepartmentBadge,
   StatusBadge,
   TableFloorCard,
-  ThemePresetSwitcher,
   ThemeToggle,
   Toast,
   UserMenu,
@@ -1333,8 +1332,8 @@ export function WaiterWorkspace() {
                 </div>
 
                 <div className="space-y-1.5 pt-2 border-t">
-                  <p className="font-semibold text-foreground">Orbit Display Theme</p>
-                  <ThemePresetSwitcher />
+                  <p className="font-semibold text-foreground">Appearance (Light / Dark)</p>
+                  <ThemeToggle />
                 </div>
               </CardContent>
             </Card>

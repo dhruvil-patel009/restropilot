@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { Check, Monitor, Moon, Palette, Sun } from 'lucide-react';
+import { Monitor, Moon, Palette, Sun } from 'lucide-react';
 import { cn } from '@restropilot/utils';
 import { Button } from './Button';
-import { ORBIT_THEME_PRESETS, useTheme, type Theme } from './ThemeProvider';
+import { useTheme, type Theme } from './ThemeProvider';
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -27,7 +27,7 @@ export function ThemeToggle() {
 }
 
 export function ThemePresetSwitcher({ className }: { className?: string }) {
-  const { theme, themePreset, setTheme, setThemePreset } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [open, setOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
@@ -84,7 +84,10 @@ export function ThemePresetSwitcher({ className }: { className?: string }) {
               <button
                 key={id}
                 type="button"
-                onClick={() => setTheme(id)}
+                onClick={() => {
+                  setTheme(id);
+                  setOpen(false);
+                }}
                 className={cn(
                   'inline-flex items-center justify-center gap-1 rounded-md py-1.5 text-xs font-semibold transition-colors',
                   theme === id
@@ -96,48 +99,6 @@ export function ThemePresetSwitcher({ className }: { className?: string }) {
                 <span>{label}</span>
               </button>
             ))}
-          </div>
-
-          <p className="mt-3.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            Orbit OS Palette
-          </p>
-          <div className="mt-2 space-y-1.5">
-            {ORBIT_THEME_PRESETS.map((preset) => {
-              const selected = themePreset === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => {
-                    setThemePreset(preset.id);
-                    setOpen(false);
-                  }}
-                  className={cn(
-                    'flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left transition-colors',
-                    selected
-                      ? 'border-primary bg-primary/10 text-foreground'
-                      : 'bg-background/60 hover:bg-muted/60'
-                  )}
-                >
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-xs font-bold">
-                      <span>{preset.name}</span>
-                      {selected ? <Check className="h-3 w-3 text-primary" /> : null}
-                    </p>
-                    <p className="truncate text-[10px] text-muted-foreground">{preset.tagline}</p>
-                  </div>
-                  <div className="flex shrink-0 items-center -space-x-1">
-                    {preset.swatches.map((hex) => (
-                      <span
-                        key={hex}
-                        className="h-3.5 w-3.5 rounded-full border border-white/50 shadow-sm"
-                        style={{ backgroundColor: hex }}
-                      />
-                    ))}
-                  </div>
-                </button>
-              );
-            })}
           </div>
         </div>
       ) : null}

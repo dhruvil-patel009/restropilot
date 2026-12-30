@@ -8,7 +8,6 @@ import {
   SearchInput,
   SkeletonLoader,
   StatusBadge,
-  ThemePresetSwitcher,
   ThemeToggle,
 } from '@restropilot/ui';
 import { useAuth } from '../AuthProvider';
@@ -54,7 +53,6 @@ export function WorkspaceSelectorPage({
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <BrandLogo inverted subtitle={portal.portalLabel} />
           <div className="flex items-center gap-2">
-            <ThemePresetSwitcher />
             <ThemeToggle />
             <Button
               variant="outline"

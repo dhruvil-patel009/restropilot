@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Bell, ChefHat, Globe, Receipt, ShieldCheck, Sparkles, Table2 } from 'lucide-react';
-import { BrandLogo, StatusBadge, ThemePresetSwitcher, ThemeToggle } from '@restropilot/ui';
+import { BrandLogo, StatusBadge, ThemeToggle } from '@restropilot/ui';
 import { cn } from '@restropilot/utils';
 import type { AuthLanguage, AuthPortalConfig } from '../types';
 
@@ -13,9 +13,9 @@ export interface AuthSplitLayoutProps {
 
 const HIGHLIGHTS = [
   { icon: Table2, label: 'Dining Sessions', text: 'One active session & PIN control per table' },
-  { icon: ChefHat, label: 'Kitchen Sync', text: 'Order lifecycle validation & atomic ticketing' },
-  { icon: Receipt, label: 'Menu & Pricing', text: 'Server-verified paise pricing & schedules' },
-  { icon: Bell, label: 'Live Telemetry', text: 'Scoped realtime waiter & kitchen alerts' },
+  { icon: ChefHat, label: 'Kitchen Sync', text: 'Order lifecycle validation & atomic KOTs' },
+  { icon: Receipt, label: 'Direct UPI & GST', text: 'Server-verified billing & instant UPI QR' },
+  { icon: Bell, label: 'Live Telemetry', text: 'Real-time waiter & kitchen notifications' },
 ] as const;
 
 const LANGUAGE_LABELS: Record<AuthLanguage, string> = {
@@ -31,57 +31,44 @@ export function AuthSplitLayout({ portal, title, description, children }: AuthSp
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground lg:flex-row">
-      {/* Left Orbit OS Atmospheric Split Panel */}
+      {/* Left Warm Charcoal + Golden Amber Split Panel (Desktop) */}
       {!isCompactMobile ? (
         <aside
-          aria-label="RestroPilot Orbit OS overview"
-          className="relative hidden w-full flex-col justify-between overflow-hidden bg-sidebar p-8 text-sidebar-foreground lg:flex lg:w-[46%] lg:p-12"
+          aria-label="RestroPilot overview"
+          className="relative hidden w-full flex-col justify-between overflow-hidden bg-[#0E0D0A] p-8 text-white lg:flex lg:w-[46%] lg:p-12"
         >
-          {/* Controlled orbital gradient glows */}
+          {/* Warm amber ambient glow matching homepage */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full opacity-30 blur-3xl"
-            style={{ background: 'radial-gradient(circle, hsl(var(--primary)), transparent 70%)' }}
+            className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full blur-3xl"
+            style={{ background: 'rgba(251, 191, 36, 0.14)' }}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full opacity-25 blur-3xl"
-            style={{ background: 'radial-gradient(circle, hsl(var(--orbit-ember)), transparent 70%)' }}
+            className="pointer-events-none absolute -bottom-28 -right-20 h-96 w-96 rounded-full blur-3xl"
+            style={{ background: 'rgba(251, 191, 36, 0.09)' }}
           />
-
-          <svg
-            className="pointer-events-none absolute -bottom-16 -right-16 h-80 w-80 text-white/[0.06]"
-            viewBox="0 0 220 220"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle cx="110" cy="110" r="95" stroke="currentColor" strokeWidth="1.2" />
-            <circle cx="110" cy="110" r="70" stroke="currentColor" strokeWidth="1.2" strokeDasharray="5 5" />
-            <circle cx="110" cy="110" r="42" stroke="currentColor" strokeWidth="1" />
-          </svg>
 
           <div className="relative z-10 flex items-center justify-between gap-2">
-            <BrandLogo inverted subtitle="Orbit Operating System" />
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-xs">
-              <Sparkles className="h-3 w-3 text-orbit-ember" aria-hidden="true" />
+            <BrandLogo inverted subtitle="Scan. Order. Serve. Pay." />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-300">
+              <Sparkles className="h-3 w-3 text-[#FBBF24]" aria-hidden="true" />
               {portal.portalLabel}
             </span>
           </div>
 
           <div className="relative z-10 my-auto space-y-6 py-8">
             <div className="space-y-3">
-              <p className="text-xs font-bold uppercase tracking-widest text-primary-accent">
-                RestroPilot Orbit OS
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#FBBF24]">
+                RestroPilot Platform
               </p>
               <h2 className="font-heading text-3xl font-extrabold leading-tight tracking-tight text-white xl:text-4xl">
-                Every table, dish, and order.
+                One Platform.
                 <br />
-                <span className="bg-gradient-to-r from-primary-accent via-white to-orbit-ember bg-clip-text text-transparent">
-                  Unified in real time.
-                </span>
+                <span className="text-[#FBBF24]">Complete Control.</span>
               </h2>
-              <p className="max-w-md text-sm leading-relaxed text-slate-300/85">
-                Multi-tenant hospitality software connecting QR self-ordering, live service operations, and tenant-scoped RBAC.
+              <p className="max-w-md text-sm leading-relaxed text-zinc-300">
+                Manage orders, QR menus, kitchen display, direct UPI billing, and inventory in real time across Web, Windows, and Android.
               </p>
             </div>
 
@@ -89,23 +76,23 @@ export function AuthSplitLayout({ portal, title, description, children }: AuthSp
               {HIGHLIGHTS.map(({ icon: Icon, label, text }) => (
                 <div
                   key={label}
-                  className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 transition-colors hover:border-white/20 hover:bg-white/[0.08]"
+                  className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 transition-colors hover:border-amber-400/30 hover:bg-white/[0.07]"
                 >
-                  <div className="flex items-center gap-2 text-xs font-bold text-primary-accent">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#FBBF24]">
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{label}</span>
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300/80">{text}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">{text}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-5 text-xs text-slate-300/80">
+          <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-5 text-xs text-zinc-400">
             <span className="font-heading font-semibold tracking-wide text-white">
               Scan. Order. Serve. Pay.
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-amber-300/80">
               Tenant Isolated RLS
             </span>
           </div>
@@ -115,7 +102,7 @@ export function AuthSplitLayout({ portal, title, description, children }: AuthSp
       {/* Right Authentication Form Surface */}
       <main
         className={cn(
-          'orbit-surface flex flex-1 flex-col justify-between p-4 sm:p-8 lg:p-12',
+          'flex flex-1 flex-col justify-between bg-background p-4 sm:p-8 lg:p-12',
           isHighContrast && 'bg-card'
         )}
       >
@@ -132,21 +119,20 @@ export function AuthSplitLayout({ portal, title, description, children }: AuthSp
                 aria-label="Interface language"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as AuthLanguage)}
-                className="bg-transparent font-medium text-foreground outline-none"
+                className="cursor-pointer bg-transparent font-medium text-foreground outline-none"
               >
                 {(Object.keys(LANGUAGE_LABELS) as AuthLanguage[]).map((code) => (
-                  <option key={code} value={code}>
+                  <option key={code} value={code} className="bg-card text-foreground">
                     {LANGUAGE_LABELS[code]}
                   </option>
                 ))}
               </select>
             </label>
-            <ThemePresetSwitcher />
             <ThemeToggle />
           </div>
         </div>
 
-        <div className="mx-auto my-auto w-full max-w-md py-8">
+        <div className="mx-auto my-auto w-full max-w-md py-6 sm:py-8">
           <div className="mb-6 space-y-2.5">
             <StatusBadge
               label={portal.portalLabel}
@@ -155,7 +141,7 @@ export function AuthSplitLayout({ portal, title, description, children }: AuthSp
             <h1
               className={cn(
                 'font-heading font-extrabold tracking-tight text-foreground',
-                isHighContrast ? 'text-3xl' : 'text-2xl sm:text-3xl'
+                isHighContrast ? 'text-2xl sm:text-3xl' : 'text-2xl sm:text-3xl'
               )}
             >
               {title}
@@ -163,7 +149,7 @@ export function AuthSplitLayout({ portal, title, description, children }: AuthSp
             <p className="text-sm text-muted-foreground">{description}</p>
           </div>
 
-          <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-elevated sm:p-7">
+          <div className="rounded-2xl border border-border/80 bg-card p-5 shadow-elevated sm:p-7">
             {children}
           </div>
 
@@ -173,12 +159,12 @@ export function AuthSplitLayout({ portal, title, description, children }: AuthSp
           </p>
         </div>
 
-        <footer className="mx-auto flex w-full max-w-md items-center justify-between border-t border-border/70 pt-4 text-[11px] text-muted-foreground">
+        <footer className="mx-auto flex w-full max-w-md flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             Protected Supabase Auth &amp; PKCE
           </span>
-          <span className="font-mono">Orbit OS</span>
+          <span className="font-mono">RestroPilot V1.0</span>
         </footer>
       </main>
     </div>

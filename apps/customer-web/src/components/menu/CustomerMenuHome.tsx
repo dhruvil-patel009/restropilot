@@ -343,8 +343,13 @@ export function CustomerMenuHome({
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-muted/60 text-muted-foreground">
-                <UtensilsCrossed className="h-8 w-8 opacity-40" aria-hidden="true" />
+              <div className="relative flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-amber-500/15 via-card to-emerald-500/15 px-3 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-500">
+                  <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <span className="line-clamp-1 font-heading text-xs font-bold text-foreground/80">
+                  {lName}
+                </span>
               </div>
             )}
             {!availableNow ? (
@@ -353,19 +358,28 @@ export function CustomerMenuHome({
               </span>
             ) : null}
           </button>
-        ) : primaryImage && layoutMode === 'LIST' ? (
+        ) : layoutMode === 'LIST' ? (
           <button
             type="button"
             aria-label={lName}
             onClick={() => onSelectDish(item)}
             className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-muted"
           >
-            <img
-              src={primaryImage}
-              alt={lName}
-              loading="lazy"
-              className="h-full w-full object-cover"
-            />
+            {primaryImage ? (
+              <img
+                src={primaryImage}
+                alt={lName}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-amber-500/15 via-card to-emerald-500/15 text-amber-500">
+                <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/75">
+                  {lName.slice(0, 2)}
+                </span>
+              </div>
+            )}
           </button>
         ) : null}
 

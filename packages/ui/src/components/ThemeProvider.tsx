@@ -2,7 +2,7 @@ import * as React from 'react';
 
 export type Theme = 'light' | 'dark' | 'system';
 
-export type OrbitThemePreset = 'orbit-dark' | 'ivory-luxe' | 'midnight-ocean' | 'royal-graphite';
+export type OrbitThemePreset = 'orbit-dark' | 'ivory-luxe';
 
 export const ORBIT_THEME_PRESETS: Array<{
   id: OrbitThemePreset;
@@ -13,31 +13,17 @@ export const ORBIT_THEME_PRESETS: Array<{
 }> = [
   {
     id: 'ivory-luxe',
-    name: 'Ivory Luxe',
-    tagline: 'Warm Ivory & Editorial Indigo (Primary Light)',
+    name: 'Light Mode',
+    tagline: 'Clean Ivory & Warm Amber',
     modeDefault: 'light',
-    swatches: ['#F7F5EF', '#FFFFFF', '#4338CA', '#EA580C'],
+    swatches: ['#FAF7EE', '#FFFFFF', '#F59E0B', '#18181B'],
   },
   {
     id: 'orbit-dark',
-    name: 'Orbit Dark',
-    tagline: 'Deep Obsidian & Electric Violet (Primary Dark)',
+    name: 'Dark Mode',
+    tagline: 'Warm Charcoal & Golden Amber',
     modeDefault: 'dark',
-    swatches: ['#090E1A', '#151D30', '#8B5CF6', '#FF7849'],
-  },
-  {
-    id: 'midnight-ocean',
-    name: 'Midnight Ocean',
-    tagline: 'Deep Marine Navy & Cyan Pulse',
-    modeDefault: 'dark',
-    swatches: ['#07111F', '#0E1C30', '#0EA5E9', '#F59E0B'],
-  },
-  {
-    id: 'royal-graphite',
-    name: 'Royal Graphite',
-    tagline: 'Charcoal Obsidian & Amethyst Contrast',
-    modeDefault: 'dark',
-    swatches: ['#101014', '#1B1B22', '#A855F7', '#10B981'],
+    swatches: ['#0E0D0A', '#171511', '#FBBF24', '#F8FAFC'],
   },
 ];
 
@@ -115,12 +101,7 @@ export function ThemeProvider({
   const [themePreset, setThemePresetState] = React.useState<OrbitThemePreset>(() => {
     if (typeof window === 'undefined') return defaultPreset;
     const stored = window.localStorage.getItem(presetStorageKey);
-    if (
-      stored === 'orbit-dark' ||
-      stored === 'ivory-luxe' ||
-      stored === 'midnight-ocean' ||
-      stored === 'royal-graphite'
-    ) {
+    if (stored === 'orbit-dark' || stored === 'ivory-luxe') {
       return stored;
     }
     return defaultPreset;
@@ -141,12 +122,7 @@ export function ThemeProvider({
   }, []);
 
   const resolvedTheme: 'light' | 'dark' = theme === 'system' ? systemPref : theme;
-  const activePreset: OrbitThemePreset =
-    themePreset === 'midnight-ocean' || themePreset === 'royal-graphite'
-      ? themePreset
-      : resolvedTheme === 'dark'
-        ? 'orbit-dark'
-        : 'ivory-luxe';
+  const activePreset: OrbitThemePreset = resolvedTheme === 'dark' ? 'orbit-dark' : 'ivory-luxe';
 
   React.useEffect(() => {
     const root = window.document.documentElement;
