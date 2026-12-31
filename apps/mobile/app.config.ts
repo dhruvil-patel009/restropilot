@@ -77,6 +77,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       appEnv,
       creator: 'Dhruvil Patel',
       tagline: 'The Future of Restaurant Management',
+      supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
+      supabasePublishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
     },
   };
 };

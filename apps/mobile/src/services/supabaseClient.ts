@@ -1,11 +1,14 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import Constants from 'expo-constants';
 import type { Database } from '@restropilot/types/database';
 import { secureStorageAdapter } from './secureStorage';
 
 export type MobileSupabaseClient = SupabaseClient<Database>;
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
-const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '';
+const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, string | undefined>;
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? extra.supabaseUrl ?? '';
+const supabasePublishableKey =
+  process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? extra.supabasePublishableKey ?? '';
 
 export const isMobileSupabaseConfigured =
   Boolean(supabaseUrl) &&

@@ -8,6 +8,26 @@ const androidDir = path.join(mobileDir, 'android');
 const releaseDir = path.join(mobileDir, 'release');
 
 const env = { ...process.env };
+// Load root .env.local and mobile .env.local so EXPO_PUBLIC_* vars are bundled into release builds
+for (const envFile of [
+  path.resolve(mobileDir, '..', '..', '.env.local'),
+  path.join(mobileDir, '.env.local'),
+]) {
+  if (fs.existsSync(envFile)) {
+    const lines = fs.readFileSync(envFile, 'utf8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.replace(/^\uFEFF/, '').trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq === -1) continue;
+      const key = trimmed.slice(0, eq).trim();
+      const val = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+      if (key && !(key in env)) {
+        env[key] = val;
+      }
+    }
+  }
+}
 if (!env.JAVA_HOME && fs.existsSync('C:\\Program Files\\Java\\jdk-21.0.12.1')) {
   env.JAVA_HOME = 'C:\\Program Files\\Java\\jdk-21.0.12.1';
 }
