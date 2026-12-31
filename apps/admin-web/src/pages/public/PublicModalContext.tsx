@@ -1,14 +1,7 @@
 import * as React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  ChevronLeft,
-  ChevronRight,
-  Maximize2,
   MessageCircle,
-  Pause,
-  Play,
-  Volume2,
-  VolumeX,
   X,
 } from 'lucide-react';
 import { buildWhatsAppUrl } from '@restropilot/config';
@@ -22,7 +15,6 @@ import {
   savePublicLanguage,
   type PublicLanguage,
 } from './publicI18n';
-import { SCREENSHOT_GALLERY } from './releaseMetadata';
 
 interface PublicModalContextValue {
   language: PublicLanguage;
@@ -45,29 +37,6 @@ export function usePublicBooking(): PublicModalContextValue {
   return ctx;
 }
 
-const TOUR_SLIDES = [
-  {
-    title: '1. Customer scans Table QR & orders in 10 seconds',
-    caption: 'Zero app download, EN/GU/HI menu, variants & add-ons.',
-    src: SCREENSHOT_GALLERY[3].src,
-  },
-  {
-    title: '2. Waiter approves & Kitchen Display starts KOT timer',
-    caption: 'Waiter PWA and Kitchen KDS stay synced in real time.',
-    src: SCREENSHOT_GALLERY[2].src,
-  },
-  {
-    title: '3. Smart POS generates GST invoice & Direct UPI QR',
-    caption: 'Prefilled amount QR with 0% payment gateway fee.',
-    src: SCREENSHOT_GALLERY[1].src,
-  },
-  {
-    title: '4. Executive BI & Inventory update automatically',
-    caption: 'Live sales, collections, recipe stock & multi-branch analytics.',
-    src: SCREENSHOT_GALLERY[0].src,
-  },
-] as const;
-
 function ProductTourModal({
   open,
   onClose,
@@ -77,11 +46,6 @@ function ProductTourModal({
   onClose: () => void;
   onBookDemo: () => void;
 }) {
-  const [slideIdx, setSlideIdx] = React.useState(0);
-  const [playing, setPlaying] = React.useState(true);
-  const [muted, setMuted] = React.useState(true);
-  const containerRef = React.useRef<HTMLDivElement>(null);
-
   React.useEffect(() => {
     if (!open) return;
     trackPublicEvent('product_tour_started', { source: 'Hero' });
@@ -92,31 +56,7 @@ function ProductTourModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  React.useEffect(() => {
-    if (!open || !playing) return;
-    const timer = window.setInterval(() => {
-      setSlideIdx((prev) => {
-        const next = (prev + 1) % TOUR_SLIDES.length;
-        if (next === 0) {
-          trackPublicEvent('product_tour_completed', { source: 'Hero' });
-        }
-        return next;
-      });
-    }, 4500);
-    return () => window.clearInterval(timer);
-  }, [open, playing]);
-
   if (!open) return null;
-  const current = TOUR_SLIDES[slideIdx] ?? TOUR_SLIDES[0];
-
-  const toggleFullscreen = () => {
-    if (!containerRef.current) return;
-    if (!document.fullscreenElement) {
-      void containerRef.current.requestFullscreen?.();
-    } else {
-      void document.exitFullscreen?.();
-    }
-  };
 
   return (
     <div
@@ -128,16 +68,15 @@ function ProductTourModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
-        ref={containerRef}
-        className="w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#101010] text-white shadow-2xl"
-      >
+      <div className="w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#101010] text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFB800]">
-              RestroPilot Interactive Product Tour
+              RestroPilot Product Tour
             </p>
-            <h2 className="font-heading text-sm font-bold sm:text-base">{current.title}</h2>
+            <h2 className="font-heading text-sm font-bold sm:text-base">
+              One Platform. Complete Control.
+            </h2>
           </div>
           <button
             type="button"
@@ -149,83 +88,33 @@ function ProductTourModal({
           </button>
         </div>
 
-        <div className="relative aspect-video w-full bg-[#090E1A]">
-          <img
-            src={current.src}
-            alt={current.title}
+        <div className="aspect-video w-full bg-black">
+          <video
+            src="/videos/restropilot-intro.mp4"
+            poster="/images/hero-restaurateur.jpg"
+            controls
+            autoPlay
+            playsInline
+            onEnded={() => trackPublicEvent('product_tour_completed', { source: 'Hero' })}
             className="h-full w-full object-contain"
           />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4">
-            <p className="text-xs text-zinc-200 sm:text-sm">{current.caption}</p>
-          </div>
         </div>
 
-        {/* Playback Controls */}
-        <div className="space-y-3 border-t border-white/10 px-5 py-3.5">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full bg-[#FFB800] transition-all duration-300"
-              style={{ width: `${((slideIdx + 1) / TOUR_SLIDES.length) * 100}%` }}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPlaying((p) => !p)}
-                aria-label={playing ? 'Pause tour' : 'Play tour'}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-xs font-semibold hover:bg-white/20"
-              >
-                {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                <span>{playing ? 'Pause' : 'Play'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSlideIdx((s) => (s - 1 + TOUR_SLIDES.length) % TOUR_SLIDES.length)}
-                aria-label="Previous step"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setSlideIdx((s) => (s + 1) % TOUR_SLIDES.length)}
-                aria-label="Next step"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setMuted((m) => !m)}
-                aria-label={muted ? 'Unmute' : 'Mute'}
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20"
-              >
-                {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-              </button>
-              <button
-                type="button"
-                onClick={toggleFullscreen}
-                aria-label="Fullscreen"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20"
-              >
-                <Maximize2 className="h-4 w-4" />
-              </button>
-            </div>
-
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                onClose();
-                onBookDemo();
-              }}
-              className="bg-[#FFB800] font-bold text-[#101010] hover:bg-[#E5A600]"
-            >
-              Book Free Live Demo
-            </Button>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-3.5">
+          <p className="text-xs text-zinc-300">
+            See QR ordering, Kitchen Display, Smart POS &amp; 0%-fee UPI billing in action.
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              onClose();
+              onBookDemo();
+            }}
+            className="bg-[#FFB800] font-bold text-[#101010] hover:bg-[#E5A600]"
+          >
+            Book Free Live Demo
+          </Button>
         </div>
       </div>
     </div>

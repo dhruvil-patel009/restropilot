@@ -1211,27 +1211,28 @@ function HomePageInner() {
       <section id="story" className="bg-[#FAF7EE] py-16 text-zinc-900 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
-            {/* Left Watch the Tour Card */}
+            {/* Left Watch the Tour Video Player */}
             <div className="lg:col-span-6">
-              <button
-                type="button"
-                onClick={() => openVideoTour('Interactive Demo')}
-                className="group relative block w-full overflow-hidden rounded-2xl bg-[#0E0D0A] text-left shadow-xl"
-              >
-                <img
-                  src="/images/hero-restaurateur.jpg"
-                  alt="Watch the RestroPilot tour"
-                  className="h-64 w-full object-cover object-center opacity-80 transition-transform duration-500 group-hover:scale-105 sm:h-72"
+              <div className="overflow-hidden rounded-2xl bg-[#0E0D0A] shadow-xl ring-1 ring-black/10">
+                <video
+                  src="/videos/restropilot-intro.mp4"
+                  poster="/images/hero-restaurateur.jpg"
+                  controls
+                  preload="metadata"
+                  playsInline
+                  className="aspect-video w-full bg-black object-cover"
                 />
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/35">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#FFB800] bg-black/50 text-[#FFB800] shadow-lg transition-transform group-hover:scale-110">
-                    <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
-                  </span>
-                  <span className="mt-3 font-heading text-sm font-bold text-white">
-                    Watch Product Tour · Interactive Walkthrough
-                  </span>
-                </div>
-              </button>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-xs text-zinc-600">
+                <span>RestroPilot Product Intro</span>
+                <button
+                  type="button"
+                  onClick={() => openVideoTour('Interactive Demo')}
+                  className="font-bold text-amber-700 hover:underline"
+                >
+                  Open Fullscreen Tour →
+                </button>
+              </div>
             </div>
 
             {/* Right Story Narrative */}
