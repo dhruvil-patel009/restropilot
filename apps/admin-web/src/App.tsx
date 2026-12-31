@@ -151,6 +151,7 @@ import {
   HowItWorksPage,
   PricingPage,
   PrivacyPage,
+  RefundPolicyPage,
   TermsPage,
 } from './pages/public/PublicSubpages';
 import { ExecutiveDashboardPage } from './pages/bi/ExecutiveDashboardPage';
@@ -1498,6 +1499,7 @@ export default function App() {
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
+      <Route path="/refund-policy" element={<RefundPolicyPage />} />
       <Route path="/changelog" element={<ChangelogPage />} />
       <Route
         path="/login"

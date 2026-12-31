@@ -9,6 +9,7 @@ Allow: /about
 Allow: /contact
 Allow: /privacy
 Allow: /terms
+Allow: /refund-policy
 Allow: /changelog
 Disallow: /dashboard
 Disallow: /orders
@@ -24,4 +25,4 @@ Disallow: /display
 Disallow: /onboarding
 Disallow: /select-workspace
 
-Sitemap: https://restropilot.in/sitemap.xml
+Sitemap: https://restropilot-admin.vercel.app/sitemap.xml

@@ -2,20 +2,71 @@ import { z } from 'zod';
 
 export const BRAND = {
   name: 'RestroPilot',
-  tagline: 'Scan. Order. Serve. Pay.',
-  concept: 'Emerald Command Center',
+  tagline: 'One Platform. Complete Control.',
+  serviceFlowTagline: 'Scan. Order. Serve. Pay.',
+  developer: 'Dhruvil Patel',
   colors: {
-    deepEmerald: '#082C24',
-    primary: '#16A34A',
-    brightAccent: '#4ADE80',
-    lightCanvas: '#F3F6F4',
+    primaryGold: '#FFB800',
+    darkBackground: '#101010',
+    secondaryDark: '#1B1B1B',
+    lightBackground: '#FAFAF8',
     surface: '#FFFFFF',
-    text: '#0F172A',
-    warning: '#F59E0B',
+    text: '#101010',
+    success: '#16A34A',
     error: '#DC2626',
+    warning: '#F59E0B',
     info: '#2563EB',
   },
 } as const;
+
+export const BUSINESS_INFO = {
+  businessName: 'RestroPilot',
+  tagline: 'One Platform. Complete Control.',
+  developerName: 'Dhruvil Patel',
+  phone: '+91 9428771385',
+  telHref: 'tel:+919428771385',
+  email: 'restropilot.official@gmail.com',
+  mailtoHref: 'mailto:restropilot.official@gmail.com',
+  whatsappDigits: '919428771385',
+  whatsappUrl: 'https://wa.me/919428771385',
+  timezone: 'Asia/Kolkata',
+  launchDate: '31 December 2026',
+  releaseType: 'Official Beta',
+  freeTrialDays: 7,
+  primaryMarket: 'India (Gujarat & Pan-India)',
+  pricing: {
+    starterMonthlyInr: 499,
+    professionalMonthlyInr: 999,
+    professionalYearlyInr: 9999,
+    professionalYearlySavingsInr: 1989,
+  },
+} as const;
+
+export function getPublicBusinessConfig(env?: Record<string, string | undefined>) {
+  const phone = (env?.VITE_BUSINESS_PHONE ?? '').trim() || BUSINESS_INFO.phone;
+  const email = (env?.VITE_BUSINESS_EMAIL ?? '').trim() || BUSINESS_INFO.email;
+  const whatsappDigits =
+    (env?.VITE_WHATSAPP_NUMBER ?? '').replace(/[^\d]/g, '') || BUSINESS_INFO.whatsappDigits;
+  const telDigits = phone.replace(/[^\d+]/g, '');
+
+  return {
+    ...BUSINESS_INFO,
+    phone,
+    telHref: `tel:${telDigits}`,
+    email,
+    mailtoHref: `mailto:${email}`,
+    whatsappDigits,
+    whatsappUrl: `https://wa.me/${whatsappDigits}`,
+  };
+}
+
+export function buildWhatsAppUrl(message?: string, phoneDigits: string = BUSINESS_INFO.whatsappDigits): string {
+  const cleanDigits = phoneDigits.replace(/[^\d]/g, '') || BUSINESS_INFO.whatsappDigits;
+  if (!message || !message.trim()) {
+    return `https://wa.me/${cleanDigits}`;
+  }
+  return `https://wa.me/${cleanDigits}?text=${encodeURIComponent(message)}`;
+}
 
 export const APP_PORTS = {
   adminWeb: 3000,

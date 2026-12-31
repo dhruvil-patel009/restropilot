@@ -15,16 +15,23 @@ import {
   Activity,
   BellRing,
   Building2,
+  Calendar,
+  CalendarCheck2,
   CreditCard,
   FileText,
   Headphones,
+  Kanban,
   Layers,
   LayoutDashboard,
   Mail,
   Moon,
+  PhoneCall,
   Plus,
+  Rocket,
   ShieldCheck,
+  Sliders,
   Sun,
+  TrendingUp,
 } from 'lucide-react';
 import {
   AppShell,
@@ -43,6 +50,15 @@ import { InvitationsPage } from './pages/InvitationsPage';
 import { PlatformDashboardPage } from './pages/PlatformDashboardPage';
 import { RegisterRestaurantWizardPage } from './pages/RegisterRestaurantWizardPage';
 import { RestaurantDetailsPage } from './pages/RestaurantDetailsPage';
+import { usePendingDemoBookingsCount } from './hooks/useDemoBookings';
+import { DemoBookingDetailsPage } from './pages/sales/DemoBookingDetailsPage';
+import { DemoBookingsListPage } from './pages/sales/DemoBookingsListPage';
+import {
+  DemoCalendarPage,
+  DemoSettingsPage,
+} from './pages/sales/DemoCalendarAndSettingsPage';
+import { LeadPipelinePage } from './pages/sales/LeadPipelinePage';
+import { SalesOverviewPage } from './pages/sales/SalesOverviewPage';
 import { RestaurantDirectoryPage } from './pages/RestaurantDirectoryPage';
 import { SubscriptionPlansPage } from './pages/SubscriptionPlansPage';
 import { SubscriptionsPage } from './pages/SubscriptionsPage';
@@ -52,6 +68,13 @@ const NAV_ITEMS: NavItem[] = [
   { id: '/dashboard', label: 'Platform Overview', icon: <LayoutDashboard className="h-4 w-4" />, group: 'Platform Core' },
   { id: '/restaurants', label: 'Restaurants', icon: <Building2 className="h-4 w-4" />, group: 'Platform Core' },
   { id: '/restaurants/new', label: 'Register Restaurant', icon: <Plus className="h-4 w-4" />, group: 'Platform Core' },
+  { id: '/sales', label: 'Sales Overview', icon: <TrendingUp className="h-4 w-4" />, group: 'Sales & Growth' },
+  { id: '/demo-bookings', label: 'Demo Bookings', icon: <CalendarCheck2 className="h-4 w-4" />, group: 'Sales & Growth' },
+  { id: '/trial-requests', label: 'Trial Requests', icon: <Rocket className="h-4 w-4" />, group: 'Sales & Growth' },
+  { id: '/lead-pipeline', label: 'Lead Pipeline', icon: <Kanban className="h-4 w-4" />, group: 'Sales & Growth' },
+  { id: '/demo-calendar', label: 'Demo Calendar', icon: <Calendar className="h-4 w-4" />, group: 'Sales & Growth' },
+  { id: '/follow-ups', label: 'Follow-Ups', icon: <PhoneCall className="h-4 w-4" />, group: 'Sales & Growth' },
+  { id: '/demo-settings', label: 'Demo Settings', icon: <Sliders className="h-4 w-4" />, group: 'Sales & Growth' },
   { id: '/invitations', label: 'Invitations', icon: <Mail className="h-4 w-4" />, group: 'Billing & Access' },
   { id: '/subscription-plans', label: 'Subscription Plans', icon: <Layers className="h-4 w-4" />, group: 'Billing & Access' },
   { id: '/subscriptions', label: 'Subscriptions', icon: <CreditCard className="h-4 w-4" />, group: 'Billing & Access' },
@@ -101,9 +124,20 @@ function SuperAdminShell({ children }: { children: React.ReactNode }) {
     },
   ];
 
+  const pendingBookingsCount = usePendingDemoBookingsCount();
+  const navItemsWithBadges = React.useMemo(
+    () =>
+      NAV_ITEMS.map((item) =>
+        item.id === '/demo-bookings' && pendingBookingsCount > 0
+          ? { ...item, badge: String(pendingBookingsCount) }
+          : item
+      ),
+    [pendingBookingsCount]
+  );
+
   return (
     <AppShell
-      navItems={NAV_ITEMS}
+      navItems={navItemsWithBadges}
       activeNavId={activeNav}
       onSelectNav={(path) => navigate(path)}
       sidebarSubtitle="Platform Control OS"
@@ -187,6 +221,36 @@ export default function App() {
       <Route path="/restaurants/new" element={<ProtectedPlatformPage><RegisterRestaurantWizardPage /></ProtectedPlatformPage>} />
       <Route path="/restaurants/:restaurantId" element={<ProtectedPlatformPage><RestaurantDetailsPage /></ProtectedPlatformPage>} />
       <Route path="/restaurants/:restaurantId/edit" element={<ProtectedPlatformPage><EditRestaurantPage /></ProtectedPlatformPage>} />
+      <Route path="/sales" element={<ProtectedPlatformPage><SalesOverviewPage /></ProtectedPlatformPage>} />
+      <Route path="/demo-bookings" element={<ProtectedPlatformPage><DemoBookingsListPage /></ProtectedPlatformPage>} />
+      <Route path="/demo-bookings/:id" element={<ProtectedPlatformPage><DemoBookingDetailsPage /></ProtectedPlatformPage>} />
+      <Route
+        path="/trial-requests"
+        element={
+          <ProtectedPlatformPage>
+            <DemoBookingsListPage
+              defaultRequestType="FREE_TRIAL"
+              title="7-Day Free Trial Requests"
+              description="Review trial requests and provision new restaurant workspaces."
+            />
+          </ProtectedPlatformPage>
+        }
+      />
+      <Route path="/lead-pipeline" element={<ProtectedPlatformPage><LeadPipelinePage /></ProtectedPlatformPage>} />
+      <Route path="/demo-calendar" element={<ProtectedPlatformPage><DemoCalendarPage /></ProtectedPlatformPage>} />
+      <Route
+        path="/follow-ups"
+        element={
+          <ProtectedPlatformPage>
+            <DemoBookingsListPage
+              defaultStatus="FOLLOW_UP"
+              title="Follow-Ups Queue"
+              description="Leads marked Follow-Up Required or awaiting post-demo conversion."
+            />
+          </ProtectedPlatformPage>
+        }
+      />
+      <Route path="/demo-settings" element={<ProtectedPlatformPage><DemoSettingsPage /></ProtectedPlatformPage>} />
       <Route path="/invitations" element={<ProtectedPlatformPage><InvitationsPage /></ProtectedPlatformPage>} />
       <Route path="/subscription-plans" element={<ProtectedPlatformPage><SubscriptionPlansPage /></ProtectedPlatformPage>} />
       <Route path="/subscriptions" element={<ProtectedPlatformPage><SubscriptionsPage /></ProtectedPlatformPage>} />

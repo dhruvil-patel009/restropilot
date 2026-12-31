@@ -614,3 +614,5 @@ export type ExtendedNotificationChannel =
   | 'EMAIL'
   | 'DESKTOP'
   | 'MOBILE_PUSH';
+
+export * from './demoBookings';
