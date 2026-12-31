@@ -249,7 +249,7 @@ export function DemoBookingModal({
           <div className="space-y-6">
             <div className="flex items-center gap-3">
               <img
-                src="/brand/restropilot-chef.png"
+                src="/brand/chef.png"
                 alt="RestroPilot"
                 className="h-10 w-10 rounded-xl bg-white/5 object-contain p-1 ring-1 ring-white/15"
                 onError={(e) => {

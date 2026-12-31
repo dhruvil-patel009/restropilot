@@ -15,6 +15,7 @@ export interface EmailSendResult {
 const OFFICIAL_EMAIL = 'restropilot.official@gmail.com';
 const OFFICIAL_PHONE = '+91 9428771385';
 const OFFICIAL_WHATSAPP_URL = 'https://wa.me/919428771385';
+const OFFICIAL_LOGO_URL = 'https://restropilot-admin.vercel.app/brand/chef.png';
 
 function escapeHtml(value: string | null | undefined): string {
   return String(value ?? '')
@@ -209,9 +210,18 @@ export function buildAdminNewLeadEmail(b: {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e4e4e7;">
     <tr>
       <td style="background:#101010;padding:24px 28px;border-bottom:3px solid #FFB800;">
-        <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:#FFB800;">${badgeLabel}</div>
-        <div style="margin-top:6px;font-size:22px;font-weight:800;color:#ffffff;">${safeRest}</div>
-        <div style="margin-top:4px;font-size:13px;color:#d4d4d8;">Reference: <strong style="color:#FFB800;">${safeRef}</strong></div>
+        <table role="presentation" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="padding-right:12px;vertical-align:middle;">
+              <img src="${OFFICIAL_LOGO_URL}" alt="RestroPilot" width="42" height="42" style="display:block;border-radius:10px;background:#1B1B1B;padding:3px;" />
+            </td>
+            <td style="vertical-align:middle;">
+              <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;color:#FFB800;">${badgeLabel}</div>
+              <div style="margin-top:4px;font-size:20px;font-weight:800;color:#ffffff;">${safeRest}</div>
+              <div style="margin-top:2px;font-size:12px;color:#d4d4d8;">Reference: <strong style="color:#FFB800;">${safeRef}</strong></div>
+            </td>
+          </tr>
+        </table>
       </td>
     </tr>
     <tr>
@@ -286,8 +296,17 @@ export function buildCustomerReceiptEmail(b: {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e4e4e7;">
     <tr>
       <td style="background:#101010;padding:24px 28px;border-bottom:3px solid #FFB800;">
-        <div style="font-size:20px;font-weight:800;color:#ffffff;">Restro<span style="color:#FFB800;">Pilot</span></div>
-        <div style="margin-top:3px;font-size:12px;color:#d4d4d8;">One Platform. Complete Control.</div>
+        <table role="presentation" cellspacing="0" cellpadding="0">
+          <tr>
+            <td style="padding-right:12px;vertical-align:middle;">
+              <img src="${OFFICIAL_LOGO_URL}" alt="RestroPilot" width="42" height="42" style="display:block;border-radius:10px;background:#1B1B1B;padding:3px;" />
+            </td>
+            <td style="vertical-align:middle;">
+              <div style="font-size:20px;font-weight:800;color:#ffffff;">Restro<span style="color:#FFB800;">Pilot</span></div>
+              <div style="margin-top:3px;font-size:12px;color:#d4d4d8;">One Platform. Complete Control.</div>
+            </td>
+          </tr>
+        </table>
       </td>
     </tr>
     <tr>
